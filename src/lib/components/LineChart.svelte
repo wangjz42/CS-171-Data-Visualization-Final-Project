@@ -17,24 +17,32 @@
 		measure,
 		xDomain,
 		highlightedYear = null,
+		markers = [],
 		progress = 1,
-		label = ''
+		label = '',
+		yLabel = '',
+		onhover
 	}: {
 		data: Row[];
 		measure: string; // column to plot, e.g. "Percent"
 		xDomain: [Date, Date];
 		highlightedYear?: number | null;
 		progress?: number; // 0..1: how much of xDomain has been "played" (drawn)
+		markers?: { date: Date; label: string }[]; // annotation lines; each shows once the drawing reaches it
 		label?: string; // series name, e.g. "New York City"
+		yLabel?: string; // what the y-axis measures, drawn above the plot
+		onhover?: (date: Date | null) => void; // reports the hovered month to the page (selection)
 	} = $props();
 
 	let width = $state(800);
 	let height = $state(500);
 	let xAxisG: SVGGElement | undefined = $state();
+	// Local hover state (UI only; scene state still comes from props).
+	let hoverI: number | null = $state(null);
 	let yAxisG: SVGGElement | undefined = $state();
 
 	const m = $derived({
-		top: 24,
+		top: 16,
 		right: width < 560 ? 64 : 84,
 		bottom: 36,
 		left: width < 560 ? 40 : 52
@@ -82,6 +90,26 @@
 			.y((d) => y(d.v))(drawn) ?? ''
 	);
 
+	// Hover: nearest month among the points drawn so far.
+	const byDateCenter = bisector<Row, Date>((d) => d.date).center;
+	const lastDrawnI = $derived(Math.max(0, byDate(data, cursor) - 1));
+	function onMove(e: PointerEvent) {
+		const r = (e.currentTarget as SVGElement).getBoundingClientRect();
+		const px = e.clientX - r.left;
+		if (px < m.left - 6 || px > width - m.right + 6) {
+			setHover(null);
+			return;
+		}
+		setHover(Math.min(lastDrawnI, byDateCenter(data, x.invert(px))));
+	}
+	function setHover(i: number | null) {
+		if (i === hoverI) return;
+		hoverI = i;
+		onhover?.(i === null ? null : data[i].date);
+	}
+	const hoverRow = $derived(hoverI === null ? null : data[hoverI]);
+	const hoverLeft = $derived(hoverRow ? x(hoverRow.date) > width - m.right - 90 : false);
+
 	const hl = $derived(
 		highlightedYear === null
 			? null
@@ -94,7 +122,7 @@
 	// D3 draws the axes inside their own <g> elements (allowed by CLAUDE.md).
 	$effect(() => {
 		if (!xAxisG) return;
-		const ticks = timeYear.every(width < 560 ? 2 : 1)!.range(xDomain[0], new Date(xDomain[1].getTime() + 1));
+		const ticks = timeYear.every(width < 420 ? 2 : 1)!.range(xDomain[0], new Date(xDomain[1].getTime() + 1));
 		select(xAxisG)
 			.call(
 				axisBottom(x)
@@ -117,8 +145,14 @@
 	});
 </script>
 
-<div class="chart" bind:clientWidth={width} bind:clientHeight={height}>
-	<svg {width} {height} role="img" aria-label={`${label}: share of new job ads offering hybrid or remote work, ${fmtMonth(xDomain[0])} to ${fmtMonth(cursor)}. Latest shown: ${headRow ? val(headRow).toFixed(1) : ''}% in ${headRow ? fmtMonth(headRow.date) : ''}.`}>
+<div class="chart">
+	{#if yLabel}
+		<!-- HTML (not SVG) so the label wraps on narrow screens -->
+		<p class="y-label" style:padding-left={`${m.left}px`}>{yLabel}</p>
+	{/if}
+	<div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<svg {width} {height} role="img" onpointermove={onMove} onpointerleave={() => setHover(null)} aria-label={`${label}: share of new job ads offering hybrid or remote work, ${fmtMonth(xDomain[0])} to ${fmtMonth(cursor)}. Latest shown: ${headRow ? val(headRow).toFixed(1) : ''}% in ${headRow ? fmtMonth(headRow.date) : ''}.`}>
 		{#if hl}
 			<rect
 				class="highlight"
@@ -132,21 +166,35 @@
 		<g class="axis y" bind:this={yAxisG} transform={`translate(${m.left},0)`}></g>
 		<g class="axis x" bind:this={xAxisG} transform={`translate(0,${height - m.bottom})`}></g>
 
+		{#each markers as mk (mk.label)}
+			{#if cursor >= mk.date}
+				<line class="marker" x1={x(mk.date)} x2={x(mk.date)} y1={m.top} y2={height - m.bottom} />
+				<text class="marker-label" x={x(mk.date) + 8} y={height - m.bottom - 10}>{mk.label}</text>
+			{/if}
+		{/each}
+
 		<path class="line" d={path} />
 
 		{#if head && headRow}
 			<line class="cursor" x1={x(head.date)} x2={x(head.date)} y1={m.top} y2={height - m.bottom} />
 			<circle class="head" cx={x(head.date)} cy={y(head.v)} r="5" />
-			<g transform={`translate(${x(head.date)},${y(head.v)})`}>
-				<text class="head-value" x="10" y="-4">
-					{val(headRow).toFixed(1)}%
+		{/if}
+
+		<!-- Value label: shown only on hover -->
+		{#if hoverRow}
+			<line class="hover-line" x1={x(hoverRow.date)} x2={x(hoverRow.date)} y1={m.top} y2={height - m.bottom} />
+			<circle class="head" cx={x(hoverRow.date)} cy={y(val(hoverRow))} r="5" />
+			<g transform={`translate(${x(hoverRow.date)},${y(val(hoverRow))})`}>
+				<text class="head-value" x={hoverLeft ? -10 : 10} y="-4" text-anchor={hoverLeft ? 'end' : 'start'}>
+					{val(hoverRow).toFixed(1)}%
 				</text>
-				<text class="head-date" x="10" y="12">
-					{fmtMonth(headRow.date)}
+				<text class="head-date" x={hoverLeft ? -10 : 10} y="12" text-anchor={hoverLeft ? 'end' : 'start'}>
+					{fmtMonth(hoverRow.date)}
 				</text>
 			</g>
 		{/if}
 	</svg>
+	</div>
 
 </div>
 
@@ -155,6 +203,8 @@
 		position: relative;
 		width: 100%;
 		height: 100%;
+		display: flex;
+		flex-direction: column;
 	}
 	svg {
 		display: block;
@@ -176,6 +226,14 @@
 		stroke: var(--surface);
 		stroke-width: 2;
 	}
+	.head-value,
+	.head-date {
+		/* halo so the hover label stays legible over the line */
+		paint-order: stroke;
+		stroke: var(--page);
+		stroke-width: 4px;
+		stroke-linejoin: round;
+	}
 	.head-value {
 		fill: var(--ink);
 		font-size: 16px;
@@ -185,6 +243,31 @@
 	.head-date {
 		fill: var(--ink-2);
 		font-size: 12px;
+	}
+	.y-label {
+		margin: 0 0 4px;
+		color: var(--ink);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.plot {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+	}
+	.marker {
+		stroke: var(--pink);
+		stroke-width: 1; /* same width as the grey cursor line */
+	}
+	.hover-line {
+		stroke: var(--ink-muted);
+		stroke-width: 1;
+	}
+	.marker-label {
+		fill: var(--ink);
+		font-size: 13px;
+		font-weight: 600;
 	}
 	.highlight {
 		fill: var(--green-wash);

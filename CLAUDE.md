@@ -36,6 +36,10 @@
 - Data accuracy is required. A documented, sentence-by-sentence review using Claude
   is an optional stretch goal.
 
+## Writing
+- Maintain visual clarity by minimizing the text a reader has to read on the page.
+- Use succinct and precise language.
+
 ## Data (in static/, load with d3.csv in onMount)
 - The .xlsx files are the source of truth (written by the R scripts in Final Project); the .csv files are copies the R scripts write alongside them.
 - `top10_remote_cities_2019_2026.csv`: cities, year, month, percent. Starts in 2019.

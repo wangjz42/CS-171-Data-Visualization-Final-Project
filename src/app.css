@@ -1,22 +1,37 @@
-/* Design tokens — light by default, dark under prefers-color-scheme or data-theme="dark". */
+/* Design tokens: pink + green scheme.
+   Pink = backgrounds and accents. Green = highlights (data marks, active states).
+   Light by default; dark under prefers-color-scheme or data-theme="dark".
+   Data colors validated with the dataviz palette validator (green vs pink, both modes). */
 :root {
 	color-scheme: light;
-	--page: #f9f9f7;
-	--surface: #fcfcfb;
-	--ink: #0b0b0b;
-	--ink-2: #52514e;
-	--ink-muted: #898781;
-	--grid: #e1e0d9;
-	--axis: #c3c2b7;
-	--border: rgba(11, 11, 11, 0.1);
+	--page: #fdf6f9; /* faint pink page */
+	--surface: #ffffff;
+	--pink-bg: #f9d6e4; /* title page / large pink fields */
+	--pink: #e46a9e; /* pink accent (also v0 comparison series) */
+	--green: #0f7a43; /* highlight: data line, active states */
+	--green-wash: rgba(15, 122, 67, 0.1);
 
-	--nyc: #2a78d6; /* categorical slot 1 — New York */
-	--nyc-wash: rgba(42, 120, 214, 0.1);
-	--compare: #eb6834; /* categorical slot 2 — comparison city */
-	--other: #c3c2b7; /* de-emphasized cities */
-	--other-hover: #898781;
-	--dot-2019: #c3c2b7;
-	--dot-2026: #52514e;
+	--ink: #1f1a1d;
+	--ink-2: #574f54;
+	--ink-muted: #8a7f85;
+	--grid: #f1e4ea;
+	--axis: #d9c5ce;
+	--border: rgba(31, 26, 29, 0.1);
+
+	/* aliases used by the charts (v0 + scrolly) */
+	--nyc: var(--green);
+	--nyc-wash: var(--green-wash);
+	--compare: var(--pink);
+	--other: #d9c5ce;
+	--other-hover: #8a7f85;
+	--dot-2019: #d9c5ce;
+	--dot-2026: #574f54;
+
+	/* Population-change maps use d3.interpolatePiYG (ColorBrewer PiYG) directly; these tokens record its
+	   end and middle colors for reference (see COLOR.md). */
+	--div-neg: #8e0152;
+	--div-mid: #f7f7f7;
+	--div-pos: #276419;
 
 	--font: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -24,40 +39,48 @@
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
 		color-scheme: dark;
-		--page: #0d0d0d;
-		--surface: #1a1a19;
-		--ink: #f0efec;
-		--ink-2: #c3c2b7;
-		--ink-muted: #898781;
-		--grid: #2c2c2a;
-		--axis: #383835;
+		--page: #160f13;
+		--surface: #21171c;
+		--pink-bg: #3d1a2b;
+		--pink: #d4618f;
+		--green: #1f8f52;
+		--green-wash: rgba(31, 143, 82, 0.16);
+		--ink: #f7eef2;
+		--ink-2: #d6c6cd;
+		--ink-muted: #9a8b92;
+		--grid: #33252c;
+		--axis: #4b3a42;
 		--border: rgba(255, 255, 255, 0.1);
-		--nyc: #3987e5;
-		--nyc-wash: rgba(57, 135, 229, 0.14);
-		--compare: #d95926;
-		--other: #4a4a46;
-		--other-hover: #898781;
-		--dot-2019: #5a5a55;
-		--dot-2026: #c3c2b7;
+		--other: #4b3a42;
+		--other-hover: #9a8b92;
+		--dot-2019: #5a4850;
+		--dot-2026: #d6c6cd;
+		--div-neg: #8e0152;
+		--div-mid: #f7f7f7;
+		--div-pos: #276419;
 	}
 }
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--page: #0d0d0d;
-	--surface: #1a1a19;
-	--ink: #f0efec;
-	--ink-2: #c3c2b7;
-	--ink-muted: #898781;
-	--grid: #2c2c2a;
-	--axis: #383835;
+	--page: #160f13;
+	--surface: #21171c;
+	--pink-bg: #3d1a2b;
+	--pink: #d4618f;
+	--green: #1f8f52;
+	--green-wash: rgba(31, 143, 82, 0.16);
+	--ink: #f7eef2;
+	--ink-2: #d6c6cd;
+	--ink-muted: #9a8b92;
+	--grid: #33252c;
+	--axis: #4b3a42;
 	--border: rgba(255, 255, 255, 0.1);
-	--nyc: #3987e5;
-	--nyc-wash: rgba(57, 135, 229, 0.14);
-	--compare: #d95926;
-	--other: #4a4a46;
-	--other-hover: #898781;
-	--dot-2019: #5a5a55;
-	--dot-2026: #c3c2b7;
+	--other: #4b3a42;
+	--other-hover: #9a8b92;
+	--dot-2019: #5a4850;
+	--dot-2026: #d6c6cd;
+	--div-neg: #8e0152;
+	--div-mid: #f7f7f7;
+	--div-pos: #276419;
 }
 
 *,
@@ -95,7 +118,7 @@ button {
 }
 
 :focus-visible {
-	outline: 2px solid var(--nyc);
+	outline: 2px solid var(--green);
 	outline-offset: 2px;
 }
 
