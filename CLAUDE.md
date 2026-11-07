@@ -1,0 +1,64 @@
+# Prototype 1: project context
+
+## Audience
+- The visualization audience is New Yorkers. Our audience sees and experiences the effects of remote work
+  but is not aware of its effects on the macro scale.
+- Our audience is curious about and interested in urban economics.
+
+## Stack
+- SvelteKit (runs on Vite). Dev server: `npm run dev`, http://localhost:5173.
+- Svelte 5 runes (`$state`, `$derived`, `$props`; not legacy `$:`).
+- D3 for scales, axes, CSV loading, and path calculations. Svelte renders data
+  marks in markup, using `{#each}` for repeated marks. D3 may draw axes in dedicated `<g>` elements.
+- Scrollama for scroll steps. It is BROWSER-ONLY (Intersection Observer): call
+  `scrollama()` inside `onMount`, never at module top level, or SSR crashes with
+  "window is not defined".
+
+## Scrollytelling architecture
+- One shared scene state: `let step = $state(0)`. Scrollama's `onStepEnter` sets it to
+  the active step index. Keep one owner for this value; in the core version, only `onStepEnter` updates it.
+- Derive the measure, x-domain/zoom, and highlighted year from `step` in
+  `+page.svelte`. Pass them to `LineChart` as `measure`, `xDomain`, and `highlightedYear`
+  props alongside `data`. Keep `step` in the page; `LineChart` renders the supplied
+  settings and never updates itself imperatively. Optional progress animation can also depend on a
+  separate progress value; navigation controls scroll to a step rather than setting `step`.
+- Layout: a `.graphic` div with `position: sticky; top: 0; height: 100vh`, and a
+  `.steps` column of `<div class="step">` blocks (~90vh each), one per scene.
+
+## Pacing
+- The first step establishes the graphic. Each later step changes ONE thing:
+  add a line, change a measure, zoom, or highlight a year. Split independent changes.
+
+## Claims and evidence
+- Every scene must make clear which claim it shows.
+- Check every trend against the relevant years. The presence of a column does not
+  establish a cause. This dataset supports descriptions and comparisons, not causal claims.
+- Data accuracy is required. A documented, sentence-by-sentence review using Claude
+  is an optional stretch goal.
+
+## Data (in static/, load with d3.csv in onMount)
+- The .xlsx files are the source of truth (written by the R scripts in Final Project); the .csv files are copies the R scripts write alongside them.
+- `top10_remote_cities_2019_2026.csv`: cities, year, month, percent. Starts in 2019.
+- `top25_remote_occupations_2019_2026_summary.csv` / `_monthly.csv` (stretch): occupation, percentage, monthly. Do NOT plot
+  this graph yet. We will figure out how this dataset adds to the data story.
+
+## Data story
+Use a Freytag storytelling framework:
+- Exposition: how has remote work changed our quality of life and the urban landscape
+- Rising action: how has remote work stayed after COVID [remote job posting dataset]
+- Rising action: office building market decline [office vacancy and rent data]
+- Rising action: subway ridership
+- Climax: map of population and housing rent chart [ACS census data and CoStar unit prices]
+- Falling action: TBD
+- Resolution: TBD
+
+## Git workflow
+- After checking a working feature, remind me to `git add -A && git commit`.
+- If a change breaks a scene, inspect the diff before deciding whether to restore it.
+
+## Definition of done
+- `npm run dev`, no console errors, including while scrolling.
+- Sticky graphic and 5-7 core steps, one per storyboard scene. Compare count and rate.
+  Each transition changes one thing. Optional scenes may extend this.
+- Factual claims supported by the CSV; no unsupported or overstated wording.
+- Optional stretch: review every sentence against the CSV and document a correction or verified example.
