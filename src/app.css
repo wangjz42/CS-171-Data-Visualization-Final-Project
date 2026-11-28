@@ -1,0 +1,216 @@
+/* Emily's "New Yorker" story. Tokens stay on :root; every element rule is scoped to .ny-story so this file
+   cannot restyle the City Planner story (both stories share one page).
+   Design tokens: pink + green scheme.
+   Pink = backgrounds and accents. Green = highlights (data marks, active states).
+   Light by default; dark under prefers-color-scheme or data-theme="dark".
+   Data colors validated with the dataviz palette validator (green vs pink, both modes). */
+:root {
+	color-scheme: light;
+	--page: #fdf6f9; /* faint pink page */
+	--surface: #ffffff;
+	--pink-bg: #f9d6e4; /* title page / large pink fields */
+	--pink: #e46a9e; /* pink accent (also v0 comparison series) */
+	--green: #0f7a43; /* highlight: data line, active states */
+	--green-wash: rgba(15, 122, 67, 0.1);
+
+	--ink: #1f1a1d;
+	--ink-2: #574f54;
+	--ink-muted: #8a7f85;
+	--grid: #f1e4ea;
+	--axis: #d9c5ce;
+	--border: rgba(31, 26, 29, 0.1);
+
+	/* aliases used by the charts (v0 + scrolly) */
+	--nyc: var(--green);
+	--nyc-wash: var(--green-wash);
+	--compare: var(--pink);
+	--other: #d9c5ce;
+	--other-hover: #8a7f85;
+	--dot-2019: #d9c5ce;
+	--dot-2026: #574f54;
+
+	/* Population-change maps use d3.interpolatePiYG (ColorBrewer PiYG) directly; these tokens record its
+	   end and middle colors for reference (see COLOR.md). */
+	--div-neg: #8e0152;
+	--div-mid: #f7f7f7;
+	--div-pos: #276419;
+
+	--font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--page: #160f13;
+		--surface: #21171c;
+		--pink-bg: #3d1a2b;
+		--pink: #d4618f;
+		--green: #1f8f52;
+		--green-wash: rgba(31, 143, 82, 0.16);
+		--ink: #f7eef2;
+		--ink-2: #d6c6cd;
+		--ink-muted: #9a8b92;
+		--grid: #33252c;
+		--axis: #4b3a42;
+		--border: rgba(255, 255, 255, 0.1);
+		--other: #4b3a42;
+		--other-hover: #9a8b92;
+		--dot-2019: #5a4850;
+		--dot-2026: #d6c6cd;
+		--div-neg: #8e0152;
+		--div-mid: #f7f7f7;
+		--div-pos: #276419;
+	}
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--page: #160f13;
+	--surface: #21171c;
+	--pink-bg: #3d1a2b;
+	--pink: #d4618f;
+	--green: #1f8f52;
+	--green-wash: rgba(31, 143, 82, 0.16);
+	--ink: #f7eef2;
+	--ink-2: #d6c6cd;
+	--ink-muted: #9a8b92;
+	--grid: #33252c;
+	--axis: #4b3a42;
+	--border: rgba(255, 255, 255, 0.1);
+	--other: #4b3a42;
+	--other-hover: #9a8b92;
+	--dot-2019: #5a4850;
+	--dot-2026: #d6c6cd;
+	--div-neg: #8e0152;
+	--div-mid: #f7f7f7;
+	--div-pos: #276419;
+}
+
+.ny-story,
+.ny-story *,
+.ny-story *::before,
+.ny-story *::after {
+	box-sizing: border-box;
+}
+
+.ny-story {
+	margin: 0;
+	background: var(--page);
+	color: var(--ink);
+	font-family: var(--font);
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+.ny-story h1,
+.ny-story h2,
+.ny-story h3 {
+	line-height: 1.2;
+	margin: 0;
+	text-wrap: balance;
+}
+
+.ny-story p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+.ny-story button {
+	font: inherit;
+	color: inherit;
+}
+
+.ny-story :focus-visible {
+	outline: 2px solid var(--green);
+	outline-offset: 2px;
+}
+
+/* Shared chart chrome */
+.ny-story .card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	padding: 20px;
+}
+@media (max-width: 600px) {
+	.ny-story .card {
+		padding: 16px 12px;
+	}
+}
+
+.ny-story .chart-title {
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+.ny-story .chart-sub {
+	color: var(--ink-2);
+	font-size: 0.875rem;
+	margin-top: 4px;
+}
+
+.ny-story .legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	font-size: 0.8125rem;
+	color: var(--ink-2);
+	margin: 12px 0 4px;
+}
+.ny-story .legend span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.ny-story .key-line {
+	display: inline-block;
+	width: 16px;
+	height: 0;
+	border-top: 2px solid currentColor;
+	border-radius: 2px;
+}
+.ny-story .key-dot {
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+}
+
+.ny-story details.table-view {
+	margin-top: 12px;
+	font-size: 0.8125rem;
+	color: var(--ink-2);
+}
+.ny-story details.table-view summary {
+	cursor: pointer;
+	width: fit-content;
+}
+.ny-story details.table-view .scroll {
+	overflow-x: auto;
+	margin-top: 8px;
+	max-height: 360px;
+}
+.ny-story details.table-view table {
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+	width: 100%;
+}
+.ny-story details.table-view th,
+.ny-story details.table-view td {
+	text-align: right;
+	padding: 4px 10px;
+	border-bottom: 1px solid var(--grid);
+	white-space: nowrap;
+}
+.ny-story details.table-view th:first-child,
+.ny-story details.table-view td:first-child {
+	text-align: left;
+	position: sticky;
+	left: 0;
+	background: var(--surface);
+}
+.ny-story details.table-view thead th {
+	position: sticky;
+	top: 0;
+	background: var(--surface);
+	color: var(--ink);
+	font-weight: 600;
+}

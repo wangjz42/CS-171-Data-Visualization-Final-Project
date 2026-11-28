@@ -21,3 +21,20 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Office lock files
+~$*
+
+# ---- Data that must not go to GitHub ----------------------------------------
+# CoStar data: licensed to Harvard users only. Raw exports, dollar tables and the
+# full R outputs (static/rent_change_*.csv) stay on your own computer.
+data_raw/CSA multifamily data/
+data_raw/costar_*
+static/costar_rent_*
+static/rent_change_*
+# ...except the one web-safe file the page loads: % changes only (no dollars, no unit counts),
+# made by scripts/prepare_rent_web.py. Keep the repository private.
+!static/rent_change_web.csv
+# IPUMS ATUS extract: 164 MB (over GitHub's 100 MB file limit) and IPUMS asks
+# users not to redistribute extracts. Each person downloads their own.
+data_raw/atus_*
