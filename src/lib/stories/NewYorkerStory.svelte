@@ -341,7 +341,6 @@
 	</div>
 	<!-- Title animation: scroll to activate and scroll past. TBD (design later). -->
 	<div class="title-animation" aria-hidden="true"></div>
-	<p class="scroll-cue" aria-hidden="true"><span>Scroll</span><span class="arrow">↓</span></p>
 </header>
 
 <!-- Scene 2: Rising action: remote work stayed after COVID --------------------->
@@ -598,38 +597,7 @@
 		/* placeholder for the scroll-activated title animation (TBD) */
 		display: none;
 	}
-	.scroll-cue {
-		position: absolute;
-		left: 50%;
-		bottom: 28px;
-		transform: translateX(-50%);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2px;
-		color: var(--ink-2);
-		font-size: 0.8rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-	.arrow {
-		font-size: 1.2rem;
-		animation: nudge 1.8s ease-in-out infinite;
-	}
-	@keyframes nudge {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.arrow {
-			animation: none;
-		}
-	}
+	/* no scroll cue on the title page: the landing page's arrow already invites scrolling */
 
 	/* ---- Scrollytelling ------------------------------------------------------ */
 	.scrolly {

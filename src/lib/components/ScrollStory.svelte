@@ -111,7 +111,6 @@
 
 	// Swap charts once the orange card fully covers the screen, so the change is hidden
 	const showVacancy = $derived(stepProgress(progress, 'cardHold') > 0);
-	const hintOpacity = $derived(1 - Math.min(1, stepProgress(progress, 'openOut') * 4));
 
 	// ---- office charts ------------------------------------------------------
 	// Vacancy sits on the left from the start; the rent chart's space is reserved on the
@@ -352,13 +351,6 @@
 						<p class:long={card.long}>{para}</p>
 					{/each}
 				{/if}
-				{#if card.hint}
-					<!-- scroll cue pinned to the bottom; the arrow bobs to invite scrolling -->
-					<span class="scroll-cue" style="opacity:{hintOpacity}">
-						<span>Scroll</span>
-						<span class="arrow" aria-hidden="true">↓</span>
-					</span>
-				{/if}
 			</div>
 		{/each}
 	</div>
@@ -557,42 +549,7 @@
 		font-size: clamp(1.1rem, 1.8vw, 1.35rem);
 		color: #dcdbd6;
 	}
-	.scroll-cue {
-		position: absolute;
-		left: 50%;
-		bottom: 28px;
-		transform: translateX(-50%);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 10px;
-		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-		font-size: 0.8rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: #b9b8b2;
-	}
-	.scroll-cue .arrow {
-		font-size: 1.4rem;
-		line-height: 1;
-		animation: bob 1.6s ease-in-out infinite;
-	}
-	@keyframes bob {
-		0%,
-		100% {
-			transform: translateY(0);
-			opacity: 1;
-		}
-		50% {
-			transform: translateY(8px);
-			opacity: 0.55;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.scroll-cue .arrow {
-			animation: none;
-		}
-	}
+	/* no scroll cue on the opening card: the landing page's arrow already invites scrolling */
 	@media (max-width: 560px) {
 		.card.opening .block p.long {
 			margin-top: 20px;

@@ -15,9 +15,14 @@
 	import PlannerArt from '#lib/components/landing/PlannerArt.svelte';
 
 	type Role = 'nyc-resident' | 'urban-planner';
-	const ROLES: { id: Role; label: string }[] = [
-		{ id: 'nyc-resident', label: 'NYC Resident' },
-		{ id: 'urban-planner', label: 'Urban Planner' }
+	// `focus`: shown under the box on hover, keyboard focus, and once chosen
+	const ROLES: { id: Role; label: string; focus: string }[] = [
+		{
+			id: 'nyc-resident',
+			label: 'NYC Resident',
+			focus: 'Your story will focus on jobs, neighbors and rent across the New York region.'
+		},
+		{ id: 'urban-planner', label: 'Urban Planner', focus: 'Your story will focus on macro urban economics.' }
 	];
 	const LOAD: Record<Role, () => Promise<{ default: Component }>> = {
 		'nyc-resident': () => import('#lib/stories/NewYorkerStory.svelte'),
@@ -91,7 +96,6 @@
 			type="button"
 			class="art {i === 0 ? 'art-left' : 'art-right'}"
 			class:active={role === r.id}
-			aria-label={r.label}
 			aria-pressed={role === r.id}
 			aria-describedby="who"
 			onclick={() => choose(r.id)}
@@ -109,7 +113,7 @@
 					{/if}
 				</span>
 				<span class="art-name">{r.label}</span>
-				<span class="art-pick" aria-hidden="true">Your story</span>
+				<span class="art-pick">{r.focus}</span>
 			</span>
 		</button>
 	{/each}
@@ -118,7 +122,7 @@
 	{#if role}
 		<button type="button" class="scroll-cue" onclick={scrollToStory} transition:fade={{ duration: reduceMotion ? 0 : 400 }}>
 			<span>{loading ? 'Loading…' : 'Scroll'}</span>
-			<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" /></svg>
+			<svg viewBox="0 0 16 38" width="16" height="38" aria-hidden="true"><path d="M8 2v33M3.5 29.5 8 35l4.5-5.5" /></svg>
 		</button>
 	{/if}
 </header>
@@ -230,8 +234,12 @@
 	}
 	.art-pick {
 		margin-top: 6px;
+		max-width: 24ch;
+		min-height: 4.2em; /* room for three lines, so both boxes line up and nothing jumps when it appears */
 		font-size: 13px;
+		line-height: 1.4;
 		font-weight: 600;
+		text-wrap: balance;
 		color: var(--ink);
 		opacity: 0;
 		transition: opacity 250ms ease;
@@ -247,7 +255,9 @@
 			0 12px 28px -12px color-mix(in srgb, var(--accent) 60%, transparent);
 		transform: translateY(-4px);
 	}
-	/* "Your story" shows under the chosen box only */
+	/* what the story focuses on: shows as soon as the box is hovered or focused, and stays once chosen */
+	.art:hover .art-pick,
+	.art:focus-visible .art-pick,
 	.art.active .art-pick {
 		opacity: 1;
 	}
@@ -383,7 +393,7 @@
 	.scroll-cue svg {
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.3;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		animation: nudge 1.6s ease-in-out infinite;
@@ -418,7 +428,7 @@
 			grid-template-areas:
 				'center center'
 				'left right';
-			padding-bottom: 84px; /* room for the scroll arrow */
+			padding-bottom: 92px; /* room for the scroll arrow */
 		}
 		.center {
 			padding: 32px 16px 8px;
@@ -439,6 +449,10 @@
 		}
 		.art-pick {
 			margin-top: 0;
+			max-width: none;
+			min-height: 4.2em; /* three lines in the narrow phone boxes */
+			font-size: 11px;
+			line-height: 1.35;
 		}
 		.point.left {
 			rotate: -45deg; /* points down-left */
