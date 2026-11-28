@@ -62,11 +62,9 @@
 	// Step 5d list: rent change for the benchmark cities (CoStar markets; New York = five boroughs), as an index
 	// (2020 = 100) by CSA code (region rows of rent_change_web.csv).
 	let regionRentIndex = $state(new Map<string, Record<number, number>>());
-	const RENT_MAX = 30; // fixed symbol domain, |%| (largest county change for any range: +29.2%)
-	// Rent colors: the same ColorBrewer PiYG as the population fill, on rent's own symmetric range (±30%),
-	// so the houses shade from pale (small rise) to dark (big rise).
-	const rentColor = scaleDiverging([-RENT_MAX, 0, RENT_MAX], interpolatePiYG).clamp(true);
-	const rentRampCss = `linear-gradient(to right, ${Array.from({ length: 11 }, (_, i) => rentColor(-RENT_MAX + (2 * RENT_MAX * i) / 10)).join(', ')})`;
+	// Step 5d (map and city list): true = the width of the $ signs also shows the size of the change (variable
+	// font, see $lib/dollars.ts); false = plain $ / $$ / $$$ (the version committed before). Flip to compare.
+	const DOLLAR_WIDTH = true;
 
 	// ---- Selection (UI state, separate from scene state) -----------------------
 	// Hovering the line chart selects a month; the ranking shows that month.
@@ -157,7 +155,7 @@
 	);
 	const rentSymbols = $derived(
 		showRent
-			? { values: rentValues, name: 'Asking rent' }
+			? { values: rentValues, name: 'Asking rent', widthByValue: DOLLAR_WIDTH }
 			: null
 	);
 	// Benchmark regions for the selected range, ranked by change (largest first): population change in 5b–5c,
@@ -440,16 +438,6 @@
 					</div>
 					<div class="legend-word">% increase</div>
 				</div>
-				<!-- 5d: second legend for the houses (same colors, rent's own range) -->
-				{#if showRent}
-					<div class="map-legend" aria-label={`House color: asking rent % change, −${RENT_MAX} to +${RENT_MAX}, neutral at 0`}>
-						<div class="legend-word">Asking rent (city list)</div>
-						<div class="ramp-wrap" aria-hidden="true">
-							<div class="ramp" style:background={rentRampCss}><span class="zero"></span></div>
-							<div class="legend-ticks"><span>−{RENT_MAX}</span><span>0</span><span>+{RENT_MAX}</span></div>
-						</div>
-					</div>
-				{/if}
 			</div>
 			<div class="graphic-chart">
 				{#if nyCounties.length}
@@ -492,9 +480,8 @@
 							: `Population change by region, July ${fromYear}–July ${toYear}`}
 						rent={rankByRent
 							? {
-									color: rentColor,
-									max: RENT_MAX,
-									note: 'Shape color: population change (whole region). Houses: asking rent (CoStar markets, roughly the core metro; New York = the five boroughs).'
+									widthByValue: DOLLAR_WIDTH,
+									note: 'Shape color: population change (whole region). $ signs: asking rent, same key as the map (CoStar markets, roughly the core metro; New York = the five boroughs).'
 								}
 							: null}
 					/>
@@ -561,7 +548,7 @@
 	<p>
 		Rent: Source: CoStar Group, Inc. Multifamily asking rent per unit (all bedrooms and building classes), second
 		quarter of each year; on the map, dollar signs show the % change between the years selected ($ under 10%, $$ 10–20%, $$$ 20% or more;
-		hover a county for the exact %); in the city list, house arrows show it (width and color, down and pink = fall). Connecticut values are for Fairfield County, which covers both Census planning
+		hover a county for the exact %); the city list uses the same signs. With width on, wider signs mean a bigger change. Connecticut values are for Fairfield County, which covers both Census planning
 		regions shown. A few counties have few tracked apartments (Pike, Putnam, Hunterdon, Sussex).
 	</p>
 </footer>

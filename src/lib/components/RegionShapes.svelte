@@ -1,15 +1,16 @@
 <!--
   RegionShapes: small maps of whole regions (CSAs), each filled with one value on the page's
   continuous color scale. Each shape is drawn at its own scale (not to scale with each other).
-  Step 5d: with `rent`, each row shows a house arrow in its own column after the city name (width ∝ rent %
-  change, color = rent scale), all left-aligned on one edge so widths compare like bars, then the rent %.
+  Step 5d: with `rent`, each row shows dollar signs in their own column after the city name (same symbols as
+  the map: count = 10-point band, width = size of the change), all left-aligned on one edge so widths compare
+  like bars, then the rent %.
   Population is shown by the shape's color only. Renders exactly the props it is given (see CLAUDE.md).
 -->
 <script lang="ts">
 	import { geoMercator, geoPath } from 'd3';
 	import { flip } from 'svelte/animate';
 	import type { Feature, Geometry } from 'geojson';
-	import { HOUSE, ROOF } from '../house';
+	import { glyph, wdthOf, variation, MAX_EM } from '../dollars';
 
 	let {
 		regions,
@@ -27,15 +28,13 @@
 		missing?: string[]; // labels with no data in the source file
 		visible?: boolean;
 		title?: string;
-		// Step 5d: house arrows for rent (same encoding as the map), plus a note on the rent geography
-		rent?: { color: (v: number) => string; max: number; note: string } | null;
+		// Step 5d: dollar signs for rent (same encoding as the map), plus a note on the rent geography
+		rent?: { note: string; widthByValue?: boolean } | null;
 	} = $props();
 
-	// House arrow in the list: same height for all, body width ∝ |rent %| (fixed domain), left-aligned like bars.
-	const HH = 22;
-	const HW_MAX = 28; // body width at rent.max; roof overhang makes the widest house ~38px
-	const SLOT = Math.ceil(2 * ROOF * HW_MAX) + 2; // widest house
-	const bw = (v: number) => Math.max(3, HW_MAX * Math.min(1, Math.abs(v) / (rent?.max ?? 1)));
+	// Dollar column: fixed width (widest "−$$$"), signs left-aligned so their widths compare like bars.
+	const DFS = 16; // px
+	const SLOT = Math.ceil((MAX_EM + 0.4) * DFS);
 
 	const W = 44;
 	const H = 34;
@@ -71,18 +70,19 @@
 				</svg>
 				{#if rent}
 					<span class="label">{r.label}</span>
-					<!-- house column: every house starts at the same left edge, so widths compare like bars -->
-					<svg class="house-slot" width={SLOT} height={HH + 2} aria-hidden="true">
+					<!-- dollar column: every string starts at the same left edge, so widths compare like bars -->
+					<span class="dollar-slot" style:width={`${SLOT}px`} aria-hidden="true">
 						{#if r.rent != null}
-							{@const w = bw(r.rent)}
-							<path
-								class="house"
-								d={HOUSE}
-								style:fill={rent.color(r.rent)}
-								style:transform={`translate(${ROOF * w + 1}px, ${HH / 2 + 1}px) scale(${w}, ${r.rent < 0 ? -HH : HH})`}
-							/>
+							<span
+								class="dollar"
+								class:flex={rent.widthByValue}
+								class:down={r.rent < 0}
+								style:font-size={`${DFS}px`}
+								style:font-variation-settings={rent.widthByValue ? variation(wdthOf(r.rent)) : null}
+								>{glyph(r.rent)}</span
+							>
 						{/if}
-					</svg>
+					</span>
 					<span class="value">{r.rent != null ? fmt(r.rent) : 'n/a'}</span>
 				{:else}
 					<span class="label">{r.label}</span>
@@ -166,24 +166,29 @@
 		color: var(--ink);
 		font-weight: 700;
 	}
-	/* 5d: rank | shape (population color) | city | house column | rent % */
+	/* 5d: rank | shape (population color) | city | $ column | rent % */
 	.with-rent li {
 		grid-template-columns: 16px 44px 1fr auto 48px;
 	}
 	.with-rent .value {
 		text-align: right;
 	}
-	.house-slot {
+	.dollar-slot {
 		display: block;
+		white-space: nowrap;
 	}
-	.house {
-		stroke: var(--ink-muted);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
-		stroke-linejoin: round;
-		transition:
-			transform 350ms ease,
-			fill 350ms ease;
+	/* same look as the map: dark green (rise) / dark pink (fall) from the PiYG ends */
+	.dollar {
+		color: var(--div-pos);
+		font-weight: 800;
+		line-height: 1;
+	}
+	.dollar.down {
+		color: var(--div-neg);
+	}
+	.dollar.flex {
+		font-family: 'Roboto Flex Variable', var(--font);
+		transition: font-variation-settings 350ms ease;
 	}
 	.note {
 		margin: 8px 0 0;
@@ -192,7 +197,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.regions,
-		.house {
+		.dollar {
 			transition: none;
 		}
 	}

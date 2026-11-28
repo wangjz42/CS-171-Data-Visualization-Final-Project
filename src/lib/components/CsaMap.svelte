@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { geoConicConformal, geoPath, geoCentroid } from 'd3';
+	import { BANDS, glyph, wdthOf, variation } from '../dollars';
 	import type { Feature, Geometry, Position } from 'geojson';
 
 	type County = Feature<Geometry, { csa: string; name: string }>;
@@ -26,10 +27,13 @@
 		callout?: { outline: Geometry; text: string } | null; // e.g. the five NYC boroughs, merged into one outline
 		// Dollar signs on top of the fill (step 5d: rent change), one per 10-point band of the change:
 		// $ = under 10%, $$ = 10–20%, $$$ = 20% or more. Green = rise, pink with a minus = fall.
-		// The exact % shows only in the hover tooltip.
+		// The exact % shows only in the hover tooltip. With `widthByValue`, the width of the signs (a variable
+		// font's wdth axis) also shows where the value sits inside its band, on a linear scale: narrow = start of
+		// the band (0, 10, 20%), wide = its end (9.9, 19.9, 29.9%+).
 		symbols?: {
 			values: Map<string, number>; // county FIPS -> % change
 			name: string; // e.g. "Asking rent" (tooltip + legend)
+			widthByValue?: boolean;
 		} | null;
 		label?: string; // accessible name
 	} = $props();
@@ -75,14 +79,7 @@
 		return { x: best[0], y: best[1], lx, ly, d: path(callout.outline) ?? '' };
 	});
 
-	// Dollar signs: how many depends on the 10-point band of the change (|%|), capped at three.
-	const BANDS = [
-		{ n: 1, label: '0–10%' },
-		{ n: 2, label: '10–20%' },
-		{ n: 3, label: '20–30%' }
-	];
-	const count = (v: number) => (Math.abs(v) < 10 ? 1 : Math.abs(v) < 20 ? 2 : 3);
-	const glyph = (v: number) => `${v < 0 ? '−' : ''}${'$'.repeat(count(v))}`;
+	// Dollar signs: count = 10-point band, width (optional) = size of the change; see $lib/dollars.ts.
 	const fs = $derived(Math.max(13, Math.min(18, Math.min(width, height) * 0.027)));
 
 	const dollars = $derived(
@@ -92,7 +89,8 @@
 					.map((f) => {
 						const v = symbols.values.get(f.id as string)!;
 						const c = projection(geoCentroid(f)) ?? [0, 0];
-						return { id: f.id as string, v, x: c[0], y: c[1], text: glyph(v) };
+						const w = symbols.widthByValue ? wdthOf(v) : null;
+						return { id: f.id as string, v, x: c[0], y: c[1], text: glyph(v), vs: variation(w) };
 					})
 			: []
 	);
@@ -131,19 +129,46 @@
 		{#if symbols}
 			<g class="symbols">
 				{#each dollars as d (d.id)}
-					<text class="dollar" class:down={d.v < 0} x={d.x} y={d.y} dy="0.35em" style:font-size={`${fs}px`}>{d.text}</text>
+					<text
+						class="dollar"
+						class:flex={!!d.vs}
+						class:down={d.v < 0}
+						data-value={d.v.toFixed(1)}
+						x={d.x}
+						y={d.y}
+						dy="0.35em"
+						style:font-size={`${fs}px`}
+						style:font-variation-settings={d.vs}>{d.text}</text
+					>
 				{/each}
 			</g>
 			<!-- Legend, bottom left -->
 			<g class="sym-legend" aria-hidden="true">
-				<text class="sym-legend-title" x={12} y={legendBase - fs - 26}>{symbols.name} change</text>
-				<text class="sym-legend-note" x={12} y={legendBase - fs - 11}>Hover for the exact %</text>
-				{#each BANDS as b, i (b.n)}
-					<text class="dollar" x={12 + i * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>{'$'.repeat(b.n)}</text>
-					<text class="sym-legend-label" x={12 + i * 62} y={legendBase + 13}>{b.label}</text>
-				{/each}
-				<text class="dollar down" x={12 + 3 * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>−$</text>
-				<text class="sym-legend-label" x={12 + 3 * 62} y={legendBase + 13}>decrease</text>
+				{#if symbols.widthByValue}
+					{@const rowH = fs + 8}
+					{@const top = legendBase - 4 * rowH}
+					<text class="sym-legend-title" x={12} y={top - 40}>{symbols.name} change</text>
+					<text class="sym-legend-note" x={12} y={top - 25}>Count of $ = 10-pt band</text>
+					<text class="sym-legend-note" x={12} y={top - 11}>Wider = bigger rise</text>
+					{#each BANDS as b, i (b.n)}
+						{@const y = top + i * rowH + rowH / 2}
+						<text class="dollar flex" x={12} y={y} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`} style:font-variation-settings={variation(wdthOf((b.n - 1) * 10))}>{'$'.repeat(b.n)}</text>
+						<text class="dollar flex" x={48} y={y} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`} style:font-variation-settings={variation(wdthOf(b.n * 10 - 0.001))}>{'$'.repeat(b.n)}</text>
+						<text class="sym-legend-label" x={112} y={y} dy="0.35em">{b.label}</text>
+					{/each}
+					{@const y = top + 3 * rowH + rowH / 2}
+					<text class="dollar flex down" x={12} y={y} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`} style:font-variation-settings={variation(wdthOf(-5))}>−$</text>
+					<text class="sym-legend-label" x={112} y={y} dy="0.35em">decrease</text>
+				{:else}
+					<text class="sym-legend-title" x={12} y={legendBase - fs - 26}>{symbols.name} change</text>
+					<text class="sym-legend-note" x={12} y={legendBase - fs - 11}>Hover for the exact %</text>
+					{#each BANDS as b, i (b.n)}
+						<text class="dollar" x={12 + i * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>{'$'.repeat(b.n)}</text>
+						<text class="sym-legend-label" x={12 + i * 62} y={legendBase + 13}>{b.label}</text>
+					{/each}
+					<text class="dollar down" x={12 + 3 * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>−$</text>
+					<text class="sym-legend-label" x={12 + 3 * 62} y={legendBase + 13}>decrease</text>
+				{/if}
 			</g>
 		{/if}
 
@@ -264,6 +289,12 @@
 	}
 	.dollar.down {
 		fill: var(--div-neg);
+	}
+	/* width-encoded version: variable font, width set per sign through font-variation-settings */
+	.dollar.flex {
+		font-family: 'Roboto Flex Variable', var(--font);
+		letter-spacing: 0;
+		transition: font-variation-settings 450ms ease;
 	}
 	.sym-legend-note {
 		fill: var(--ink-muted);
