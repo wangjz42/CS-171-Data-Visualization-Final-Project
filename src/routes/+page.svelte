@@ -55,12 +55,12 @@
 	let csaPop = $state(new Map<string, Record<number, number>>()); // CSA code -> July population by year
 	let changeMax = $state(8); // symmetric color domain, % change
 	let mapError = $state('');
-	// Step 5d: CoStar multifamily asking rent per county, as % change since Q2 2020 (rent_change_ny_counties_2020_2025.csv,
-	// written by Final Project/costar_rent_counties.R). Stored as an index (2020 = 100) so any year range can be compared.
+	// Step 5d: CoStar multifamily asking rent per county, as % change since Q2 2020 (county rows of rent_change_web.csv).
+	// Stored as an index (2020 = 100) so any year range can be compared.
 	let rentIndex = $state(new Map<string, Record<number, number>>());
 	let rentError = $state('');
 	// Step 5d list: rent change for the benchmark cities (CoStar markets; New York = five boroughs), as an index
-	// (2020 = 100) by CSA code. From rent_change_regions_2020_2025.csv, written by Final Project/costar_rent_regions.R.
+	// (2020 = 100) by CSA code (region rows of rent_change_web.csv).
 	let regionRentIndex = $state(new Map<string, Record<number, number>>());
 	const RENT_MAX = 30; // fixed symbol domain, |%| (largest county change for any range: +29.2%)
 	// Rent colors: the same ColorBrewer PiYG as the population fill, on rent's own symmetric range (±30%),
@@ -157,7 +157,7 @@
 	);
 	const rentSymbols = $derived(
 		showRent
-			? { values: rentValues, max: RENT_MAX, color: rentColor, name: 'Asking rent', legend: [10, 20, 30], labelTop: 3 }
+			? { values: rentValues, name: 'Asking rent' }
 			: null
 	);
 	// Benchmark regions for the selected range, ranked by change (largest first): population change in 5b–5c,
@@ -252,33 +252,24 @@
 			}
 
 			try {
-				// Rent (step 5d). Missing file = the map still works, without circles.
-				const rows = await csv('/rent_change_ny_counties_2020_2025.csv');
+				// Rent (step 5d): one web-safe file with only % changes (no dollars), made by
+				// scripts/prepare_rent_web.py from the CoStar outputs of the R scripts.
+				// county rows -> houses on the map; region rows -> houses in the city list.
+				const rows = await csv('/rent_change_web.csv');
 				if (cancelled) return;
-				const idx = new Map<string, Record<number, number>>();
+				const county = new Map<string, Record<number, number>>();
+				const region = new Map<string, Record<number, number>>();
 				for (const r of rows) {
-					const rec = idx.get(r.fips!) ?? {};
+					const target = r.level === 'county' ? county : region;
+					const rec = target.get(r.id!) ?? {};
 					rec[+r.year!] = 100 + +r.rent_change_pct!;
-					idx.set(r.fips!, rec);
+					target.set(r.id!, rec);
 				}
-				rentIndex = idx;
+				rentIndex = county;
+				regionRentIndex = region;
 			} catch (e) {
-				rentError = 'Could not load rent_change_ny_counties_2020_2025.csv from static/ (run costar_rent_counties.R).';
+				rentError = 'Could not load rent_change_web.csv from static/ (run scripts/prepare_rent_web.py).';
 				console.error(e);
-			}
-			try {
-				// Rent for the city list (step 5d). Missing file = the list keeps its population ranking.
-				const rows = await csv('/rent_change_regions_2020_2025.csv');
-				if (cancelled) return;
-				const idx = new Map<string, Record<number, number>>();
-				for (const r of rows) {
-					const rec = idx.get(r.csa!) ?? {};
-					rec[+r.year!] = 100 + +r.rent_change_pct!;
-					idx.set(r.csa!, rec);
-				}
-				regionRentIndex = idx;
-			} catch (e) {
-				console.warn('rent_change_regions_2020_2025.csv not loaded (run costar_rent_regions.R).', e);
 			}
 
 			try {
@@ -433,7 +424,7 @@
 			<div class="map-head">
 				<p class="map-label">
 					{#if showRent}
-						Population change (color) and asking-rent change (houses), {fromYear}–{toYear}
+						Population change (color) and asking-rent change ($ signs), {fromYear}–{toYear}
 					{:else if showBench}
 						Population change by county, July {fromYear}–July {toYear}: the New York region
 					{:else}
@@ -452,7 +443,7 @@
 				<!-- 5d: second legend for the houses (same colors, rent's own range) -->
 				{#if showRent}
 					<div class="map-legend" aria-label={`House color: asking rent % change, −${RENT_MAX} to +${RENT_MAX}, neutral at 0`}>
-						<div class="legend-word">Asking rent</div>
+						<div class="legend-word">Asking rent (city list)</div>
 						<div class="ramp-wrap" aria-hidden="true">
 							<div class="ramp" style:background={rentRampCss}><span class="zero"></span></div>
 							<div class="legend-ticks"><span>−{RENT_MAX}</span><span>0</span><span>+{RENT_MAX}</span></div>
@@ -569,9 +560,8 @@
 	</p>
 	<p>
 		Rent: Source: CoStar Group, Inc. Multifamily asking rent per unit (all bedrooms and building classes), second
-		quarter of each year; house arrows show the % change between the years selected: up = rise, down = fall; arrow width is
-		proportional to the change, and arrow color uses the population map's colors on a −30% to +30% range; the three
-		biggest changes are labeled. Connecticut values are for Fairfield County, which covers both Census planning
+		quarter of each year; on the map, dollar signs show the % change between the years selected ($ under 10%, $$ 10–20%, $$$ 20% or more;
+		hover a county for the exact %); in the city list, house arrows show it (width and color, down and pink = fall). Connecticut values are for Fairfield County, which covers both Census planning
 		regions shown. A few counties have few tracked apartments (Pike, Putnam, Hunterdon, Sussex).
 	</p>
 </footer>

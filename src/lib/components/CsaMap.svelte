@@ -3,8 +3,7 @@
   the page decides which year is shown and passes the values + color scale.
 -->
 <script lang="ts">
-	import { geoConicConformal, geoPath, geoCentroid, lab } from 'd3';
-	import { HOUSE, ROOF } from '../house';
+	import { geoConicConformal, geoPath, geoCentroid } from 'd3';
 	import type { Feature, Geometry, Position } from 'geojson';
 
 	type County = Feature<Geometry, { csa: string; name: string }>;
@@ -25,16 +24,12 @@
 		year: number; // change is measured to July of this year…
 		from?: number; // …from July of this year
 		callout?: { outline: Geometry; text: string } | null; // e.g. the five NYC boroughs, merged into one outline
-		// Proportional "house arrows" on top of the fill (step 5d: rent change). Up = rise, down = fall.
-		// Double encoded: WIDTH ∝ |value| (fixed height) and FILL from `symbols.color` (same pink–green colors
-		// as the county fill, on the symbol's own range). The biggest changes are labeled inside the house.
+		// Dollar signs on top of the fill (step 5d: rent change), one per 10-point band of the change:
+		// $ = under 10%, $$ = 10–20%, $$$ = 20% or more. Green = rise, pink with a minus = fall.
+		// The exact % shows only in the hover tooltip.
 		symbols?: {
 			values: Map<string, number>; // county FIPS -> % change
-			max: number; // fixed domain max (|%|), so widths stay comparable when the years change
-			color: (v: number) => string; // fill scale for the symbols
 			name: string; // e.g. "Asking rent" (tooltip + legend)
-			legend: number[]; // legend values, e.g. [10, 20, 30]
-			labelTop?: number; // label this many of the biggest changes (by size; default 3)
 		} | null;
 		label?: string; // accessible name
 	} = $props();
@@ -80,95 +75,28 @@
 		return { x: best[0], y: best[1], lx, ly, d: path(callout.outline) ?? '' };
 	});
 
-	// House arrow, pointing up, in unit coordinates: body 1 wide and the shape 1 tall, centered on 0,0, with a
-	// tall roof (the arrowhead) overhanging the body. Drawn with scale(width, height), so width can encode the
-	// value while every house keeps the same height.
-	// Width (of the body) ∝ |% change|, fixed domain; height is the same for every house. Both scale with the map.
-	const H = $derived(Math.max(28, Math.min(42, Math.min(width, height) * 0.062)));
-	const wMax = $derived(Math.max(34, Math.min(50, Math.min(width, height) * 0.075)));
-	const wOf = (v: number) => Math.max(3, wMax * Math.min(1, Math.abs(v) / (symbols?.max ?? 1)));
-	const fmtShort = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
-	// Number inside the house: whole numbers from 10 up (like the reference), one decimal below 10.
-	const fmtIn = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v) >= 10 ? Math.round(Math.abs(v)) : Math.abs(v).toFixed(1)}`;
-	// Text on the house: white on dark fills, ink on light ones.
-	const ink = (fill: string) => ((lab(fill).l ?? 0) > 62 ? 'var(--ink)' : '#fff');
+	// Dollar signs: how many depends on the 10-point band of the change (|%|), capped at three.
+	const BANDS = [
+		{ n: 1, label: '0–10%' },
+		{ n: 2, label: '10–20%' },
+		{ n: 3, label: '20–30%' }
+	];
+	const count = (v: number) => (Math.abs(v) < 10 ? 1 : Math.abs(v) < 20 ? 2 : 3);
+	const glyph = (v: number) => `${v < 0 ? '−' : ''}${'$'.repeat(count(v))}`;
+	const fs = $derived(Math.max(13, Math.min(18, Math.min(width, height) * 0.027)));
 
-	// Inside label for a house of body width w (flipped for a falling arrow). Null if the number doesn't fit.
-	function inside(v: number, w: number) {
-		const text = fmtIn(v);
-		const fs = Math.max(9, Math.min(14, H * 0.42));
-		if (text.length * 0.6 * fs > w - 4) return null;
-		const dir = v < 0 ? -1 : 1;
-		return { text, fs, dy: 0.23 * H * dir, pct: w >= 22 ? { fs: Math.max(7, fs * 0.62), dy: -0.19 * H * dir } : null };
-	}
-
-	const arrows = $derived.by(() => {
-		if (!symbols) return [];
-		const rows = features
-			.filter((f) => symbols.values.has(f.id as string))
-			.map((f) => {
-				const id = f.id as string;
-				const v = symbols.values.get(id)!;
-				const c = projection(geoCentroid(f)) ?? [0, 0];
-				const fill = symbols.color(v);
-				return { id, v, x: c[0], y: c[1], w: wOf(v), fill, ink: ink(fill), labeled: false };
-			});
-		// Story emphasis: label only the biggest changes.
-		const n = symbols.labelTop ?? 3;
-		for (const d of [...rows].sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, n)) d.labeled = true;
-		return rows.sort((a, b) => b.w - a.w); // wide symbols behind narrow ones
-	});
-
-	// Labels: inside the house when the number fits; otherwise beside it, at the first of right / left /
-	// below / above that does not cover another arrow, label, or the callout text.
-	type Box = [number, number, number, number]; // x0, y0, x1, y1
-	const hit = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-	const insideLabels = $derived(
-		arrows.filter((a) => a.labeled).flatMap((a) => {
-			const l = inside(a.v, a.w);
-			return l ? [{ ...l, id: a.id, x: a.x, y: a.y, ink: a.ink }] : [];
-		})
+	const dollars = $derived(
+		symbols
+			? features
+					.filter((f) => symbols.values.has(f.id as string))
+					.map((f) => {
+						const v = symbols.values.get(f.id as string)!;
+						const c = projection(geoCentroid(f)) ?? [0, 0];
+						return { id: f.id as string, v, x: c[0], y: c[1], text: glyph(v) };
+					})
+			: []
 	);
-	const outsideLabels = $derived.by(() => {
-		const marked = arrows.filter((a) => a.labeled && !insideLabels.some((l) => l.id === a.id));
-		const blocked: Box[] = arrows.map((a) => [a.x - ROOF * a.w, a.y - H / 2, a.x + ROOF * a.w, a.y + H / 2]);
-		if (calloutPos && callout)
-			blocked.push([calloutPos.lx, calloutPos.ly - 9, calloutPos.lx + 8 + callout.text.length * 7, calloutPos.ly + 9]);
-		const out: { id: string; v: number; x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [];
-		for (const a of [...marked].sort((p, q) => p.y - q.y)) {
-			const tw = fmtShort(a.v).length * 6.6;
-			const th = 13;
-			const half = ROOF * a.w;
-			const vh = H / 2;
-			const spots = [
-				{ x: a.x + half + 3, y: a.y, anchor: 'start' as const, box: [a.x + half + 3, a.y - th / 2, a.x + half + 3 + tw, a.y + th / 2] as Box },
-				{ x: a.x - half - 3, y: a.y, anchor: 'end' as const, box: [a.x - half - 3 - tw, a.y - th / 2, a.x - half - 3, a.y + th / 2] as Box },
-				{ x: a.x, y: a.y + vh + 8, anchor: 'middle' as const, box: [a.x - tw / 2, a.y + vh + 2, a.x + tw / 2, a.y + vh + 2 + th] as Box },
-				{ x: a.x, y: a.y - vh - 8, anchor: 'middle' as const, box: [a.x - tw / 2, a.y - vh - 2 - th, a.x + tw / 2, a.y - vh - 2] as Box }
-			];
-			const fits = (b: Box) => b[0] >= 0 && b[2] <= width && b[1] >= 0 && b[3] <= height;
-			const spot = spots.find((sp) => fits(sp.box) && !blocked.some((b) => hit(sp.box, b))) ?? spots[0];
-			blocked.push(spot.box);
-			out.push({ id: a.id, v: a.v, x: spot.x, y: spot.y, anchor: spot.anchor });
-		}
-		return out;
-	});
-
-	// Legend: houses left to right on one baseline (same width and color scales as the map), then a falling
-	// one for "decrease".
 	const legendBase = $derived(height - 22);
-	const legendItems = $derived.by(() => {
-		let x = 12;
-		const vals = [...(symbols?.legend ?? [])].sort((a, b) => a - b);
-		vals.push(-(vals[1] ?? vals[0] ?? 10)); // a mid-size falling house, so its pink reads clearly
-		return vals.map((v) => {
-			const w = wOf(v);
-			const fill = symbols ? symbols.color(v) : '#ccc';
-			const it = { v, w, fill, x: x + ROOF * w + (v < 0 ? 2 : 0), ink: ink(fill), label: inside(v, w), caption: v < 0 ? 'decrease' : '' };
-			x = it.x + ROOF * w + 3;
-			return it;
-		});
-	});
 
 	const hovered = $derived(hover ? features.find((f) => f.id === hover!.id) : null);
 	const fmt = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
@@ -199,49 +127,23 @@
 			<path class="group-outline" d={calloutPos.d} />
 		{/if}
 
-		<!-- House arrows (rent change), above the fill; they ignore the pointer so county hover works. -->
+		<!-- Dollar signs (rent change), above the fill; they ignore the pointer so county hover (with the %) works. -->
 		{#if symbols}
 			<g class="symbols">
-				{#each arrows as a (a.id)}
-					<path
-						class="house"
-						d={HOUSE}
-						style:fill={a.fill}
-						style:transform={`translate(${a.x}px, ${a.y}px) scale(${a.w}, ${a.v < 0 ? -H : H})`}
-					/>
-				{/each}
-				{#each insideLabels as l (l.id)}
-					<text class="in-label" x={l.x} y={l.y + l.dy} dy="0.35em" style:font-size={`${l.fs}px`} style:fill={l.ink}>{l.text}</text>
-					{#if l.pct}
-						<text class="in-label pct" x={l.x} y={l.y + l.pct.dy} dy="0.35em" style:font-size={`${l.pct.fs}px`} style:fill={l.ink}>%</text>
-					{/if}
-				{/each}
-				{#each outsideLabels as l (l.id)}
-					<text class="sym-label" class:down={l.v < 0} x={l.x} y={l.y} dy="0.35em" text-anchor={l.anchor}>{fmtShort(l.v)}</text>
+				{#each dollars as d (d.id)}
+					<text class="dollar" class:down={d.v < 0} x={d.x} y={d.y} dy="0.35em" style:font-size={`${fs}px`}>{d.text}</text>
 				{/each}
 			</g>
-			<!-- Legend: same width and color scales as the map, bottom left -->
+			<!-- Legend, bottom left -->
 			<g class="sym-legend" aria-hidden="true">
-				<text class="sym-legend-title" x={12} y={legendBase - H - 24}>{symbols.name} change</text>
-				<text class="sym-legend-note" x={12} y={legendBase - H - 8}>Width and color</text>
-				{#each legendItems as it (it.v)}
-					{@const cy = legendBase - H / 2}
-					<path
-						class="house"
-						d={HOUSE}
-						style:fill={it.fill}
-						style:transform={`translate(${it.x}px, ${cy}px) scale(${it.w}, ${it.v < 0 ? -H : H})`}
-					/>
-					{#if it.label}
-						<text class="in-label" x={it.x} y={cy + it.label.dy} dy="0.35em" style:font-size={`${it.label.fs}px`} style:fill={it.ink}>{it.label.text}</text>
-						{#if it.label.pct}
-							<text class="in-label pct" x={it.x} y={cy + it.label.pct.dy} dy="0.35em" style:font-size={`${it.label.pct.fs}px`} style:fill={it.ink}>%</text>
-						{/if}
-					{/if}
-					{#if it.caption || !it.label}
-						<text class="sym-legend-label" x={it.x} y={legendBase + 13} text-anchor="middle">{it.caption || `+${it.v}%`}</text>
-					{/if}
+				<text class="sym-legend-title" x={12} y={legendBase - fs - 26}>{symbols.name} change</text>
+				<text class="sym-legend-note" x={12} y={legendBase - fs - 11}>Hover for the exact %</text>
+				{#each BANDS as b, i (b.n)}
+					<text class="dollar" x={12 + i * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>{'$'.repeat(b.n)}</text>
+					<text class="sym-legend-label" x={12 + i * 62} y={legendBase + 13}>{b.label}</text>
 				{/each}
+				<text class="dollar down" x={12 + 3 * 62} y={legendBase - fs / 2} dy="0.35em" text-anchor="start" style:font-size={`${fs}px`}>−$</text>
+				<text class="sym-legend-label" x={12 + 3 * 62} y={legendBase + 13}>decrease</text>
 			</g>
 		{/if}
 
@@ -347,48 +249,25 @@
 		font-size: 15px;
 		font-variant-numeric: tabular-nums;
 	}
-	/* house arrows: the dark ends of the map's PiYG scale (green = rise, pink = fall), with a thin page-colored
-	   edge so they separate from the county fill */
-	/* thin grey edge: keeps pale houses visible on pale counties and dark ones on dark counties */
-	.house {
-		stroke: var(--ink-muted);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
+	/* dollar signs: dark green (rise) or dark pink (fall) from the PiYG ends, page font, with a page-colored
+	   halo so they read on every county fill */
+	.dollar {
+		fill: var(--div-pos);
+		font-weight: 800;
+		text-anchor: middle;
+		letter-spacing: -0.02em;
+		paint-order: stroke;
+		stroke: var(--page);
+		stroke-width: 3.5px;
 		stroke-linejoin: round;
 		pointer-events: none;
-		transition:
-			transform 450ms ease,
-			fill 450ms ease;
 	}
-	/* number inside the house (and a small "%" in the roof), page font, bold */
-	.in-label {
-		text-anchor: middle;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		letter-spacing: -0.02em;
-		pointer-events: none;
-	}
-	.in-label.pct {
-		font-weight: 600;
+	.dollar.down {
+		fill: var(--div-neg);
 	}
 	.sym-legend-note {
 		fill: var(--ink-muted);
 		font-size: 11px;
-	}
-	/* labels: same font as the page, with a halo so they read on any fill */
-	.sym-label {
-		fill: var(--div-pos);
-		font-size: 12px;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		paint-order: stroke;
-		stroke: var(--page);
-		stroke-width: 3px;
-		stroke-linejoin: round;
-		pointer-events: none;
-	}
-	.sym-label.down {
-		fill: var(--div-neg);
 	}
 	.sym-legend-title {
 		fill: var(--ink);
@@ -405,8 +284,7 @@
 		font-variant-numeric: tabular-nums;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.county,
-		.house {
+		.county {
 			transition: none;
 		}
 	}
