@@ -12,6 +12,7 @@
 <script>
 	import defaultData from '#lib/data/subway_monthly_ridership.json';
 	import { stepRange } from '#lib/storyTimeline.js';
+	import { fitToLines } from '#lib/fitToLines.js';
 	import { inRangeMonth, RANGE_START_INDEX, RANGE_END_INDEX } from '#lib/storyRange.js';
 
 	/**
@@ -95,6 +96,9 @@
 	const height = $derived(Math.max(260, Math.min(maxHeight, narrow ? 360 : 460)));
 	const margin = $derived({ top: 22, right: narrow ? 64 : 100, bottom: 32, left: narrow ? 44 : 52 });
 	const innerW = $derived(Math.max(0, width - margin.left - margin.right));
+	// annotation box: as wide as its longest line (see fitToLines), at most this wide
+	const noteMax = $derived(Math.max(160, innerW * 0.45));
+	let noteW = $state(0);
 	const innerH = $derived(height - margin.top - margin.bottom);
 
 	const yMax = $derived(Math.ceil(Math.max(...points.map((p) => p.upt)) / 50e6) * 50e6);
@@ -267,10 +271,10 @@
 		{#if pHi > 0 && !narrow}
 			<p
 				class="note"
-				style="right:{margin.right + 8}px; bottom:{margin.bottom + 10}px; max-width:{Math.max(
-					160,
-					innerW * 0.45
-				)}px; opacity:{pHi}"
+				use:fitToLines={{ maxWidth: noteMax, onfit: (w) => (noteW = w) }}
+				style="right:{margin.right + 8}px; bottom:{margin.bottom + 10}px; max-width:{noteMax}px; width:{noteW
+					? `${noteW}px`
+					: 'auto'}; opacity:{pHi}"
 			>
 				People are not commuting as much as before, so there are fewer riders on the subway at any
 				given time.
@@ -431,14 +435,14 @@
 	.note {
 		position: absolute;
 		margin: 0;
-		padding: 8px 10px;
+		padding: 8.5px 10px 7.5px; /* equal space above and below the text */
 		box-sizing: border-box;
 		background: color-mix(in srgb, var(--surface-1) 88%, transparent);
 		border-radius: 6px;
 		color: var(--text-primary);
 		font-size: 0.85rem;
 		line-height: 1.4;
-		text-align: right;
+		text-align: left; /* box stays at the bottom right; its lines start on the left */
 		pointer-events: none;
 	}
 	.note-below {
