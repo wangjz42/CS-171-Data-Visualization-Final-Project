@@ -3,6 +3,7 @@
 	import subway from '#lib/data/subway_monthly_ridership.json';
 	import vacancy from '#lib/data/office_vacancy_rate.json';
 	import rent from '#lib/data/office_rent_per_sf.json';
+	import conversionMap from '#lib/data/conversion_map.json';
 	import { inRangeMonth, inRangeQuarter } from '#lib/storyRange.js';
 
 	// ---- text summary for screen readers -----------------------------------
@@ -27,6 +28,8 @@
 	const P = (v) => `${(v * 100).toFixed(1)}%`;
 	const D = (v) => `$${v.toFixed(2)}`;
 	const Q = (q) => q.replace('-', ' ');
+	const conv = conversionMap.projects;
+	const convTotal = conv.reduce((s, p) => s + p.units, 0);
 </script>
 
 <svelte:head>
@@ -41,7 +44,7 @@
 	<div class="sr-only">
 		<h1>NYC subway ridership and the office market, {subFirstYear} to {subLastYear}</h1>
 		<p>
-			This page is a scroll-driven story with three charts. Summary of what they show:
+			This page is a scroll-driven story with three charts and a map. Summary of what they show:
 		</p>
 		<ul>
 			<li>
@@ -55,6 +58,10 @@
 			<li>
 				Office direct rent per square foot, inflation-adjusted: {D(rnt[0].rent)} in {Q(rnt[0].quarter)},
 				falling to {D(rnt[rnt.length - 1].rent)} in {Q(rnt[rnt.length - 1].quarter)}.
+			</li>
+			<li>
+				Office-to-residential conversions in Manhattan below 59th Street with a permit or approval
+				since January 2021: {conv.length} buildings adding {convTotal.toLocaleString('en-US')} homes.
 			</li>
 		</ul>
 	</div>

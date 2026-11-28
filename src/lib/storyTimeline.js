@@ -1,18 +1,20 @@
-// Scroll timeline for the whole story (blue card -> subway ridership -> orange card -> office vacancy -> office rent).
+// Scroll timeline for the whole story (blue card -> subway ridership -> orange card -> office vacancy + rent -> text -> conversion map).
 // Every step is measured in screen heights of scrolling, so a pause of 0.5
 // always takes half a screen to scroll through, whatever the window size.
 // Steps run in this order; change a number to make that step faster or slower.
+// Every moment where the screen holds still (pauses, card text, empty axes, finished
+// charts) is exactly PAUSE long, so all pauses feel the same.
 
 export const PAUSE = 0.5;
 
 export const STEPS = [
 	// --- Opening chapter card (blue) ---
 	// The page opens with this card covering the screen; it then scrolls off the top.
-	{ name: 'introHold', screens: 0.6 }, // "First, we'll look at NYC subway ridership"
+	{ name: 'introHold', screens: PAUSE }, // "First, we'll look at NYC subway ridership"
 	{ name: 'introOut', screens: 1 }, // card scrolls off the top, subway chart underneath
 
 	// --- Subway ridership ---
-	{ name: 'axes', screens: 0.35 }, // axes only
+	{ name: 'axes', screens: PAUSE }, // axes only
 	{ name: 'line2019', screens: 1.05 }, // line draws Jan 2019 -> Dec 2019
 	{ name: 'pause', screens: PAUSE },
 	{ name: 'avg2019', screens: 0.63 }, // 2019 average line draws in
@@ -21,18 +23,17 @@ export const STEPS = [
 	{ name: 'pause', screens: PAUSE },
 	{ name: 'avg2025', screens: 0.63 }, // 2025 average line draws in
 	{ name: 'highlight', screens: 0.63 }, // gap shaded, "15% less" appears
-	{ name: 'subwayEnd', screens: 0.35 }, // hold the finished chart
+	{ name: 'subwayEnd', screens: PAUSE }, // pause on the finished chart
 
 	// --- Chapter card transition ---
 	// cardIn / cardOut are 1 screen each so the card moves exactly with the scroll,
 	// like a normal page section passing over the pinned chart.
-	{ name: 'pause', screens: PAUSE },
 	{ name: 'cardIn', screens: 1 }, // orange card scrolls up from the bottom
-	{ name: 'cardHold', screens: 0.9 }, // "We'll now look at the office space rental market"
+	{ name: 'cardHold', screens: PAUSE }, // "We'll now look at the office space rental market"
 	{ name: 'cardOut', screens: 1 }, // card scrolls off the top, vacancy chart underneath
 
 	// --- Office vacancy (left chart) ---
-	{ name: 'vacancyAxes', screens: 0.35 }, // axes only
+	{ name: 'vacancyAxes', screens: PAUSE }, // axes only
 	{ name: 'vacancyLine', screens: 1.8 }, // line draws left to right
 	{ name: 'pause', screens: PAUSE },
 
@@ -40,7 +41,15 @@ export const STEPS = [
 	{ name: 'rentAxes', screens: 0.5 }, // rent chart's axes fade in next to the vacancy chart
 	{ name: 'pause', screens: PAUSE },
 	{ name: 'rentLine', screens: 1.8 }, // rent line draws left to right
-	{ name: 'rentEnd', screens: 0.5 } // hold both finished charts
+	{ name: 'rentEnd', screens: PAUSE }, // pause on both finished charts
+
+	// --- Black chapter card with the text, then the map ---
+	{ name: 'blackIn', screens: 1 }, // black card with the text rolls up over the office charts
+	{ name: 'blackHold', screens: PAUSE }, // pause on the text (the map is swapped in behind the card)
+	{ name: 'blackOut', screens: 1 }, // card rolls off the top, revealing the map (no bars yet)
+	{ name: 'pause', screens: PAUSE },
+	{ name: 'barsGrow', screens: 1.5 }, // every bar grows up from its building
+	{ name: 'mapEnd', screens: PAUSE } // pause on the finished map
 ];
 
 /** Total scroll distance of the story, in screen heights */

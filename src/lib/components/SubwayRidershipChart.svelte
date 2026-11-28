@@ -262,7 +262,35 @@
 				<div class="tip-sub">{fmtPct(activePoint.upt / baseAvg)} of {baseYear} avg month</div>
 			</div>
 		{/if}
+
+		<!-- takeaway note: bottom right of the plot, fades in with the "15% less" highlight -->
+		{#if pHi > 0 && !narrow}
+			<p
+				class="note"
+				style="right:{margin.right + 8}px; bottom:{margin.bottom + 10}px; max-width:{Math.max(
+					160,
+					innerW * 0.45
+				)}px; opacity:{pHi}"
+			>
+				People are not commuting as much as before, so there are fewer riders on the subway at any
+				given time.
+			</p>
+		{/if}
 	</div>
+
+	<!-- phones: no room inside the plot, so the note sits under it -->
+	{#if pHi > 0 && narrow}
+		<p class="note-below" style="opacity:{pHi}">
+			People are not commuting as much as before, so there are fewer riders on the subway at any given
+			time.
+		</p>
+	{/if}
+
+	<figcaption class="source">
+		Source: Federal Transit Administration, National Transit Database, Complete Monthly Ridership (with
+		adjustments and estimates), September 2026 release. MTA New York City Transit subway (heavy rail,
+		NTD ID 20008). Counts are unlinked passenger trips: every boarding counts, including transfers.
+	</figcaption>
 </figure>
 
 <style>
@@ -400,6 +428,31 @@
 		stroke-dasharray: 4 3;
 	}
 
+	.note {
+		position: absolute;
+		margin: 0;
+		padding: 8px 10px;
+		box-sizing: border-box;
+		background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+		border-radius: 6px;
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		line-height: 1.4;
+		text-align: right;
+		pointer-events: none;
+	}
+	.note-below {
+		margin: 8px 0 0;
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	.source {
+		margin-top: 8px;
+		color: var(--text-muted);
+		font-size: 0.75rem;
+		line-height: 1.4;
+	}
 	.tooltip {
 		position: absolute;
 		transform: translateX(12px);

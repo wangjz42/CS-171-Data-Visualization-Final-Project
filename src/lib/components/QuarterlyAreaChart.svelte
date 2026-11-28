@@ -22,6 +22,8 @@
 	 *   value: (v: number) => string,
 	 *   unit: string,
 	 *   endSub?: string,
+	 *   note?: string,
+	 *   source?: string,
 	 *   lineStep: string,
 	 *   progress?: number,
 	 *   maxHeight?: number
@@ -37,6 +39,8 @@
 		value,
 		unit,
 		endSub,
+		note,
+		source,
 		lineStep,
 		progress = 1,
 		maxHeight = 460
@@ -62,6 +66,8 @@
 	const revealT = $derived(first.t + pLine * (last.t - first.t));
 	const lineStarted = $derived(pLine > 0);
 	const lineDone = $derived(pLine >= 1);
+	// The note fades in over the last tenth of the line drawing
+	const noteK = $derived(Math.max(0, Math.min(1, (pLine - 0.9) / 0.1)));
 
 	function valueAt(t) {
 		const f = (t - first.t) / STEP;
@@ -203,7 +209,24 @@
 				</div>
 			</div>
 		{/if}
+
+		<!-- takeaway note: bottom right of the plot, appears as the line finishes -->
+		{#if note && noteK > 0}
+			<p
+				class="note"
+				style="right:{margin.right + 8}px; bottom:{margin.bottom + 10}px; max-width:{Math.max(
+					150,
+					innerW * 0.55
+				)}px; opacity:{noteK}"
+			>
+				{note}
+			</p>
+		{/if}
 	</div>
+
+	{#if source}
+		<figcaption class="source">{source}</figcaption>
+	{/if}
 </figure>
 
 <style>
@@ -354,6 +377,25 @@
 		height: 2px;
 		background: var(--series-1);
 		border-radius: 1px;
+	}
+	.note {
+		position: absolute;
+		margin: 0;
+		padding: 8px 10px;
+		box-sizing: border-box;
+		background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+		border-radius: 6px;
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		line-height: 1.4;
+		text-align: right;
+		pointer-events: none;
+	}
+	.source {
+		margin-top: 8px;
+		color: var(--text-muted);
+		font-size: 0.75rem;
+		line-height: 1.4;
 	}
 	.muted {
 		color: var(--text-muted);
