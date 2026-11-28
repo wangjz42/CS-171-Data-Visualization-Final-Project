@@ -11,6 +11,9 @@
 	import SubwayRidershipChart from './SubwayRidershipChart.svelte';
 	import QuarterlyAreaChart from './QuarterlyAreaChart.svelte';
 	import ConversionMap from './ConversionMap.svelte';
+	import TimeLineChart from './TimeLineChart.svelte';
+	import RentIncomeClosing from './RentIncomeClosing.svelte';
+	import rentIncome from '#lib/data/rent_income.json';
 	import vacancyData from '#lib/data/office_vacancy_rate.json';
 	import rentData from '#lib/data/office_rent_per_sf.json';
 	import { TOTAL_SCREENS, stepProgress } from '#lib/storyTimeline.js';
@@ -76,6 +79,21 @@
 			y: cardPos('blackIn', 'blackOut'),
 			hint: false,
 			long: true
+		},
+		{
+			key: 'residential',
+			// Two stages on one card: the question, then it rolls up and the bold title rolls in
+			slides: [
+				{
+					text: 'With so many conversion projects adding residential units to the market, you would expect them to slow down the increase in rent, if not stop it from growing. But is that the case in reality?',
+					long: true
+				},
+				{ text: "Let's take a look at the residential market in NYC.", long: false }
+			],
+			shift: stepProgress(progress, 'greenShift'),
+			color: 'green',
+			y: cardPos('greenIn', 'greenOut'),
+			hint: false
 		}
 	]);
 
@@ -94,13 +112,136 @@
 
 	// Swap the office charts for the map once the black card fully covers the screen
 	const showMap = $derived(stepProgress(progress, 'blackHold') > 0);
+
+	// ---- rent vs income (after the map) ---------------------------------------
+	// Swapped in for the map once the green card fully covers the screen
+	const showRent = $derived(stepProgress(progress, 'greenHold') > 0);
+	const incomeIn = $derived(stepProgress(progress, 'incomeAxes'));
+	const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+	// Zillow rent index: monthly, nominal dollars
+	const rentPts = rentIncome.zori.map((d) => {
+		const [yy, mm] = d.date.split('-').map(Number);
+		return { t: yy * 12 + mm - 1, v: d.v, label: `${MONTHS[mm - 1]} ${yy}` };
+	});
+	// ACS median household income: one value per year, placed on that year's tick, nominal dollars
+	const incomePts = rentIncome.income.map((d) => ({ t: d.year * 12, v: d.v, label: String(d.year) }));
+	const pct = (a, b) => `${b >= a ? '+' : ''}${Math.round((b / a - 1) * 100)}%`;
+	const rentValid = rentPts.filter((p) => p.v !== null);
+	const incValid = incomePts.filter((p) => p.v !== null);
+	const rentChange = `${pct(rentValid[0].v, rentValid[rentValid.length - 1].v)} since ${rentValid[0].label}`;
+	const incomeChange = `${pct(incValid[0].v, incValid[incValid.length - 1].v)} since ${incValid[0].label}`;
+
+	// ---- closing: percentages fly from the line charts into a lollipop chart ------
+	const easeIO = (v) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
+	const flyRaw = $derived(stepProgress(progress, 'pctFly'));
+	const fly = $derived(easeIO(flyRaw));
+	const form = $derived(stepProgress(progress, 'lollipopForm'));
+	const closingTextK = $derived(easeIO(stepProgress(progress, 'closingText')));
+	const chartsFade = $derived(1 - Math.min(1, flyRaw / 0.4)); // line charts fade out early in the flight
+	const lolliItems = [
+		{
+			key: 'zoriLine',
+			label: 'Rent',
+			sub: `${rentValid[0].label} – ${rentValid[rentValid.length - 1].label}`,
+			pct: (rentValid[rentValid.length - 1].v / rentValid[0].v - 1) * 100
+		},
+		{
+			key: 'incomeLine',
+			label: 'Household income',
+			sub: `${incValid[0].label} – ${incValid[incValid.length - 1].label}`,
+			pct: (incValid[incValid.length - 1].v / incValid[0].v - 1) * 100
+		}
+	];
+
+	// Where each label starts (on the line charts) and lands (on the lollipop chart), in
+	// pixels relative to the pinned stage. Measured from the page on every scroll.
+	let stage = $state(/** @type {HTMLElement | undefined} */ (undefined));
+	let flyFrom = $state(/** @type {Record<string, {x:number,y:number,size:number}>} */ ({}));
+	let flyTo = $state(/** @type {Record<string, {x:number,y:number,size:number}>} */ ({}));
+	function measure(selector, attr) {
+		const out = {};
+		if (!stage) return out;
+		const s = stage.getBoundingClientRect();
+		for (const el of stage.querySelectorAll(selector)) {
+			const r = el.getBoundingClientRect();
+			out[el.getAttribute(attr)] = {
+				x: r.left + r.width / 2 - s.left,
+				y: r.top + r.height / 2 - s.top,
+				size: parseFloat(getComputedStyle(el).fontSize)
+			};
+		}
+		return out;
+	}
+	$effect(() => {
+		// Both ends stay laid out (the line charts are only hidden, never removed), so the
+		// start and landing spots are simply re-measured as the page scrolls or resizes.
+		progress;
+		viewportH;
+		stageW;
+		if (showRent) {
+			flyFrom = measure('[data-change]', 'data-change');
+			flyTo = measure('[data-target]', 'data-target');
+		}
+	});
+	const flying = $derived(flyRaw > 0 && flyRaw < 1);
+	const lerp = (a, b, t) => a + (b - a) * t;
+	const money = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+	// these two charts have longer source lines, so leave a little more room around the plots
+	const pairMaxH = $derived(stacked ? (viewportH - 64) / 2 - 150 : viewportH - 190);
 </script>
 
 <svelte:window bind:innerHeight={viewportH} />
 
 <section class="story" bind:this={section} style="height:{length * 100}vh">
-	<div class="sticky">
-		{#if showMap}
+	<div class="sticky" bind:this={stage}>
+		{#if showRent}
+			<div
+				class="pair"
+				class:stacked
+				bind:clientWidth={stageW}
+				style="opacity:{chartsFade}; visibility:{chartsFade > 0 ? 'visible' : 'hidden'}"
+				inert={flyRaw > 0}
+			>
+				<div class="panel">
+					<TimeLineChart
+						points={rentPts}
+						title="NYC Rent"
+						axisLabel="Typical asking rent per month"
+						yStep={1000}
+						tick={(v) => (v === 0 ? '$0' : `$${v / 1000}k`)}
+						value={money}
+						changeLabel={rentChange}
+						hideChange={flyRaw > 0}
+						source="Source: Zillow Observed Rent Index (ZORI), New York city, all homes plus multifamily, smoothed, monthly. Not adjusted for inflation."
+						lineStep="zoriLine"
+						{progress}
+						maxHeight={pairMaxH}
+					/>
+				</div>
+				<div
+					class="panel"
+					style="opacity:{incomeIn}; transform:translateY({(1 - incomeIn) * 16}px)"
+					inert={incomeIn === 0}
+				>
+					<TimeLineChart
+						points={incomePts}
+						title="NYC Median Household Income"
+						axisLabel="Median household income per year"
+						yStep={25000}
+						tick={(v) => (v === 0 ? '$0' : `$${v / 1000}k`)}
+						value={money}
+						changeLabel={incomeChange}
+						hideChange={flyRaw > 0}
+						gapLabel="no 2020 data"
+						dots
+						source="Source: U.S. Census Bureau, American Community Survey 1-year estimates, table B19013, New York city. Each year in that year's dollars, not adjusted for inflation. No 1-year estimates were released for 2020."
+						lineStep="incomeLine"
+						{progress}
+						maxHeight={pairMaxH}
+					/>
+				</div>
+			</div>
+		{:else if showMap}
 			<ConversionMap {progress} maxHeight={viewportH - 48} />
 		{:else if showVacancy}
 			<div class="pair" class:stacked bind:clientWidth={stageW}>
@@ -148,13 +289,50 @@
 			<SubwayRidershipChart {progress} maxHeight={viewportH - 180} />
 		{/if}
 
+		{#if showRent}
+			<!-- closing screen sits behind the line charts until the percentages fly over to it -->
+			<div class="closing-layer" style="opacity:{flyRaw > 0 ? 1 : 0}" inert={flyRaw === 0}>
+				<RentIncomeClosing items={lolliItems} {form} textK={closingTextK} showValues={flyRaw >= 1} />
+			</div>
+		{/if}
+
+		<!-- the two percentages in flight -->
+		{#if flying}
+			{#each lolliItems as d}
+				{@const a = flyFrom[d.key]}
+				{@const b = flyTo[d.key]}
+				{#if a && b}
+					<span
+						class="flyer"
+						aria-hidden="true"
+						style="left:{lerp(a.x, b.x, fly)}px; top:{lerp(a.y, b.y, fly)}px; font-size:{lerp(a.size, b.size, fly)}px"
+					>
+						+{Math.round(d.pct)}%
+					</span>
+				{/if}
+			{/each}
+		{/if}
+
 		{#each cards as card (card.key)}
 			<div
 				class="card {card.color}"
 				style="transform: translateY({card.y}%); visibility: {card.y > -100 && card.y < 100 ? 'visible' : 'hidden'}"
 				aria-hidden={card.y !== 0}
 			>
-				<p class:long={card.long}>{card.text}</p>
+				{#if card.slides}
+					<!-- slides stacked one screen apart; they roll up 1:1 with the scroll -->
+					<div class="slides" style="transform:translateY({-card.shift * 100}%)">
+						{#each card.slides as slide, i}
+							<div class="slide" style="top:{i * 100}%">
+								<p class:long={slide.long}>{slide.text}</p>
+							</div>
+						{/each}
+					</div>
+				{:else}
+					{#each Array.isArray(card.text) ? card.text : [card.text] as para}
+						<p class:long={card.long}>{para}</p>
+					{/each}
+				{/if}
 				{#if card.hint}
 					<span class="hint" style="opacity:{hintOpacity}">Scroll to begin ↓</span>
 				{/if}
@@ -166,6 +344,32 @@
 <style>
 	.story {
 		position: relative;
+	}
+	/* Closing screen: lollipop chart + text, filling the pinned stage */
+	.closing-layer {
+		position: absolute;
+		inset: 0;
+		box-sizing: border-box;
+		padding: 24px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	/* A percentage label flying from a line chart to the lollipop chart */
+	.flyer {
+		position: absolute;
+		z-index: 5;
+		transform: translate(-50%, -50%);
+		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		font-weight: 700;
+		color: #0b0b0b;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+	@media (prefers-color-scheme: dark) {
+		.flyer {
+			color: #f0efec;
+		}
 	}
 	/* Office vacancy (left) and rent (right), side by side; stacked on phones */
 	.pair {
@@ -211,6 +415,7 @@
 		padding: 24px;
 		box-sizing: border-box;
 		background: var(--card);
+		overflow: hidden;
 		pointer-events: none;
 		will-change: transform;
 	}
@@ -219,6 +424,10 @@
 	}
 	.card.black {
 		--card: #000;
+	}
+	/* deep zoning green, close to Cities: Skylines II high-density residential; white text ~5:1 */
+	.card.green {
+		--card: #1f7f45;
 	}
 	@media (prefers-color-scheme: dark) {
 		.card {
@@ -242,7 +451,28 @@
 		line-height: 1.15;
 	}
 	/* Longer paragraph on the black card: wide (landscape) block, normal reading size, no box */
+	/* Multi-stage card: each slide fills the card and rolls up in turn */
+	.slides {
+		position: absolute;
+		inset: 0;
+		will-change: transform;
+	}
+	.slide {
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 100%;
+		box-sizing: border-box;
+		padding: 24px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.card p.long + p.long {
+		margin-top: -12px; /* the card's 28px flex gap is too loose between paragraphs */
+	}
 	.card p.long {
+		width: 100%;
 		max-width: 760px;
 		text-align: left;
 		font-size: 1.15rem;

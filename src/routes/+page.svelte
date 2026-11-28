@@ -4,6 +4,7 @@
 	import vacancy from '#lib/data/office_vacancy_rate.json';
 	import rent from '#lib/data/office_rent_per_sf.json';
 	import conversionMap from '#lib/data/conversion_map.json';
+	import rentIncome from '#lib/data/rent_income.json';
 	import { inRangeMonth, inRangeQuarter } from '#lib/storyRange.js';
 
 	// ---- text summary for screen readers -----------------------------------
@@ -30,6 +31,9 @@
 	const Q = (q) => q.replace('-', ' ');
 	const conv = conversionMap.projects;
 	const convTotal = conv.reduce((s, p) => s + p.units, 0);
+	const zori = rentIncome.zori.filter((d) => d.v !== null);
+	const inc = rentIncome.income.filter((d) => d.v !== null);
+	const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
 </script>
 
 <svelte:head>
@@ -44,7 +48,7 @@
 	<div class="sr-only">
 		<h1>NYC subway ridership and the office market, {subFirstYear} to {subLastYear}</h1>
 		<p>
-			This page is a scroll-driven story with three charts and a map. Summary of what they show:
+			This page is a scroll-driven story with six charts and a map. Summary of what they show:
 		</p>
 		<ul>
 			<li>
@@ -62,6 +66,20 @@
 			<li>
 				Office-to-residential conversions in Manhattan below 59th Street with a permit or approval
 				since January 2021: {conv.length} buildings adding {convTotal.toLocaleString('en-US')} homes.
+			</li>
+			<li>
+				Rent and income, not adjusted for inflation: the typical asking rent (Zillow) went from
+				{usd(zori[0].v)} a month in January 2019 to {usd(zori[zori.length - 1].v)} in December 2025, up
+				{Math.round((zori[zori.length - 1].v / zori[0].v - 1) * 100)}%. Median household income went from
+				{usd(inc[0].v)} in {inc[0].year} to {usd(inc[inc.length - 1].v)} in {inc[inc.length - 1].year}, up
+				{Math.round((inc[inc.length - 1].v / inc[0].v - 1) * 100)}%.
+			</li>
+			<li>
+				Wages haven't kept pace with rent: rent rose about
+				{Math.round((zori[zori.length - 1].v / zori[0].v - 1) * 100)}% while household income rose about
+				{Math.round((inc[inc.length - 1].v / inc[0].v - 1) * 100)}%. The city's goal is 500,000 new homes
+				by 2032; a December 2025 Real Estate Board of New York review counted about 66,000 completed since
+				the start of 2024, roughly 13% of the goal.
 			</li>
 		</ul>
 	</div>

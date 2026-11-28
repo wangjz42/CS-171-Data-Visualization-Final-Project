@@ -1,4 +1,4 @@
-// Scroll timeline for the whole story (blue card -> subway ridership -> orange card -> office vacancy + rent -> text -> conversion map).
+// Scroll timeline for the whole story (blue card -> subway ridership -> orange card -> office vacancy + rent -> text -> conversion map -> green card -> rent vs income -> lollipop + closing text).
 // Every step is measured in screen heights of scrolling, so a pause of 0.5
 // always takes half a screen to scroll through, whatever the window size.
 // Steps run in this order; change a number to make that step faster or slower.
@@ -49,7 +49,29 @@ export const STEPS = [
 	{ name: 'blackOut', screens: 1 }, // card rolls off the top, revealing the map (no bars yet)
 	{ name: 'pause', screens: PAUSE },
 	{ name: 'barsGrow', screens: 1.5 }, // every bar grows up from its building
-	{ name: 'mapEnd', screens: PAUSE } // pause on the finished map
+	{ name: 'mapEnd', screens: PAUSE }, // pause on the finished map
+
+	// --- Green chapter card: will conversions slow rents? ---
+	{ name: 'greenIn', screens: 1 }, // green card rolls up over the map
+	{ name: 'greenHold', screens: PAUSE }, // pause on the question (the line charts are swapped in behind it)
+	{ name: 'greenShift', screens: 1 }, // the question rolls up and off; the bold title rolls up into place
+	{ name: 'greenHold2', screens: PAUSE }, // pause on "Let's take a look at the residential market in NYC."
+	{ name: 'greenOut', screens: 1 }, // card rolls off the top, revealing the rent chart's axes
+
+	// --- Rent (left) and household income (right), not inflation-adjusted ---
+	{ name: 'pause', screens: PAUSE }, // rent axes only
+	{ name: 'zoriLine', screens: 1.8 }, // monthly rent line draws left to right
+	{ name: 'pause', screens: PAUSE },
+	{ name: 'incomeAxes', screens: 0.5 }, // income chart's axes fade in next to the rent chart
+	{ name: 'pause', screens: PAUSE },
+	{ name: 'incomeLine', screens: 1.2 }, // yearly income line draws left to right
+	{ name: 'storyEnd', screens: PAUSE }, // pause on both finished charts
+
+	// --- Closing: the two percentages fly into a lollipop chart, text on the right ---
+	{ name: 'pctFly', screens: 1.2 }, // charts fade; "+35%" and "+21%" fly down to the lollipop chart
+	{ name: 'lollipopForm', screens: 0.8 }, // axis appears and the stems grow up to the landed labels
+	{ name: 'closingText', screens: 0.6 }, // closing text slides in on the right
+	{ name: 'closingEnd', screens: PAUSE } // pause on the finished closing screen
 ];
 
 /** Total scroll distance of the story, in screen heights */
