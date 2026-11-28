@@ -5,9 +5,13 @@ SvelteKit + D3 + Scrollama. Rules for the build: `CLAUDE.md`. Scene plan, narrat
 
 ## How the page is built
 
-- `src/routes/+page.svelte`: the landing page (step 1). Title, two illustration placeholders, "Who are you?"
-  with **New Yorker** / **City Planner** buttons, then a scroll arrow. The choice is kept in the address
-  (`#new-yorker`, `#city-planner`).
+- `src/routes/+page.svelte`: the landing page (step 1). Title and "Who are you?" with arrows pointing to the
+  two boxes on either side, which are the choices: pink **NYC Resident** (Emily's story) and blue **Urban
+  Planner** (JZ's story). The scroll arrow appears only after a choice. The choice is kept in the address
+  (`#nyc-resident`, `#urban-planner`; old `#new-yorker` / `#city-planner` links still work).
+  The box illustrations are SVG components in `src/lib/components/landing/`: `ResidentArt.svelte` (a
+  brownstone; on hover, work-from-home windows light up) and `PlannerArt.svelte` (an office tower over a
+  subway tunnel; on hover, two more office floors turn into homes and the train runs).
 - `src/lib/stories/NewYorkerStory.svelte`: Emily's story (job ads, population map, rent). Its styles are in
   `src/app.css`, scoped to `.ny-story`.
 - `src/lib/stories/PlannerStory.svelte`: JZ's story (subway ridership, office market, conversions,
