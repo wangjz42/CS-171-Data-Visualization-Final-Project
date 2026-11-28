@@ -19,11 +19,8 @@
 		'city-planner': () => import('#lib/stories/PlannerStory.svelte')
 	};
 
-	// Placeholder copy: edit freely.
 	const KICKER = 'A data story about New York City';
-	const TITLE = 'How can the flexible work economy improve our lives and cities?';
-	const DEK = 'Remote work changed where New Yorkers live and how the city uses its offices.';
-	const BYLINE = 'By Emily Yan and JZ Wang';
+	const TITLE = 'What Happened To Us After Remote Work';
 
 	let ready = $state(false); // 1a: the question and buttons fade in once the page is interactive
 	let role: Role | null = $state(null);
@@ -69,8 +66,6 @@
 	<div class="center">
 		<p class="kicker">{KICKER}</p>
 		<h1>{TITLE}</h1>
-		<p class="dek">{DEK}</p>
-		<p class="byline">{BYLINE}</p>
 
 		<!-- Step 1a: who are you? -->
 		<div class="ask" class:ready>
@@ -218,29 +213,16 @@
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 	}
+	/* title: italic sans, title case */
 	h1 {
 		margin: 0;
-		font-family: var(--serif);
-		font-weight: 400;
-		font-size: clamp(1.9rem, 3.4vw, 2.9rem);
-		line-height: 1.08;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
-		text-wrap: balance;
-	}
-	.dek {
-		margin: 16px 0 0;
-		font-family: var(--serif);
+		font-family: 'Helvetica Neue', Helvetica, Arial, var(--sans);
 		font-style: italic;
-		font-size: 1.15rem;
-		line-height: 1.35;
-		color: var(--ink-2);
+		font-weight: 500;
+		font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+		line-height: 1.1;
+		letter-spacing: -0.01em;
 		text-wrap: balance;
-	}
-	.byline {
-		margin: 14px 0 0;
-		font-size: 13px;
-		font-weight: 600;
 	}
 
 	/* ---- step 1a ---- */
