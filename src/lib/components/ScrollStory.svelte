@@ -1,6 +1,6 @@
 <!--
   The full scroll story:
-    blue chapter card -> subway ridership -> orange chapter card -> office vacancy + rent side by side
+    black opening card -> blue chapter card -> subway ridership -> orange chapter card -> office vacancy + rent side by side
     -> black card with text on why offices are being converted -> map of conversions (bars grow).
   One pinned (position: sticky) stage holds the charts while the reader scrolls
   through a tall section. Scroll position becomes `progress` (0 -> 1); each
@@ -62,7 +62,7 @@
 			text: "First, let's look at NYC subway ridership",
 			color: 'blue',
 			y: cardPos(null, 'introOut'),
-			hint: true
+			hint: false
 		},
 		{
 			key: 'market',
@@ -94,12 +94,24 @@
 			color: 'green',
 			y: cardPos('greenIn', 'greenOut'),
 			hint: false
+		},
+		{
+			// Opening card: last in the list so it sits on top of the blue card at the start
+			key: 'opening',
+			title: 'How has remote work changed where New\u00a0Yorkers work and live?', // no break inside "New Yorkers"
+			text: 'Many white-collar workers now enjoy a flexible work schedule. What has this done to shape our economic behaviors?',
+			color: 'black',
+			y: cardPos(null, 'openOut'),
+			hint: true,
+			long: true
 		}
 	]);
+	// the blue card is underneath the opening card until that card scrolls away
+	const openingOut = $derived(stepProgress(progress, 'openOut'));
 
 	// Swap charts once the orange card fully covers the screen, so the change is hidden
 	const showVacancy = $derived(stepProgress(progress, 'cardHold') > 0);
-	const hintOpacity = $derived(1 - Math.min(1, stepProgress(progress, 'introOut') * 4));
+	const hintOpacity = $derived(1 - Math.min(1, stepProgress(progress, 'openOut') * 4));
 
 	// ---- office charts ------------------------------------------------------
 	// Vacancy sits on the left from the start; the rent chart's space is reserved on the
@@ -316,10 +328,17 @@
 		{#each cards as card (card.key)}
 			<div
 				class="card {card.color}"
+				class:opening={card.key === 'opening'}
 				style="transform: translateY({card.y}%); visibility: {card.y > -100 && card.y < 100 ? 'visible' : 'hidden'}"
-				aria-hidden={card.y !== 0}
+				aria-hidden={card.y !== 0 || (card.key === 'intro' && openingOut === 0)}
 			>
-				{#if card.slides}
+				{#if card.title}
+					<!-- title + paragraph, left-aligned as one block -->
+					<div class="block">
+						<p class="title">{card.title}</p>
+						<p class="long">{card.text}</p>
+					</div>
+				{:else if card.slides}
 					<!-- slides stacked one screen apart; they roll up 1:1 with the scroll -->
 					<div class="slides" style="transform:translateY({-card.shift * 100}%)">
 						{#each card.slides as slide, i}
@@ -334,7 +353,11 @@
 					{/each}
 				{/if}
 				{#if card.hint}
-					<span class="hint" style="opacity:{hintOpacity}">Scroll to begin ↓</span>
+					<!-- scroll cue pinned to the bottom; the arrow bobs to invite scrolling -->
+					<span class="scroll-cue" style="opacity:{hintOpacity}">
+						<span>Scroll</span>
+						<span class="arrow" aria-hidden="true">↓</span>
+					</span>
 				{/if}
 			</div>
 		{/each}
@@ -476,20 +499,103 @@
 		width: 100%;
 		max-width: 760px;
 		text-align: left;
+		text-wrap: pretty; /* lines fill the full width, so the block stays centred */
 		font-size: 1.15rem;
 		font-weight: 400;
 		line-height: 1.6;
+	}
+	/* Opening card: bold title over a paragraph, left-aligned, block centred on screen */
+	.card .block {
+		width: 100%;
+		max-width: 760px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.card p.title {
+		max-width: none;
+		text-align: left;
+		text-wrap: pretty;
+		font-size: clamp(1.9rem, 4.6vw, 3.2rem);
+	}
+	.card .block p.long {
+		max-width: none;
+		font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+		line-height: 1.5;
+	}
+	/* the green card's question: a little larger, and narrower so the block sits centred */
+	.slide p.long {
+		max-width: 680px;
+		font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+		line-height: 1.5;
 	}
 	@media (max-width: 560px) {
 		.card p.long {
 			font-size: 1rem;
 		}
+		.slide p.long,
+		.card .block p.long {
+			font-size: 1.15rem;
+		}
 	}
 	/* Large bold white (>= 18.7px bold counts as large text, so >= 3:1 passes WCAG AA on both card colors) */
-	.hint {
-		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-		font-size: 1.2rem;
-		font-weight: 700;
+	/* Opening card: black, white title over light grey text */
+	.card.opening .block {
+		max-width: 960px;
+		gap: 0;
+	}
+	.card.opening p.title {
+		max-width: 26ch;
+		font-size: clamp(1.9rem, 4vw, 3.3rem);
+		line-height: 1.08;
+		letter-spacing: -0.01em;
 		color: #fff;
+	}
+	.card.opening .block p.long {
+		max-width: 34em;
+		margin-top: 32px;
+		font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+		color: #dcdbd6;
+	}
+	.scroll-cue {
+		position: absolute;
+		left: 50%;
+		bottom: 28px;
+		transform: translateX(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		font-size: 0.8rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #b9b8b2;
+	}
+	.scroll-cue .arrow {
+		font-size: 1.4rem;
+		line-height: 1;
+		animation: bob 1.6s ease-in-out infinite;
+	}
+	@keyframes bob {
+		0%,
+		100% {
+			transform: translateY(0);
+			opacity: 1;
+		}
+		50% {
+			transform: translateY(8px);
+			opacity: 0.55;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.scroll-cue .arrow {
+			animation: none;
+		}
+	}
+	@media (max-width: 560px) {
+		.card.opening .block p.long {
+			margin-top: 20px;
+		}
 	}
 </style>

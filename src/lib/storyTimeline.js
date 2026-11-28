@@ -1,4 +1,4 @@
-// Scroll timeline for the whole story (blue card -> subway ridership -> orange card -> office vacancy + rent -> text -> conversion map -> green card -> rent vs income -> lollipop + closing text).
+// Scroll timeline for the whole story (black opening card -> blue card -> subway ridership -> orange card -> office vacancy + rent -> text -> conversion map -> green card -> rent vs income -> lollipop + closing text).
 // Every step is measured in screen heights of scrolling, so a pause of 0.5
 // always takes half a screen to scroll through, whatever the window size.
 // Steps run in this order; change a number to make that step faster or slower.
@@ -8,8 +8,13 @@
 export const PAUSE = 0.5;
 
 export const STEPS = [
-	// --- Opening chapter card (blue) ---
-	// The page opens with this card covering the screen; it then scrolls off the top.
+	// --- Opening card (black): the story's question ---
+	// The page opens with this card covering the screen; it then scrolls off the top,
+	// revealing the blue card underneath.
+	{ name: 'openHold', screens: PAUSE }, // "How has remote work changed where New Yorkers work and live?"
+	{ name: 'openOut', screens: 1 }, // black card scrolls off the top, blue card underneath
+
+	// --- Blue chapter card ---
 	{ name: 'introHold', screens: PAUSE }, // "First, let's look at NYC subway ridership"
 	{ name: 'introOut', screens: 1 }, // card scrolls off the top, subway chart underneath
 
