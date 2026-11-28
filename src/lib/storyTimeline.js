@@ -10,7 +10,7 @@ export const PAUSE = 0.5;
 export const STEPS = [
 	// --- Opening chapter card (blue) ---
 	// The page opens with this card covering the screen; it then scrolls off the top.
-	{ name: 'introHold', screens: PAUSE }, // "First, we'll look at NYC subway ridership"
+	{ name: 'introHold', screens: PAUSE }, // "First, let's look at NYC subway ridership"
 	{ name: 'introOut', screens: 1 }, // card scrolls off the top, subway chart underneath
 
 	// --- Subway ridership ---
@@ -29,7 +29,7 @@ export const STEPS = [
 	// cardIn / cardOut are 1 screen each so the card moves exactly with the scroll,
 	// like a normal page section passing over the pinned chart.
 	{ name: 'cardIn', screens: 1 }, // orange card scrolls up from the bottom
-	{ name: 'cardHold', screens: PAUSE }, // "We'll now look at the office space rental market"
+	{ name: 'cardHold', screens: PAUSE }, // "Let's then look at the office rental market in NYC"
 	{ name: 'cardOut', screens: 1 }, // card scrolls off the top, vacancy chart underneath
 
 	// --- Office vacancy (left chart) ---
@@ -55,7 +55,7 @@ export const STEPS = [
 	{ name: 'greenIn', screens: 1 }, // green card rolls up over the map
 	{ name: 'greenHold', screens: PAUSE }, // pause on the question (the line charts are swapped in behind it)
 	{ name: 'greenShift', screens: 1 }, // the question rolls up and off; the bold title rolls up into place
-	{ name: 'greenHold2', screens: PAUSE }, // pause on "Let's take a look at the residential market in NYC."
+	{ name: 'greenHold2', screens: PAUSE }, // pause on "Lastly, let's look at the residential rental market in NYC"
 	{ name: 'greenOut', screens: 1 }, // card rolls off the top, revealing the rent chart's axes
 
 	// --- Rent (left) and household income (right), not inflation-adjusted ---

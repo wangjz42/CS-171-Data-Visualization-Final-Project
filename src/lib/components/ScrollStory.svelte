@@ -59,14 +59,14 @@
 	const cards = $derived([
 		{
 			key: 'intro',
-			text: "First, we'll look at NYC subway ridership",
+			text: "First, let's look at NYC subway ridership",
 			color: 'blue',
 			y: cardPos(null, 'introOut'),
 			hint: true
 		},
 		{
 			key: 'market',
-			text: "We'll now look at the office space rental market",
+			text: "Let's then look at the office rental market in NYC",
 			color: 'orange',
 			y: cardPos('cardIn', 'cardOut'),
 			hint: false
@@ -88,7 +88,7 @@
 					text: 'With so many conversion projects adding residential units to the market, you would expect them to slow down the increase in rent, if not stop it from growing. But is that the case in reality?',
 					long: true
 				},
-				{ text: "Let's take a look at the residential market in NYC.", long: false }
+				{ text: "Lastly, let's look at the residential rental market in NYC", long: false }
 			],
 			shift: stepProgress(progress, 'greenShift'),
 			color: 'green',
@@ -441,6 +441,7 @@
 		}
 	}
 	.card p {
+		text-wrap: balance; /* even line lengths, no lone last word */
 		margin: 0;
 		max-width: 18ch;
 		text-align: center;
