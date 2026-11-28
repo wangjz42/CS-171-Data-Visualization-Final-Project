@@ -65,7 +65,7 @@
 			</li>
 			<li>
 				Office-to-residential conversions in Manhattan below 59th Street with a permit or approval
-				since January 2021: {conv.length} buildings adding {convTotal.toLocaleString('en-US')} homes.
+				since January 2021: {conv.length} buildings adding {convTotal.toLocaleString('en-US')} units.
 			</li>
 			<li>
 				Rent and income, not adjusted for inflation: the typical asking rent (Zillow) went from

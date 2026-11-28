@@ -472,7 +472,7 @@
 		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 		font-size: clamp(1.9rem, 5vw, 3.4rem);
 		font-weight: 700;
-		line-height: 1.15;
+		line-height: 1.25; /* all card titles */
 	}
 	/* Longer paragraph on the black card: wide (landscape) block, normal reading size, no box */
 	/* Multi-stage card: each slide fills the card and rolls up in turn */
@@ -546,9 +546,7 @@
 	}
 	.card.opening p.title {
 		max-width: 26ch;
-		font-size: clamp(1.9rem, 4vw, 3.3rem);
-		line-height: 1.08;
-		letter-spacing: -0.01em;
+		font-size: clamp(1.9rem, 4vw, 3.3rem); /* line height 1.25, same as the other card titles */
 		color: #fff;
 	}
 	.card.opening .block p.long {

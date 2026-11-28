@@ -1,7 +1,7 @@
 <!--
   Map of conversions of non-residential buildings (mostly offices) to housing in
   Manhattan below 59th Street. Each bar stands on the building; its height is the
-  number of homes the conversion adds.
+  number of units the conversion adds.
 
   `progress` (0 -> 1) is the overall story progress; the bars grow during the
   'barsGrow' step of #lib/storyTimeline.js (with progress = 1 they are fully grown).
@@ -58,7 +58,7 @@
 	const note =
 		"The count includes projects that are still under construction or have not yet broken ground. Hover over a bar, or tab to the map and use the arrow keys, for each project's address and status.";
 	const source =
-		'Source: NYC Department of Buildings job filings (DOB BIS and DOB NOW), NYC Open Data. Alteration jobs that change a non-residential building to residential use and add at least six homes, with a first permit or approval on or after Jan. 1, 2021; withdrawn jobs excluded; one job per building. Basemap: NYC Street Centerline (CSCL) and NYC Department of City Planning borough boundaries.';
+		'Source: NYC Department of Buildings job filings (DOB BIS and DOB NOW), NYC Open Data. Alteration jobs that change a non-residential building to residential use and add at least six units, with a first permit or approval on or after Jan. 1, 2021; withdrawn jobs excluded; one job per building. Basemap: NYC Street Centerline (CSCL) and NYC Department of City Planning borough boundaries.';
 	const fmtDate = (d) =>
 		new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
@@ -100,7 +100,7 @@
 			<svg width={dispW} height={dispW * (H / W)} viewBox="0 0 {W} {H}" role="group" aria-labelledby="{uid}-desc">
 				<desc id="{uid}-desc">
 					Map of Manhattan below 59th Street with a bar on each of {projects.length} conversion
-					projects, adding {fmt(total)} homes in total. The largest are {[...projects]
+					projects, adding {fmt(total)} units in total. The largest are {[...projects]
 						.sort((a, b) => b.units - a.units)
 						.slice(0, 3)
 						.map((p) => `${p.address} (${fmt(p.units)})`)
@@ -165,7 +165,7 @@
 					aria-valuemax={projects.length}
 					aria-valuenow={active === null ? 1 : order.indexOf(active) + 1}
 					aria-valuetext={tip
-						? `${tip.address}: ${fmt(tip.units)} homes, started ${fmtDate(tip.start)}, status ${tip.status}`
+						? `${tip.address}: ${fmt(tip.units)} units, started ${fmtDate(tip.start)}, status ${tip.status}`
 						: 'No project selected'}
 					onkeydown={onKeyDown}
 					onblur={() => (active = null)}
@@ -197,7 +197,7 @@
 
 					<!-- running total, counting up as the bars grow -->
 					<text class="total-sub" x="14" y="26">Since January 2021</text>
-					<text class="total" x="14" y="56">+{fmt(Math.round(total * grow))} homes</text>
+					<text class="total" x="14" y="56">+{fmt(Math.round(total * grow))} units</text>
 				{/if}
 			</svg>
 
@@ -212,7 +212,7 @@
 					<div class="tip-row">
 						<span class="key"></span>
 						<strong>+{fmt(tip.units)}</strong>
-						<span class="muted">homes</span>
+						<span class="muted">units</span>
 					</div>
 					<div class="tip-sub">Started {fmtDate(tip.start)} · {tip.status}</div>
 				</div>
@@ -225,9 +225,9 @@
 		<h2>Office-to-Residential Conversions Below 59th Street</h2>
 		<p class="desc">
 			Each bar stands on a building that is being turned from non-residential use, mostly offices, into
-			housing; its height shows how many homes the conversion adds. Since January 2021,
+			housing; its height shows how many units the conversion adds. Since January 2021,
 			{projects.length} buildings below 59th Street have received permits or approvals for conversions
-			adding {fmt(total)} homes, clustered in the Financial District and Midtown, Manhattan's two
+			adding {fmt(total)} units, clustered in the Financial District and Midtown, Manhattan's two
 			main office districts.
 		</p>
 		{#if sideBySide}
