@@ -1,3 +1,32 @@
+# Remote work and New York City — scrollytelling prototype
+
+SvelteKit + D3 + Scrollama. Rules for the build: `CLAUDE.md`. Scene plan, narration and evidence:
+`STORYBOARD.md`. Colors: `COLOR.md`.
+
+## Run it
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+```
+
+## Working together (both of us push to `main`)
+
+1. Before you start: `git pull --rebase`
+2. Commit small, working steps: `git add -A && git commit -m "what changed"`
+3. Before you push: `git pull --rebase`, fix any conflicts, check `npm run dev`, then `git push`
+4. `src/routes/+page.svelte` holds every scene: say in chat which scene you are editing to avoid conflicts.
+
+## Data not in the repository
+
+- `data_raw/CSA multifamily data/` (CoStar exports) and `static/costar_rent_*` (full dollar tables): licensed,
+  never commit. The R scripts that read them (`costar_rent_counties.R`, `costar_rent_regions.R`) live in the
+  Final Project folder and write `static/rent_change_*.csv` on your own computer. Those derived files are
+  not committed either (CoStar license), so the rent houses in step 5d appear only where someone has run the scripts.
+- `data_raw/atus_*.csv` (IPUMS ATUS extract): too large for GitHub; download your own extract.
+
+---
+
 # sv
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).

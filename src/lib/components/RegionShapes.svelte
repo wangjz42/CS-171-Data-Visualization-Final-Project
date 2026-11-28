@@ -1,12 +1,15 @@
 <!--
   RegionShapes: small maps of whole regions (CSAs), each filled with one value on the page's
   continuous color scale. Each shape is drawn at its own scale (not to scale with each other).
-  Renders exactly the props it is given (see CLAUDE.md).
+  Step 5d: with `rent`, each row shows a house arrow in its own column after the city name (width ∝ rent %
+  change, color = rent scale), all left-aligned on one edge so widths compare like bars, then the rent %.
+  Population is shown by the shape's color only. Renders exactly the props it is given (see CLAUDE.md).
 -->
 <script lang="ts">
 	import { geoMercator, geoPath } from 'd3';
 	import { flip } from 'svelte/animate';
 	import type { Feature, Geometry } from 'geojson';
+	import { HOUSE, ROOF } from '../house';
 
 	let {
 		regions,
@@ -14,15 +17,25 @@
 		highlight = null,
 		missing = [],
 		visible = true,
-		title = ''
+		title = '',
+		rent = null
 	}: {
-		regions: { key: string; label: string; feature: Feature<Geometry>; value: number }[]; // in display (rank) order
+		// in display (rank) order; `rent` = rent % change (step 5d)
+		regions: { key: string; label: string; feature: Feature<Geometry>; value: number; rent?: number | null }[];
 		color: (v: number) => string;
 		highlight?: string | null; // key of the region to emphasize
 		missing?: string[]; // labels with no data in the source file
 		visible?: boolean;
 		title?: string;
+		// Step 5d: house arrows for rent (same encoding as the map), plus a note on the rent geography
+		rent?: { color: (v: number) => string; max: number; note: string } | null;
 	} = $props();
+
+	// House arrow in the list: same height for all, body width ∝ |rent %| (fixed domain), left-aligned like bars.
+	const HH = 22;
+	const HW_MAX = 28; // body width at rent.max; roof overhang makes the widest house ~38px
+	const SLOT = Math.ceil(2 * ROOF * HW_MAX) + 2; // widest house
+	const bw = (v: number) => Math.max(3, HW_MAX * Math.min(1, Math.abs(v) / (rent?.max ?? 1)));
 
 	const W = 44;
 	const H = 34;
@@ -47,23 +60,41 @@
 	const fmt = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 </script>
 
-<div class="regions" class:visible>
+<div class="regions" class:visible class:with-rent={!!rent}>
 	{#if title}<p class="title">{title}</p>{/if}
 	<ol>
 		{#each regions as r, i (r.key)}
 			<li class:hl={r.key === highlight} animate:flip={{ duration: reduceMotion ? 0 : 350 }}>
 				<span class="pos">{i + 1}</span>
-				<svg width={W} height={H} role="img" aria-label={`${r.label} region: ${fmt(r.value)}`}>
+				<svg width={W} height={H} role="img" aria-label={`${r.label} region: population ${fmt(r.value)}${rent && r.rent != null ? `, asking rent ${fmt(r.rent)}` : ''}`}>
 					<path d={pathFor(r.key, r.feature)} style:fill={color(r.value)} />
 				</svg>
-				<span class="label">{r.label}</span>
-				<span class="value">{fmt(r.value)}</span>
+				{#if rent}
+					<span class="label">{r.label}</span>
+					<!-- house column: every house starts at the same left edge, so widths compare like bars -->
+					<svg class="house-slot" width={SLOT} height={HH + 2} aria-hidden="true">
+						{#if r.rent != null}
+							{@const w = bw(r.rent)}
+							<path
+								class="house"
+								d={HOUSE}
+								style:fill={rent.color(r.rent)}
+								style:transform={`translate(${ROOF * w + 1}px, ${HH / 2 + 1}px) scale(${w}, ${r.rent < 0 ? -HH : HH})`}
+							/>
+						{/if}
+					</svg>
+					<span class="value">{r.rent != null ? fmt(r.rent) : 'n/a'}</span>
+				{:else}
+					<span class="label">{r.label}</span>
+					<span class="value">{fmt(r.value)}</span>
+				{/if}
 			</li>
 		{/each}
 	</ol>
 	<p class="note">
 		Shapes not to scale.{#if missing.length}
 			{' '}No data: {missing.join(', ')} (not part of a combined region).{/if}
+		{#if rent}{' '}{rent.note}{/if}
 	</p>
 </div>
 
@@ -135,13 +166,33 @@
 		color: var(--ink);
 		font-weight: 700;
 	}
+	/* 5d: rank | shape (population color) | city | house column | rent % */
+	.with-rent li {
+		grid-template-columns: 16px 44px 1fr auto 48px;
+	}
+	.with-rent .value {
+		text-align: right;
+	}
+	.house-slot {
+		display: block;
+	}
+	.house {
+		stroke: var(--ink-muted);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+		stroke-linejoin: round;
+		transition:
+			transform 350ms ease,
+			fill 350ms ease;
+	}
 	.note {
 		margin: 8px 0 0;
 		color: var(--ink-muted);
 		font-size: 11px;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.regions {
+		.regions,
+		.house {
 			transition: none;
 		}
 	}

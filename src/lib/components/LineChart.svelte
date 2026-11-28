@@ -264,10 +264,11 @@
 		stroke: var(--ink-muted);
 		stroke-width: 1;
 	}
+	/* same color and size as the x-axis labels */
 	.marker-label {
-		fill: var(--ink);
-		font-size: 13px;
-		font-weight: 600;
+		fill: var(--ink-muted);
+		font-size: 12px;
+		font-family: var(--font);
 	}
 	.highlight {
 		fill: var(--green-wash);

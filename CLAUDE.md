@@ -59,6 +59,9 @@ Use a Freytag storytelling framework:
 ## Git workflow
 - After checking a working feature, remind me to `git add -A && git commit`.
 - If a change breaks a scene, inspect the diff before deciding whether to restore it.
+- Shared repository: Emily and a teammate both push to `main` on GitHub (private repo). Start work with
+  `git pull --rebase`; pull again before pushing. Never commit licensed or oversized data (CoStar exports,
+  `static/costar_rent_*`, IPUMS ATUS extracts); `.gitignore` lists them.
 
 ## Definition of done
 - `npm run dev`, no console errors, including while scrolling.

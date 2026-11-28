@@ -48,12 +48,25 @@
 	const YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
 	const NYC_BOROUGHS = ['36005', '36047', '36061', '36081', '36085'];
 	let nyCounties: County[] = $state([]);
+	let nycOutline: Geometry | null = $state(null); // the five boroughs merged into one outline
 	let countyPop = $state(new Map<string, Record<number, number>>()); // FIPS -> July population by year
 	// Benchmark region shapes (geometry only); their values come from the selected year range.
 	let regionShapes: { key: string; label: string; feature: Feature<Geometry> }[] = $state([]);
 	let csaPop = $state(new Map<string, Record<number, number>>()); // CSA code -> July population by year
 	let changeMax = $state(8); // symmetric color domain, % change
 	let mapError = $state('');
+	// Step 5d: CoStar multifamily asking rent per county, as % change since Q2 2020 (rent_change_ny_counties_2020_2025.csv,
+	// written by Final Project/costar_rent_counties.R). Stored as an index (2020 = 100) so any year range can be compared.
+	let rentIndex = $state(new Map<string, Record<number, number>>());
+	let rentError = $state('');
+	// Step 5d list: rent change for the benchmark cities (CoStar markets; New York = five boroughs), as an index
+	// (2020 = 100) by CSA code. From rent_change_regions_2020_2025.csv, written by Final Project/costar_rent_regions.R.
+	let regionRentIndex = $state(new Map<string, Record<number, number>>());
+	const RENT_MAX = 30; // fixed symbol domain, |%| (largest county change for any range: +29.2%)
+	// Rent colors: the same ColorBrewer PiYG as the population fill, on rent's own symmetric range (±30%),
+	// so the houses shade from pale (small rise) to dark (big rise).
+	const rentColor = scaleDiverging([-RENT_MAX, 0, RENT_MAX], interpolatePiYG).clamp(true);
+	const rentRampCss = `linear-gradient(to right, ${Array.from({ length: 11 }, (_, i) => rentColor(-RENT_MAX + (2 * RENT_MAX * i) / 10)).join(', ')})`;
 
 	// ---- Selection (UI state, separate from scene state) -----------------------
 	// Hovering the line chart selects a month; the ranking shows that month.
@@ -69,12 +82,19 @@
 	// Step plan (mirrors STORYBOARD.md scene 2). Each later step changes ONE thing.
 	//   step 0 = 2a: scrolling draws the NYC line 2019 → 2026 (establishes the graphic)
 	//   step 1 = 2b: adds the ranked bar chart of cities
-	//   step 2 = 5a: NY region county map; scrolling moves the year 2020 → 2025
-	//   step 3 = 5b: adds the benchmark regions on the left (same 10 cities as step 2b)
+	//   step 2 = 2c: same graphic; text invites the reader to move along the line and watch the ranking
+	//   step 3 = 5a: NY region county map; scrolling moves the year 2020 → 2025
+	//   step 4 = 5b: adds the benchmark regions on the left (same 10 cities as step 2b); year range resets to 2020–2025
+	//   step 5 = 5c: same graphic; text invites the reader to drag the year range
+	//   step 6 = 5d: adds house arrows for the change in asking rent (CoStar) on the map and in the city list, which
+	//                is re-ranked by rent change; year range resets to 2020–2025
 	const DRAW_STEP = 0;
 	const RANK_STEP = 1;
-	const MAP_STEP = 2;
-	const BENCH_STEP = 3;
+	const EXPLORE_STEP = 2;
+	const MAP_STEP = 3;
+	const BENCH_STEP = 4;
+	const EXPLORE_MAP_STEP = 5;
+	const RENT_STEP = 6;
 	// Separate progress value for the map's year animation.
 	let mapProgress = $state(0);
 	// Step 5b selection (UI state): the reader picks the years compared with the range slider.
@@ -83,11 +103,11 @@
 
 	// Everything the charts show is derived from `step` (and `progress` for the drawing step).
 	// Per-step settings (index = step).
-	const MEASURE_BY_STEP = ['Percent', 'Percent'];
-	const HIGHLIGHT_BY_STEP: (number | null)[] = [null, null];
-	const APRIL_2020 = { date: new Date(Date.UTC(2020, 3, 1)), label: 'April 2020' };
+	const MEASURE_BY_STEP = ['Percent', 'Percent', 'Percent'];
+	const HIGHLIGHT_BY_STEP: (number | null)[] = [null, null, null];
+	const MARCH_2020 = { date: new Date(Date.UTC(2020, 2, 1)), label: 'March 2020' };
 	// Annotations: each appears once the drawing reaches its date.
-	const MARKERS_BY_STEP: { date: Date; label: string }[][] = [[APRIL_2020], [APRIL_2020]];
+	const MARKERS_BY_STEP: { date: Date; label: string }[][] = [[MARCH_2020], [MARCH_2020], [MARCH_2020]];
 	const showRank = $derived(step >= RANK_STEP);
 
 	// Ranking of cities by share of job ads offering hybrid/remote work, for the selected month.
@@ -123,6 +143,7 @@
 		step < MAP_STEP ? 2020 : step > MAP_STEP ? 2025 : 2020 + Math.round(Math.min(1, mapProgress / 0.8) * 5)
 	);
 	const showBench = $derived(step >= BENCH_STEP);
+	const showRent = $derived(step >= RENT_STEP && rentIndex.size > 0);
 	const pctChange = (pop: Record<number, number>, to: number, from = 2020) => (pop[to] / pop[from] - 1) * 100;
 	// Years compared: 5a = 2020 → scroll-driven year; 5b = the reader's range.
 	const fromYear = $derived(showBench ? rangeStart : 2020);
@@ -130,23 +151,30 @@
 	const mapValues = $derived(
 		new Map([...countyPop].map(([id, pop]) => [id, pctChange(pop, toYear, fromYear)] as [string, number]))
 	);
-	// Benchmark regions for the selected range, ranked by change (largest first).
+	// Rent rise for the same years as the map (Q2 of each year, the quarter ending just before July 1).
+	const rentValues = $derived(
+		new Map([...rentIndex].map(([id, idx]) => [id, (idx[toYear] / idx[fromYear] - 1) * 100] as [string, number]))
+	);
+	const rentSymbols = $derived(
+		showRent
+			? { values: rentValues, max: RENT_MAX, color: rentColor, name: 'Asking rent', legend: [10, 20, 30], labelTop: 3 }
+			: null
+	);
+	// Benchmark regions for the selected range, ranked by change (largest first): population change in 5b–5c,
+	// rent change in 5d (when the rent file is loaded).
+	const rankByRent = $derived(showRent && regionRentIndex.size > 0);
 	const regions = $derived(
 		regionShapes
-			.map((r) => ({ ...r, value: csaPop.has(r.key) ? pctChange(csaPop.get(r.key)!, toYear, fromYear) : 0 }))
-			.sort((a, b) => b.value - a.value)
+			.map((r) => {
+				const idx = regionRentIndex.get(r.key);
+				return {
+					...r,
+					value: csaPop.has(r.key) ? pctChange(csaPop.get(r.key)!, toYear, fromYear) : 0,
+					rent: idx ? (idx[toYear] / idx[fromYear] - 1) * 100 : null
+				};
+			})
+			.sort((a, b) => (rankByRent ? (b.rent ?? -Infinity) - (a.rent ?? -Infinity) : b.value - a.value))
 	);
-	const nyRegion = $derived(regions.find((r) => r.key === NY_CSA) ?? null);
-	const nyRegionRank = $derived(regions.findIndex((r) => r.key === NY_CSA) + 1);
-	const belowNy = $derived(regions.slice(nyRegionRank).map((r) => r.label));
-	const fmtSigned = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
-	const ordinal = (n: number) => {
-		const s = ['th', 'st', 'nd', 'rd'];
-		const v = n % 100;
-		return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-	};
-	const listJoin = (xs: string[]) =>
-		xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 	const divColor = $derived(
 		// ColorBrewer PiYG (COLOR.md): pink = decrease, near-white = 0, green = increase; symmetric domain.
 		scaleDiverging([-changeMax, 0, changeMax], interpolatePiYG).clamp(true)
@@ -193,6 +221,10 @@
 				const all = feature(topo, topo.objects.counties).features as County[];
 				nyCounties = all.filter((f) => f.properties.csa === NY_CSA && pops.has(f.id as string));
 				countyPop = pops;
+				nycOutline = merge(
+					topo,
+					topo.objects.counties.geometries.filter((g) => NYC_BOROUGHS.includes(String(g.id))) as never
+				);
 				// Color domain: the largest county change for any pair of years the reader can choose.
 				const maxAbs = Math.max(
 					...[...pops.values()].flatMap((p) =>
@@ -217,6 +249,36 @@
 			} catch (e) {
 				mapError = 'Could not load the population files (csa-est2025-alldata.csv, csa_counties.topo.json).';
 				console.error(e);
+			}
+
+			try {
+				// Rent (step 5d). Missing file = the map still works, without circles.
+				const rows = await csv('/rent_change_ny_counties_2020_2025.csv');
+				if (cancelled) return;
+				const idx = new Map<string, Record<number, number>>();
+				for (const r of rows) {
+					const rec = idx.get(r.fips!) ?? {};
+					rec[+r.year!] = 100 + +r.rent_change_pct!;
+					idx.set(r.fips!, rec);
+				}
+				rentIndex = idx;
+			} catch (e) {
+				rentError = 'Could not load rent_change_ny_counties_2020_2025.csv from static/ (run costar_rent_counties.R).';
+				console.error(e);
+			}
+			try {
+				// Rent for the city list (step 5d). Missing file = the list keeps its population ranking.
+				const rows = await csv('/rent_change_regions_2020_2025.csv');
+				if (cancelled) return;
+				const idx = new Map<string, Record<number, number>>();
+				for (const r of rows) {
+					const rec = idx.get(r.csa!) ?? {};
+					rec[+r.year!] = 100 + +r.rent_change_pct!;
+					idx.set(r.csa!, rec);
+				}
+				regionRentIndex = idx;
+			} catch (e) {
+				console.warn('rent_change_regions_2020_2025.csv not loaded (run costar_rent_regions.R).', e);
 			}
 
 			try {
@@ -248,6 +310,9 @@
 				.setup({ step: '.scrolly .step', offset: 0.5, progress: true })
 				.onStepEnter(({ index }: { index: number }) => {
 					step = index;
+					// 5b's text describes 2020–2025, so the range starts there each time 5b is entered.
+					// 5d's text also describes 2020–2025.
+					if (index === BENCH_STEP || index === RENT_STEP) [rangeStart, rangeEnd] = [2020, 2025];
 				})
 				.onStepProgress(({ index, progress: p }: { index: number; progress: number }) => {
 					if (index === DRAW_STEP) progress = p;
@@ -338,13 +403,24 @@
 			</div>
 		</div>
 
-		<!-- Step 2b: adds the ranked bar chart. data-offset 0.1: it starts when its text nears the top. -->
-		<div class="step long" class:active={step === 1} data-offset="0.1">
-			<div class="step-text">
-				<p class="card-text">
+		<!-- Steps 2b + 2c share one text column, so the 2b text stays up while 2c appears below it.
+		     The two .step divs are empty scroll triggers; data-offset 0.1: each starts near the top. -->
+		<div class="step-group">
+			<div class="group-text">
+				<p class="card-text" class:active={step === RANK_STEP || step === EXPLORE_STEP}>
 					Among major US cities, NYC ranks <span class="hl">4th</span> for the share of job ads offering remote work,
 					behind Boston, Washington and San Francisco.
 				</p>
+				<p class="card-text hint" class:active={step === EXPLORE_STEP}>
+					Move along the line to pick a month and watch the ranking. NYC was <span class="hl">last</span> in most
+					months of 2019 and 2022; since 2025 it has mostly ranked 4th or 5th.
+				</p>
+			</div>
+			<div class="group-steps">
+				<!-- Step 2b: adds the ranked bar chart -->
+				<div class="step trigger" data-offset="0.1"></div>
+				<!-- Step 2c: same graphic; long, so readers have time to explore -->
+				<div class="step trigger explore" data-offset="0.1"></div>
 			</div>
 		</div>
 	</div>
@@ -356,8 +432,13 @@
 		<div class="graphic-inner">
 			<div class="map-head">
 				<p class="map-label">
-					Population change by county, July {fromYear}–July {toYear}: the New York region (30 counties in NY, NJ,
-					CT and PA)
+					{#if showRent}
+						Population change (color) and asking-rent change (houses), {fromYear}–{toYear}
+					{:else if showBench}
+						Population change by county, July {fromYear}–July {toYear}: the New York region
+					{:else}
+						Population change by county since July 2020: the New York region
+					{/if}
 				</p>
 				<!-- Legend (COLOR.md): words at both ends, zero marked, symmetric ticks -->
 				<div class="map-legend" aria-label={`Color scale: % decrease (pink) to % increase (green), −${changeMax} to +${changeMax}, neutral at 0`}>
@@ -368,6 +449,16 @@
 					</div>
 					<div class="legend-word">% increase</div>
 				</div>
+				<!-- 5d: second legend for the houses (same colors, rent's own range) -->
+				{#if showRent}
+					<div class="map-legend" aria-label={`House color: asking rent % change, −${RENT_MAX} to +${RENT_MAX}, neutral at 0`}>
+						<div class="legend-word">Asking rent</div>
+						<div class="ramp-wrap" aria-hidden="true">
+							<div class="ramp" style:background={rentRampCss}><span class="zero"></span></div>
+							<div class="legend-ticks"><span>−{RENT_MAX}</span><span>0</span><span>+{RENT_MAX}</span></div>
+						</div>
+					</div>
+				{/if}
 			</div>
 			<div class="graphic-chart">
 				{#if nyCounties.length}
@@ -377,7 +468,8 @@
 						{color}
 						year={toYear}
 						from={fromYear}
-						callout={{ ids: NYC_BOROUGHS, text: 'New York City (5 boroughs)' }}
+						callout={nycOutline ? { outline: nycOutline, text: 'New York City (5 boroughs)' } : null}
+						symbols={rentSymbols}
 						label={`Map of the New York-Newark combined statistical area, counties colored by population change from July ${fromYear} to July ${toYear}`}
 					/>
 				{:else if mapError}
@@ -386,12 +478,15 @@
 					<p class="status">Loading map…</p>
 				{/if}
 			</div>
-			<!-- 5a: shows the scroll-driven year. 5b: the reader drags a start/end range. -->
-			{#if showBench}
-				<YearRange years={YEARS} bind:start={rangeStart} bind:end={rangeEnd} interactive />
-			{:else}
-				<YearRange years={YEARS} start={2020} end={mapYear} />
-			{/if}
+			<!-- Vertical year range at the top right of the map, easy to reach and touch.
+			     5a: shows the scroll-driven year. 5b–5c: the reader drags a start/end range. -->
+			<div class="year-slot" class:bench={showBench}>
+				{#if showBench}
+					<YearRange years={YEARS} bind:start={rangeStart} bind:end={rangeEnd} interactive />
+				{:else}
+					<YearRange years={YEARS} start={2020} end={mapYear} />
+				{/if}
+			</div>
 			<!-- Step 5b graphic: benchmark regions, narrow column left of the map -->
 			<div class="graphic-rank" aria-hidden={!showBench}>
 				{#if regions.length}
@@ -401,7 +496,16 @@
 						highlight={NY_CSA}
 						missing={BENCH.filter((b) => b.csa === null).map((b) => b.label)}
 						visible={showBench}
-						title={`Population change by region, July ${fromYear}–July ${toYear}`}
+						title={rankByRent
+							? `Cities ranked by asking-rent change, ${fromYear}–${toYear}`
+							: `Population change by region, July ${fromYear}–July ${toYear}`}
+						rent={rankByRent
+							? {
+									color: rentColor,
+									max: RENT_MAX,
+									note: 'Shape color: population change (whole region). Houses: asking rent (CoStar markets, roughly the core metro; New York = the five boroughs).'
+								}
+							: null}
 					/>
 				{/if}
 			</div>
@@ -413,24 +517,40 @@
 		<div class="step" class:active={step === MAP_STEP}>
 			<div class="step-text">
 				<p class="card-text">
-					Between July 2020 and July 2025, four of New York City's five boroughs <span class="hl">lost</span>
-					residents, while every other county in the region grew.
+					New York City lost <span class="hl">4.4%</span> of its residents by 2022, then regained more than half of
+					that loss by 2025. The rest of the region grew every year.
 				</p>
 			</div>
 		</div>
 
-		<!-- Step 5b: adds the benchmark regions (same 10 cities as step 2b) -->
-		<div class="step" class:active={step === BENCH_STEP} data-offset="0.1">
+		<!-- Steps 5b + 5c share one text column (like 2b + 2c); the .step divs are empty scroll triggers. -->
+		<div class="step-group">
+			<div class="group-text">
+				<p class="card-text" class:active={step === BENCH_STEP || step === EXPLORE_MAP_STEP}>
+					From 2020 to 2025 the New York region ranks <span class="hl">7th</span> of 9. Only Chicago and San
+					Francisco did worse; both lost residents.
+				</p>
+				<p class="card-text hint" class:active={step === EXPLORE_MAP_STEP}>
+					Drag the year handles to compare other years. From 2022 to 2025 the region rises to
+					<span class="hl">5th</span>, ahead of Washington, Boston, Chicago and San Francisco.
+				</p>
+			</div>
+			<div class="group-steps">
+				<!-- Step 5b: adds the benchmark regions (same 10 cities as step 2b) -->
+				<div class="step trigger" data-offset="0.1"></div>
+				<!-- Step 5c: same graphic; long, so readers have time to drag the years -->
+				<div class="step trigger explore" data-offset="0.1"></div>
+			</div>
+		</div>
+
+		<!-- Step 5d: adds proportional house arrows for the change in apartment asking rents -->
+		<div class="step" class:active={step === RENT_STEP} data-offset="0.1">
 			<div class="step-text">
 				<p class="card-text">
-					{#if nyRegion}
-						From {fromYear} to {toYear}, the New York region {nyRegion.value >= 0 ? 'grew' : 'shrank'}
-						<span class="hl">{fmtSigned(nyRegion.value).replace(/^[+−]/, '')}</span>, {ordinal(nyRegionRank)} of the
-						{regions.length} regions shown.
-						{#if belowNy.length === 0}None was lower.{:else if belowNy.length <= 2}Only {listJoin(belowNy)}
-							{belowNy.length === 1 ? 'was' : 'were'} lower.{/if}
-					{/if}
+					Apartment asking rents rose in all 30 counties. From 2020 to 2025 they rose about 10% in the five boroughs
+					and <span class="hl">19%</span> in the rest of the region.
 				</p>
+				{#if rentError}<p class="status">{rentError}</p>{/if}
 			</div>
 		</div>
 	</div>
@@ -445,7 +565,14 @@
 	<p>
 		Population: U.S. Census Bureau, Population Estimates Program, Vintage 2025, combined statistical areas and
 		their counties (<code>csa-est2025-alldata.csv</code>); change is from July 1, 2020 to July 1 of each year.
-		County shapes: Census Bureau 2023 cartographic boundaries via the <code>us-atlas-2023</code> package.
+		County shapes: Census Bureau 2025 cartographic boundary file (1:500,000).
+	</p>
+	<p>
+		Rent: Source: CoStar Group, Inc. Multifamily asking rent per unit (all bedrooms and building classes), second
+		quarter of each year; house arrows show the % change between the years selected: up = rise, down = fall; arrow width is
+		proportional to the change, and arrow color uses the population map's colors on a −30% to +30% range; the three
+		biggest changes are labeled. Connecticut values are for Fairfield County, which covers both Census planning
+		regions shown. A few counties have few tracked apartments (Pike, Putnam, Hunterdon, Sussex).
 	</p>
 </footer>
 
@@ -591,9 +718,46 @@
 		background: var(--page);
 		padding: 4px 0;
 	}
-	/* step 2b stays on screen longer so readers can hover the line and explore the ranking */
-	.step.long {
-		min-height: 160vh;
+	/* Steps 2b + 2c: one sticky text column over two empty scroll triggers (same grid cell). */
+	.step-group {
+		display: grid;
+		padding: 0 32px;
+	}
+	.group-text,
+	.group-steps {
+		grid-area: 1 / 1;
+	}
+	.group-text {
+		justify-self: end;
+		align-self: start;
+		position: sticky;
+		top: 8vh;
+		width: var(--side);
+		pointer-events: auto;
+		z-index: 1;
+	}
+	.group-text .card-text {
+		background: var(--page);
+		padding: 4px 0;
+		opacity: 0.3;
+		transition: opacity 250ms ease;
+	}
+	.group-text .card-text.active {
+		opacity: 1;
+	}
+	/* 2c lands just below 2b and stays hidden until its step */
+	.group-text .hint {
+		margin-top: 40px;
+		opacity: 0;
+	}
+	.step.trigger {
+		min-height: 0;
+		height: 60vh;
+		padding: 0;
+	}
+	/* step 2c stays on screen longer so readers can hover the line and explore the ranking */
+	.step.trigger.explore {
+		height: 110vh;
 	}
 	/* inactive steps: fade the text */
 	.step-text > :global(*) {
@@ -657,9 +821,53 @@
 		.card-text {
 			font-size: 1.1rem;
 		}
+		.step-group {
+			padding: 0 16px;
+		}
+		.group-text {
+			width: 100%;
+			align-self: end;
+			top: auto;
+			bottom: 3svh;
+		}
+		.group-text .hint {
+			margin-top: 8px;
+		}
 	}
 
 	/* ---- Scene 5 map ---------------------------------------------------------- */
+	/* the map leaves a strip on its right for the vertical year range */
+	.scene5 .graphic-chart {
+		padding-right: 72px;
+	}
+	.year-slot {
+		position: absolute;
+		top: 120px; /* just below the title and legend */
+		right: calc(var(--side) + var(--gap) + 32px); /* right edge of the map column */
+		z-index: 2;
+	}
+	@media (max-width: 760px) {
+		.scene5 .graphic-chart {
+			padding-right: 60px;
+		}
+		.year-slot {
+			top: 96px;
+			right: 16px;
+		}
+		/* 5b–5c on phones: the list covers the map, so the slider column gets its own background */
+		.year-slot.bench {
+			top: 20px;
+			right: 0;
+			padding-right: 16px;
+			padding-top: 76px;
+			height: 50svh;
+			background: var(--page);
+		}
+		/* the benchmark list (5b–5c) also leaves room for the year range */
+		.scene5 .graphic-rank {
+			right: 76px;
+		}
+	}
 	.map-head {
 		display: flex;
 		flex-wrap: wrap;
