@@ -109,7 +109,7 @@
 					{/if}
 				</span>
 				<span class="art-name">{r.label}</span>
-				<span class="art-pick" aria-hidden="true">{role === r.id ? 'Your story' : 'Choose'}</span>
+				<span class="art-pick" aria-hidden="true">Your story</span>
 			</span>
 		</button>
 	{/each}
@@ -247,8 +247,7 @@
 			0 12px 28px -12px color-mix(in srgb, var(--accent) 60%, transparent);
 		transform: translateY(-4px);
 	}
-	.art:hover .art-pick,
-	.art:focus-visible .art-pick,
+	/* "Your story" shows under the chosen box only */
 	.art.active .art-pick {
 		opacity: 1;
 	}
