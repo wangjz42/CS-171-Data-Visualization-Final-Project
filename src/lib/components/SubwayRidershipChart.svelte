@@ -141,7 +141,7 @@
 	<h2>NYC Subway Ridership in Past Years</h2>
 
 	<div class="chart" bind:clientWidth={width}>
-		<svg {width} {height} role="img" aria-labelledby="{uid}-desc">
+		<svg {width} {height} role="group" aria-labelledby="{uid}-desc">
 			<desc id="{uid}-desc">
 				Area chart of monthly NYC subway ridership from {fmtMonth(points[0])} to
 				{fmtMonth(points[points.length - 1])}. The {baseYear} monthly average was {fmtM(baseAvg)} trips;
@@ -226,6 +226,7 @@
 				{/if}
 				<rect
 					class="hit"
+					class:active={lineStarted}
 					width={innerW}
 					height={innerH}
 					tabindex="0"
@@ -269,7 +270,7 @@
 		--surface-1: #fcfcfb;
 		--text-primary: #0b0b0b;
 		--text-secondary: #52514e;
-		--text-muted: #898781;
+		--text-muted: #6f6e69; /* 5:1 on the light surface (WCAG AA for small text) */
 		--grid: #e1e0d9;
 		--axis: #c3c2b7;
 		--ref: #7a7974;
@@ -332,7 +333,7 @@
 	.tick,
 	.axis-title {
 		fill: var(--text-muted);
-		font-size: 11px;
+		font-size: 12px;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -372,7 +373,7 @@
 	}
 	.pct-sub {
 		fill: var(--text-secondary);
-		font-size: 11px;
+		font-size: 12px;
 	}
 
 	.crosshair {
@@ -384,15 +385,19 @@
 		stroke: var(--surface-1);
 		stroke-width: 2;
 	}
+	/* Normal cursor until there is data to read; crosshair over a drawn chart */
 	.hit {
 		fill: transparent;
-		cursor: crosshair;
+		cursor: default;
 		outline: none;
 	}
+	.hit.active {
+		cursor: crosshair;
+	}
 	.hit:focus-visible {
-		stroke: var(--series-1);
-		stroke-width: 1;
-		stroke-dasharray: 2 2;
+		stroke: var(--text-primary);
+		stroke-width: 2;
+		stroke-dasharray: 4 3;
 	}
 
 	.tooltip {
@@ -436,5 +441,30 @@
 	}
 	.tip-sub {
 		margin-top: 2px;
+	}
+
+	/* Windows High Contrast / forced colors: keep every mark visible in system colors */
+	@media (forced-colors: active) {
+		.line,
+		.ref,
+		.bracket,
+		.crosshair {
+			stroke: CanvasText;
+		}
+		.grid,
+		.xtick {
+			stroke: GrayText;
+		}
+		.area,
+		.gap {
+			fill: none;
+		}
+		.dot {
+			fill: CanvasText;
+			stroke: Canvas;
+		}
+		text {
+			fill: CanvasText;
+		}
 	}
 </style>

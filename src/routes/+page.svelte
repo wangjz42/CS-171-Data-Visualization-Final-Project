@@ -1,19 +1,91 @@
 <script>
 	import ScrollStory from '#lib/components/ScrollStory.svelte';
+	import subway from '#lib/data/subway_monthly_ridership.json';
+	import vacancy from '#lib/data/office_vacancy_rate.json';
+	import rent from '#lib/data/office_rent_per_sf.json';
+	import { inRangeMonth, inRangeQuarter } from '#lib/storyRange.js';
+
+	// ---- text summary for screen readers -----------------------------------
+	// The charts only appear as the page is scrolled, so this hidden summary gives
+	// screen-reader users every finding up front, from the same data the charts use.
+	const quarterOk = (d) => {
+		const [y, q] = d.quarter.split('-Q').map(Number);
+		return inRangeQuarter(y, q);
+	};
+	const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+	const sub = subway.filter((d) => inRangeMonth(d.date));
+	const subFirstYear = sub[0].date.slice(0, 4);
+	const subLastYear = sub[sub.length - 1].date.slice(0, 4);
+	const avgOf = (yr) => mean(sub.filter((d) => d.date.startsWith(yr)).map((d) => d.upt));
+	const subA = avgOf(subFirstYear);
+	const subB = avgOf(subLastYear);
+	const vac = vacancy.filter(quarterOk);
+	const vacPeak = vac.reduce((m, d) => (d.rate > m.rate ? d : m), vac[0]);
+	const rnt = rent.filter(quarterOk);
+
+	const M = (v) => `${(v / 1e6).toFixed(1)} million`;
+	const P = (v) => `${(v * 100).toFixed(1)}%`;
+	const D = (v) => `$${v.toFixed(2)}`;
+	const Q = (q) => q.replace('-', ' ');
 </script>
 
+<svelte:head>
+	<title>NYC Subway Ridership and the Office Market</title>
+	<meta
+		name="description"
+		content="A scroll story on NYC subway ridership, office vacancy and office rents, {subFirstYear} to {subLastYear}."
+	/>
+</svelte:head>
+
 <main>
+	<div class="sr-only">
+		<h1>NYC subway ridership and the office market, {subFirstYear} to {subLastYear}</h1>
+		<p>
+			This page is a scroll-driven story with three charts. Summary of what they show:
+		</p>
+		<ul>
+			<li>
+				Subway ridership: the average month in {subFirstYear} had {M(subA)} trips; the average month in
+				{subLastYear} had {M(subB)}, {Math.round((1 - subB / subA) * 100)}% less than {subFirstYear}.
+			</li>
+			<li>
+				Office vacancy rate: {P(vac[0].rate)} in {Q(vac[0].quarter)}, peaking at {P(vacPeak.rate)} in
+				{Q(vacPeak.quarter)}, and {P(vac[vac.length - 1].rate)} in {Q(vac[vac.length - 1].quarter)}.
+			</li>
+			<li>
+				Office direct rent per square foot, inflation-adjusted: {D(rnt[0].rent)} in {Q(rnt[0].quarter)},
+				falling to {D(rnt[rnt.length - 1].rent)} in {Q(rnt[rnt.length - 1].quarter)}.
+			</li>
+		</ul>
+	</div>
+
 	<ScrollStory />
 </main>
 
 <style>
+	:global(:root) {
+		color-scheme: light dark; /* native controls and scrollbars follow the page's theme */
+	}
 	:global(body) {
 		margin: 0;
 		background: #f9f9f7;
+		cursor: default; /* normal arrow everywhere; charts switch to a crosshair */
 	}
 	@media (prefers-color-scheme: dark) {
 		:global(body) {
 			background: #0d0d0d;
 		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
 	}
 </style>

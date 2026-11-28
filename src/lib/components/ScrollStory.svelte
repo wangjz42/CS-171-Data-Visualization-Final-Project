@@ -1,6 +1,6 @@
 <!--
   The full scroll story:
-    blue chapter card -> subway ridership -> orange chapter card -> office vacancy -> office rent.
+    blue chapter card -> subway ridership -> orange chapter card -> office vacancy + rent side by side.
   One pinned (position: sticky) stage holds the charts while the reader scrolls
   through a tall section. Scroll position becomes `progress` (0 -> 1); each
   chart and chapter card read their own steps from #lib/storyTimeline.js.
@@ -8,7 +8,9 @@
 -->
 <script>
 	import SubwayRidershipChart from './SubwayRidershipChart.svelte';
-	import OfficeMarketChart from './OfficeMarketChart.svelte';
+	import QuarterlyAreaChart from './QuarterlyAreaChart.svelte';
+	import vacancyData from '#lib/data/office_vacancy_rate.json';
+	import rentData from '#lib/data/office_rent_per_sf.json';
 	import { TOTAL_SCREENS, stepProgress } from '#lib/storyTimeline.js';
 
 	// Section = scroll distance of all steps + one screen for the pinned stage
@@ -69,6 +71,14 @@
 	// Swap charts once the orange card fully covers the screen, so the change is hidden
 	const showVacancy = $derived(stepProgress(progress, 'cardHold') > 0);
 	const hintOpacity = $derived(1 - Math.min(1, stepProgress(progress, 'introOut') * 4));
+
+	// ---- office charts ------------------------------------------------------
+	// Vacancy sits on the left from the start; the rent chart's space is reserved on the
+	// right and its axes fade in after the vacancy line is drawn.
+	let stageW = $state(1000);
+	const stacked = $derived(stageW < 720); // phones: rent chart goes below vacancy
+	const officeMaxH = $derived(stacked ? (viewportH - 64) / 2 - 70 : viewportH - 140);
+	const rentIn = $derived(stepProgress(progress, 'rentAxes'));
 </script>
 
 <svelte:window bind:innerHeight={viewportH} />
@@ -76,7 +86,43 @@
 <section class="story" bind:this={section} style="height:{length * 100}vh">
 	<div class="sticky">
 		{#if showVacancy}
-			<OfficeMarketChart {progress} maxHeight={viewportH - 140} />
+			<div class="pair" class:stacked bind:clientWidth={stageW}>
+				<div class="panel">
+					<QuarterlyAreaChart
+						data={vacancyData}
+						valueKey="rate"
+						title="NYC Office Vacancy Rate"
+						axisLabel="Office vacancy rate"
+						yStep={0.04}
+						tick={(v) => `${Math.round(v * 100)}%`}
+						value={(v) => `${(v * 100).toFixed(1)}%`}
+						unit="vacant"
+						lineStep="vacancyLine"
+						{progress}
+						maxHeight={officeMaxH}
+					/>
+				</div>
+				<div
+					class="panel"
+					style="opacity:{rentIn}; transform:translateY({(1 - rentIn) * 16}px)"
+					inert={rentIn === 0}
+				>
+					<QuarterlyAreaChart
+						data={rentData}
+						valueKey="rent"
+						title="NYC Office Rent per Sq Ft"
+						axisLabel="Direct rent per sq ft, inflation-adjusted"
+						yStep={25}
+						tick={(v) => `$${Math.round(v)}`}
+						value={(v) => `$${v.toFixed(2)}`}
+						unit="per sq ft"
+						endSub="per sq ft"
+						lineStep="rentLine"
+						{progress}
+						maxHeight={officeMaxH}
+					/>
+				</div>
+			</div>
 		{:else}
 			<SubwayRidershipChart {progress} maxHeight={viewportH - 140} />
 		{/if}
@@ -99,6 +145,22 @@
 <style>
 	.story {
 		position: relative;
+	}
+	/* Office vacancy (left) and rent (right), side by side; stacked on phones */
+	.pair {
+		display: flex;
+		gap: 16px;
+		width: 100%;
+		max-width: 1280px;
+	}
+	.pair.stacked {
+		flex-direction: column;
+		gap: 10px;
+	}
+	.panel {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
 	}
 	.sticky {
 		position: sticky;
@@ -152,9 +214,11 @@
 		font-weight: 700;
 		line-height: 1.15;
 	}
+	/* Large bold white (>= 18.7px bold counts as large text, so >= 3:1 passes WCAG AA on both card colors) */
 	.hint {
 		font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-		font-size: 0.9rem;
-		color: rgba(255, 255, 255, 0.85);
+		font-size: 1.2rem;
+		font-weight: 700;
+		color: #fff;
 	}
 </style>

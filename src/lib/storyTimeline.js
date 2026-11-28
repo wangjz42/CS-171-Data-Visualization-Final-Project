@@ -31,18 +31,16 @@ export const STEPS = [
 	{ name: 'cardHold', screens: 0.9 }, // "We'll now look at the office space rental market"
 	{ name: 'cardOut', screens: 1 }, // card scrolls off the top, vacancy chart underneath
 
-	// --- Office vacancy ---
+	// --- Office vacancy (left chart) ---
 	{ name: 'vacancyAxes', screens: 0.35 }, // axes only
 	{ name: 'vacancyLine', screens: 1.8 }, // line draws left to right
-	{ name: 'vacancyEnd', screens: 0.35 }, // hold the finished chart
+	{ name: 'pause', screens: PAUSE },
 
-	// --- Office rent (same chart, vacancy kept as a grey ghost) ---
+	// --- Office rent (right chart) ---
+	{ name: 'rentAxes', screens: 0.5 }, // rent chart's axes fade in next to the vacancy chart
 	{ name: 'pause', screens: PAUSE },
-	{ name: 'vacancyFade', screens: 0.6 }, // vacancy line and area fade to grey
-	{ name: 'titleSwap', screens: 0.8 }, // title + y-axis labels slide up and out, rent ones slide in
-	{ name: 'pause', screens: PAUSE },
-	{ name: 'rentLine', screens: 1.8 }, // rent line draws left to right in orange
-	{ name: 'rentEnd', screens: 0.5 } // hold the finished chart
+	{ name: 'rentLine', screens: 1.8 }, // rent line draws left to right
+	{ name: 'rentEnd', screens: 0.5 } // hold both finished charts
 ];
 
 /** Total scroll distance of the story, in screen heights */
