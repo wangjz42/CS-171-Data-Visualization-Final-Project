@@ -87,7 +87,8 @@
 	// Step plan (mirrors STORYBOARD.md). Each later step changes ONE thing.
 	//   steps 0–6 = 2a-i … 2a-vii: isotype, 100 figures = 100 NYC job ads; marked = ads offering remote or hybrid
 	//               work. Each step scrolls through its own months (ISO_BEATS below).
-	//   step 7 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US)
+	//   step 7 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US); builds up as it
+	//               scrolls: figures only → rank + title (flashcards) → laptops swipe in + share + 2019 line
 	//   step 8 = 2b-ii (long, progress-driven): the scale shrinks to 0–30 %, then ranks 5, 4, 3, 2, 1 swipe in from
 	//                the left one at a time, each pushing the figures already standing to the right
 	//   step 9 = 2c: line chart (fully drawn) + ranked bar chart of cities
@@ -156,7 +157,7 @@
 	// work, ranked by Remote_Share_Pct. Images: static/images/ (white cutouts, trimmed to the figure).
 	// Titles are the occupation names in the data (SOC 2018 minor groups), not abbreviated. w × h = image size (px).
 	// Laptops: centre (share of the figure's width/height) and the lid's two edges (units of figure height).
-	// The first six follow Emily's mockup (measured from it); the other four are a judgement call.
+	// Measured from Emily's mockups.
 	type Laptop = { cx: number; cy: number; u: [number, number]; v: [number, number] };
 	const OCC_IMG: Record<string, { src: string; w: number; h: number; laptop: Laptop }> = {
 		'23-1000': { src: asset('images/judge.png'), w: 168, h: 310, laptop: { cx: 0.537, cy: 0.334, u: [0.127, 0.007], v: [-0.007, 0.08] } },
@@ -165,14 +166,11 @@
 		'15-1200': { src: asset('images/software engineer.png'), w: 250, h: 575, laptop: { cx: 0.326, cy: 0.393, u: [0.043, 0.144], v: [-0.087, 0.027] } },
 		'11-2000': { src: asset('images/advertising marketing.png'), w: 312, h: 554, laptop: { cx: 0.203, cy: 0.572, u: [0.119, -0.094], v: [0.056, 0.073] } },
 		'13-1000': { src: asset('images/business operations.png'), w: 204, h: 334, laptop: { cx: 0.835, cy: 0.39, u: [0.126, 0.075], v: [-0.045, 0.078] } },
-		// held in front of the waist, lid tipped back a little (shorter)
-		'19-3000': { src: asset('images/social scientist.png'), w: 147, h: 338, laptop: { cx: 0.5, cy: 0.42, u: [0.13, -0.008], v: [0.006, 0.072] } },
-		// held up in front of the chest, slightly turned
-		'13-2000': { src: asset('images/financial specialists.png'), w: 275, h: 593, laptop: { cx: 0.44, cy: 0.37, u: [0.124, 0.016], v: [-0.01, 0.082] } },
-		// hugged against the chest under the crossed arms
-		'41-4000': { src: asset('images/sales representative.png'), w: 149, h: 480, laptop: { cx: 0.5, cy: 0.3, u: [0.122, -0.018], v: [0.012, 0.08] } },
-		// on the folder she holds out to the side, tilted with it
-		'23-2000': { src: asset('images/legal support worker.png'), w: 864, h: 1651, laptop: { cx: 0.17, cy: 0.26, u: [0.128, -0.03], v: [0.034, 0.08] } }
+		// the last four: Emily's second mockup (Nov 28)
+		'19-3000': { src: asset('images/social scientist.png'), w: 147, h: 338, laptop: { cx: 0.486, cy: 0.386, u: [0.171, -0.003], v: [0, 0.087] } },
+		'13-2000': { src: asset('images/financial specialists.png'), w: 275, h: 593, laptop: { cx: 0.135, cy: 0.244, u: [0.097, 0.084], v: [-0.046, 0.067] } },
+		'41-4000': { src: asset('images/sales representative.png'), w: 149, h: 480, laptop: { cx: 0.509, cy: 0.282, u: [0.037, -0.116], v: [0.077, 0.028] } },
+		'23-2000': { src: asset('images/legal support worker.png'), w: 864, h: 1651, laptop: { cx: 0.837, cy: 0.249, u: [0.121, 0.05], v: [-0.029, 0.068] } }
 	};
 	let occRows: { rank: number; soc: string; title: string; pct: number; share2019: number; rank2019: number; of2019: number }[] =
 		$state([]);
@@ -187,6 +185,10 @@
 	);
 	// 2b-ii is one long step: as it scrolls, ranks 5, 4, 3, 2, 1 join the line-up one at a time.
 	let occProgress = $state(0);
+	// 2b-i builds up as it scrolls: figures only on the way in; rank + title on reaching the step; then laptops,
+	// the remote share and the 2019 line.
+	let occBuild = $state(0);
+	const occStage = $derived(step < OCC_STEPS[0] ? 0 : step > OCC_STEPS[0] ? 2 : occBuild < 0.3 ? 1 : 2);
 	const occAdded = $derived(
 		step < OCC_STEPS[1] ? 0 : step > OCC_STEPS[1] ? 5 : Math.min(5, 1 + Math.floor(occProgress / 0.15))
 	);
@@ -402,12 +404,14 @@
 					if (ISO_STEPS.includes(index)) isoProgress[index] = p;
 					if (index === MAP_STEP) mapProgress = p;
 					if (index === OCC_STEPS[1]) occProgress = p;
+					if (index === OCC_STEPS[0]) occBuild = p;
 				})
 				.onStepExit(({ index, direction }: { index: number; direction: 'up' | 'down' }) => {
 					// Snap progress animations to their end state if the reader scrolls quickly past.
 					if (ISO_STEPS.includes(index)) isoProgress[index] = direction === 'down' ? 1 : 0;
 					if (index === MAP_STEP) mapProgress = direction === 'down' ? 1 : 0;
 					if (index === OCC_STEPS[1]) occProgress = direction === 'down' ? 1 : 0;
+					if (index === OCC_STEPS[0]) occBuild = direction === 'down' ? 1 : 0;
 				});
 			window.addEventListener('resize', onResize);
 		})();
@@ -482,6 +486,7 @@
 				<OccLineup
 					figures={occFigures}
 					added={occAdded}
+					stage={occStage}
 					label={`Cutout figures whose heights show the share of US job ads offering remote or hybrid work, by occupation: ${occFigures
 						.filter((f) => f.rank > 5 - occAdded)
 						.map((f) => `${f.rank}. ${f.title} ${fmtPct1(f.pct)}% (2019: ${fmtPct1(f.share2019)}%, ranked ${f.rank2019} of ${f.of2019})`)
@@ -501,7 +506,7 @@
 	</div>
 
 	<div class="steps">
-		<!-- 2b-i: ranks 6–10. 2b-ii (long): the scale shrinks, then ranks 5 → 1 swipe in one at a time.
+		<!-- 2b-i: ranks 6–10, built up as it scrolls (titles, then laptops + readings + 2019). 2b-ii (long): the scale shrinks, then ranks 5 → 1 swipe in one at a time.
 		     Empty scroll triggers. -->
 		<div class="step occ-step"></div>
 		<div class="step occ-step add"></div>
@@ -1037,12 +1042,13 @@
 		position: absolute;
 		inset: 0;
 	}
+	/* 2b-i starts a little after the wall pins, so the figures stand alone first */
 	.occ-scene .steps {
-		padding: 40vh 0 40vh;
+		padding: 75vh 0 40vh;
 	}
 	.step.occ-step {
 		min-height: 0;
-		height: 110vh;
+		height: 150vh;
 		padding: 0;
 	}
 	/* one figure joins about every 50vh of scrolling */

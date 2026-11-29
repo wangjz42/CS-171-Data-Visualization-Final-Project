@@ -7,9 +7,11 @@
   each pushing the figures already standing to the right; the row grows wider than the screen, so the last
   figures are cut off at the edge (like a photo).
   The % reading sits above each head; under the feet (fixed-width slot): rank + occupation title, then the 2019
-  share and the 2019 rank among all ranked occupations. Each figure holds a pink laptop: a flat lid drawn in a
+  share, and on a new line the change in rank since 2019 (↑ up / ↓ down, among all ranked occupations). Each figure holds a pink laptop: a flat lid drawn in a
   57 × 37 box and mapped onto the figure by an affine transform (centre + two edge vectors), so it can be
   rotated and skewed into perspective per figure.
+  `stage` builds 2b-i up in steps: 0 = figures only; 1 = rank + title flash up like flashcards, one after the
+  other; 2 = laptops swipe in from the left edge, the remote share (green) and the 2019 line flash up.
   Fills its container; renders exactly the props it is given (CLAUDE.md).
 -->
 <script lang="ts" module>
@@ -32,11 +34,13 @@
 	let {
 		figures,
 		added,
+		stage = 2,
 		top = 0.17,
 		label = ''
 	}: {
 		figures: OccFigure[];
 		added: number; // 0 = ranks 6–10 only; n = ranks (6 − n) … 10
+		stage?: number; // 0 figures only, 1 + titles, 2 + laptops, readings and the 2019 line
 		top?: number; // top line of the wall, as a share of the container height (room above for the narration)
 		label?: string;
 	} = $props();
@@ -102,15 +106,18 @@
 	};
 	const LW = 57; // laptop lid box (px, before the transform)
 	const LH = 37;
-	function laptopStyle(f: OccFigure, q: { x: number; w: number; h: number }, base: number) {
+	function laptopStyle(f: OccFigure, q: { x: number; w: number; h: number }, base: number, parked: boolean) {
 		const l = f.laptop!;
-		const cx = q.x - q.w / 2 + l.cx * q.w;
+		// parked: waiting just off the left edge of the screen, at its final height
+		const cx = parked ? -LW * 1.5 : q.x - q.w / 2 + l.cx * q.w;
 		const cy = base - q.h + l.cy * q.h;
 		const m = [(l.u[0] * q.h) / LW, (l.u[1] * q.h) / LW, (l.v[0] * q.h) / LH, (l.v[1] * q.h) / LH];
 		return { left: `${cx - LW / 2}px`, top: `${cy - LH / 2}px`, transform: `matrix(${m.join(',')},0,0)` };
 	}
 
 	const rules = Array.from({ length: RULE_MAX + 1 }, (_, p) => p);
+	// stagger for the 2b-i build-up, left to right (none once figures start joining, so laptops keep up with them)
+	const delay = (f: OccFigure) => (added === 0 && f.rank > 5 ? `${(f.rank - 6) * 110}ms` : '0ms');
 </script>
 
 <div class="lineup" class:narrow style:--margin={`${margin}px`} bind:clientWidth={width} bind:clientHeight={height} role="img" aria-label={label}>
@@ -127,6 +134,7 @@
 
 	{#each figures as f (f.rank)}
 		{@const q = layout.pos.get(f.rank)!}
+		{@const moved = f.rank2019 - f.rank}
 		<img
 			class="fig"
 			class:off={!q.on}
@@ -138,16 +146,18 @@
 			style:height={`${q.h}px`}
 		/>
 		{#if f.laptop}
-			{@const ls = laptopStyle(f, q, layout.base)}
-			<svg class="laptop" class:off={!q.on} viewBox="0 0 {LW} {LH}" width={LW} height={LH} style:left={ls.left} style:top={ls.top} style:transform={ls.transform} aria-hidden="true">
+			{@const ls = laptopStyle(f, q, layout.base, stage < 2)}
+			<svg class="laptop" class:off={!q.on} style:--d={delay(f)} viewBox="0 0 {LW} {LH}" width={LW} height={LH} style:left={ls.left} style:top={ls.top} style:transform={ls.transform} aria-hidden="true">
 				<rect width={LW} height={LH} rx="6" />
 				<circle cx={LW / 2} cy={LH / 2} r="3.2" />
 			</svg>
 		{/if}
 		<!-- the reading, just above the head -->
 		<div
-			class="val"
+			class="val flash"
 			class:off={!q.on}
+			class:show={stage >= 2}
+			style:--d={delay(f)}
 			style:left={`${q.x}px`}
 			style:top={`${layout.base - q.h}px`}
 		>
@@ -157,13 +167,19 @@
 		<div
 			class="cap"
 			class:off={!q.on}
+			style:--d={delay(f)}
 			style:left={`${q.x - labelW / 2}px`}
 			style:top={`${layout.base + 10}px`}
 			style:width={`${labelW}px`}
 		>
-			<span class="rank">{f.rank}</span><span class="title">{f.title}</span>
-			<span class="then">
-				<b>{fmt(f.share2019)}%</b> in <b>2019</b> · ranked <b>{ordinal(f.rank2019)}</b> of <b>{f.of2019}</b>
+			<span class="flipcard" class:show={stage >= 1}><span class="rank">{f.rank}</span><span class="title">{f.title}</span></span>
+			<span class="then flash" class:show={stage >= 2}>
+				<span class="line"><b>{fmt(f.share2019)}%</b> in <b>2019</b></span>
+				<span class="line" title={`Ranked ${ordinal(f.rank2019)} of ${f.of2019} in 2019`}>
+					{#if moved > 0}<b>↑ {moved}</b> since <b>2019</b>
+					{:else if moved < 0}<b>↓ {-moved}</b> since <b>2019</b>
+					{:else}<b>–</b> same rank as <b>2019</b>{/if}
+				</span>
 			</span>
 		</div>
 	{/each}
@@ -235,15 +251,15 @@
 			height var(--move),
 			opacity 500ms ease;
 	}
-	/* the reading, same size as the titles */
+	/* the reading, same size as the titles, in the highlight green (as the % in step 2a) */
 	.val {
 		position: absolute;
-		transform: translate(-50%, calc(-100% - 6px));
+		translate: -50% calc(-100% - 6px);
 		white-space: nowrap;
 		font-size: var(--label);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
-		color: var(--ink);
+		color: var(--green);
 		text-shadow:
 			0 0 3px var(--pink-bg),
 			0 0 6px var(--pink-bg);
@@ -251,6 +267,41 @@
 			left var(--move),
 			top var(--move),
 			opacity 500ms ease;
+	}
+	/* build-up (stage): titles flip up like flashcards; readings and the 2019 line flash up */
+	.flipcard {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		transform-origin: 50% 0;
+		transform: perspective(500px) rotateX(-90deg);
+		opacity: 0;
+		transition:
+			transform 450ms cubic-bezier(0.3, 1.4, 0.5, 1),
+			opacity 200ms ease;
+	}
+	.flipcard.show {
+		transform: none;
+		opacity: 1;
+		transition-delay: var(--d);
+	}
+	.flash {
+		scale: 0.6;
+		opacity: 0;
+		transition:
+			scale 350ms cubic-bezier(0.3, 1.6, 0.5, 1),
+			opacity 200ms ease,
+			left var(--move),
+			top var(--move);
+	}
+	.flash.show {
+		scale: 1;
+		opacity: 1;
+		transition-delay: calc(var(--d) + 250ms), calc(var(--d) + 250ms), 0ms, 0ms;
+	}
+	.flash.show.off,
+	.cap.off .flash.show {
+		opacity: 0;
 	}
 	.cap {
 		position: absolute;
@@ -267,12 +318,16 @@
 			opacity 500ms ease;
 	}
 	/* numbers bold, words medium (reference: the outfit credits in the line-up photo) */
+	/* the rank: same colour and weight as the words in the 2019 lines ("in", "since"), at title size */
 	.rank {
-		font-weight: 700;
+		font-weight: 500;
+		color: var(--ink-2);
 		font-variant-numeric: tabular-nums;
 	}
 	.then {
 		grid-column: 2;
+		display: flex;
+		flex-direction: column;
 		margin-top: 4px;
 		font-size: 0.88em;
 		font-weight: 500;
@@ -290,7 +345,7 @@
 		transform-origin: 50% 50%;
 		filter: drop-shadow(1px 2px 2px rgba(90, 30, 55, 0.3));
 		transition:
-			left var(--move),
+			left 1100ms cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0ms),
 			top var(--move),
 			transform var(--move),
 			opacity 400ms ease 500ms;
