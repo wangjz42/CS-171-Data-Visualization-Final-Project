@@ -70,6 +70,17 @@
 	let qProgress: Record<number, number> = $state({});
 	const Q_STEPS = $derived([ISO_Q, OCC_Q, GRID_STEPS[0]]);
 	const visShown = (q: number) => step > q || (step === q && (qProgress[q] ?? 0) >= 0.45);
+	// Scene 2 background (Emily, Nov 29: replace the pink wall; compare with ?occ=a|b|c|d, or ?occ=pink for the old one).
+	// Each sets the wall, its rule lines and the figures' edge shadow; text colors flip on the dark option.
+	const OCC_BG: Record<string, { name: string; vars: Record<string, string> }> = {
+		pink: { name: 'Pink (before)', vars: {} },
+		a: { name: 'Paper', vars: { '--pink-bg': '#e9e5e7', '--occ-rule': 'rgba(60, 50, 56, 0.12)', '--occ-rule-major': 'rgba(60, 50, 56, 0.3)', '--occ-edge': 'rgba(40, 32, 36, 0.5)', '--occ-shade': 'rgba(40, 32, 36, 0.2)' } },
+		b: { name: 'Stone', vars: { '--pink-bg': '#cdc7ca', '--occ-rule': 'rgba(40, 34, 38, 0.14)', '--occ-rule-major': 'rgba(40, 34, 38, 0.32)', '--occ-edge': 'rgba(30, 24, 28, 0.5)', '--occ-shade': 'rgba(30, 24, 28, 0.22)' } },
+		c: { name: 'Sky (Okabe–Ito blue, light)', vars: { '--pink-bg': '#b9d6ea', '--occ-rule': 'rgba(20, 60, 100, 0.13)', '--occ-rule-major': 'rgba(20, 60, 100, 0.32)', '--occ-edge': 'rgba(15, 45, 80, 0.5)', '--occ-shade': 'rgba(15, 45, 80, 0.2)' } },
+		d: { name: 'Ink', vars: { '--pink-bg': '#2b2a31', '--ink': '#f5f0f2', '--ink-2': '#cfc6cb', '--green': '#6fd39a', '--occ-rule': 'rgba(255, 255, 255, 0.1)', '--occ-rule-major': 'rgba(255, 255, 255, 0.26)', '--occ-edge': 'rgba(0, 0, 0, 0.6)', '--occ-shade': 'rgba(0, 0, 0, 0.45)' } }
+	};
+	let occBg = $state('a');
+	const occVars = $derived(Object.entries(OCC_BG[occBg].vars).map(([k, v]) => `${k}: ${v}`).join('; '));
 	const SCENE_Q = {
 		iso: 'What happened to working from home?',
 		occ: 'Who gets to work remotely?',
@@ -113,23 +124,24 @@
 	const isoDate = $derived(isoMonth ? (isoMonth.date as Date) : null);
 	// Occupations line-up (scene 2). Data: top25_remote_occupations_2019_2026_summary.csv (R script
 	// top25_remote_occupations.R): US job ads, Jan 2019–Aug 2026, posting-weighted share offering remote or hybrid
-	// work, ranked by Remote_Share_Pct. Images: static/images/ (white cutouts, trimmed to the figure).
+	// work, ranked by Remote_Share_Pct. Images: static/images/*_pink.png (Emily, Nov 29: cutouts in the page's pale pink,
+	// trimmed to the figure; same sizes as the white versions, so the laptop positions still fit).
 	// Titles are the occupation names in the data (SOC 2018 minor groups), not abbreviated. w × h = image size (px).
 	// Laptops: centre (share of the figure's width/height) and the lid's two edges (units of figure height).
 	// Measured from Emily's mockups.
 	type Laptop = { cx: number; cy: number; u: [number, number]; v: [number, number] };
 	const OCC_IMG: Record<string, { src: string; w: number; h: number; laptop: Laptop }> = {
-		'23-1000': { src: asset('images/judge.png'), w: 168, h: 310, laptop: { cx: 0.537, cy: 0.334, u: [0.127, 0.007], v: [-0.007, 0.08] } },
-		'15-2000': { src: asset('images/mathematical science.png'), w: 200, h: 561, laptop: { cx: 0.837, cy: 0.231, u: [0.128, 0.001], v: [-0.004, 0.085] } },
-		'27-3000': { src: asset('images/media professionals.png'), w: 641, h: 1116, laptop: { cx: 0.295, cy: 0.408, u: [0.139, -0.003], v: [0.049, 0.095] } },
-		'15-1200': { src: asset('images/software engineer.png'), w: 250, h: 575, laptop: { cx: 0.326, cy: 0.393, u: [0.043, 0.144], v: [-0.087, 0.027] } },
-		'11-2000': { src: asset('images/advertising marketing.png'), w: 312, h: 554, laptop: { cx: 0.203, cy: 0.572, u: [0.119, -0.094], v: [0.056, 0.073] } },
-		'13-1000': { src: asset('images/business operations.png'), w: 204, h: 334, laptop: { cx: 0.835, cy: 0.39, u: [0.126, 0.075], v: [-0.045, 0.078] } },
+		'23-1000': { src: asset('images/judge_pink.png'), w: 168, h: 310, laptop: { cx: 0.537, cy: 0.334, u: [0.127, 0.007], v: [-0.007, 0.08] } },
+		'15-2000': { src: asset('images/mathematical science_pink.png'), w: 200, h: 561, laptop: { cx: 0.837, cy: 0.231, u: [0.128, 0.001], v: [-0.004, 0.085] } },
+		'27-3000': { src: asset('images/media professionals_pink.png'), w: 641, h: 1116, laptop: { cx: 0.295, cy: 0.408, u: [0.139, -0.003], v: [0.049, 0.095] } },
+		'15-1200': { src: asset('images/software engineer_pink.png'), w: 250, h: 575, laptop: { cx: 0.326, cy: 0.393, u: [0.043, 0.144], v: [-0.087, 0.027] } },
+		'11-2000': { src: asset('images/advertising marketing_pink.png'), w: 312, h: 554, laptop: { cx: 0.203, cy: 0.572, u: [0.119, -0.094], v: [0.056, 0.073] } },
+		'13-1000': { src: asset('images/business operations_pink.png'), w: 204, h: 334, laptop: { cx: 0.835, cy: 0.39, u: [0.126, 0.075], v: [-0.045, 0.078] } },
 		// the last four: Emily's second mockup (Nov 28)
-		'19-3000': { src: asset('images/social scientist.png'), w: 147, h: 338, laptop: { cx: 0.486, cy: 0.386, u: [0.171, -0.003], v: [0, 0.087] } },
-		'13-2000': { src: asset('images/financial specialists.png'), w: 275, h: 593, laptop: { cx: 0.135, cy: 0.244, u: [0.097, 0.084], v: [-0.046, 0.067] } },
-		'41-4000': { src: asset('images/sales representative.png'), w: 149, h: 480, laptop: { cx: 0.509, cy: 0.282, u: [0.037, -0.116], v: [0.077, 0.028] } },
-		'23-2000': { src: asset('images/legal support worker.png'), w: 864, h: 1651, laptop: { cx: 0.837, cy: 0.249, u: [0.121, 0.05], v: [-0.029, 0.068] } }
+		'19-3000': { src: asset('images/social scientist_pink.png'), w: 147, h: 338, laptop: { cx: 0.486, cy: 0.386, u: [0.171, -0.003], v: [0, 0.087] } },
+		'13-2000': { src: asset('images/financial specialists_pink.png'), w: 275, h: 593, laptop: { cx: 0.135, cy: 0.244, u: [0.097, 0.084], v: [-0.046, 0.067] } },
+		'41-4000': { src: asset('images/sales representative_pink.png'), w: 149, h: 480, laptop: { cx: 0.509, cy: 0.282, u: [0.037, -0.116], v: [0.077, 0.028] } },
+		'23-2000': { src: asset('images/legal support worker_pink.png'), w: 864, h: 1651, laptop: { cx: 0.837, cy: 0.249, u: [0.121, 0.05], v: [-0.029, 0.068] } }
 	};
 	let occRows: { rank: number; soc: string; title: string; pct: number; share2019: number; rank2019: number; of2019: number }[] =
 		$state([]);
@@ -161,15 +173,21 @@
 	// Scene 3a–b day grid: static/atus_demographics_outputs/05_timeline_slots.csv (R script atus_timeline_slots.R): one
 	// row per person, 288 letters = what they were doing in each 5 minutes from 4 am. Columns already in page order
 	// (Group 1, then Group 2, each by work start time).
-	// Color schemes to compare (COLOR.md, "Day grid"): pick one with ?grid=a|b|c|d in the URL; GRID_DEFAULT otherwise.
+	// Color schemes to compare (COLOR.md, "Day grid"): pick one with ?grid=a|b|c|d|e|f|g|h in the URL; GRID_DEFAULT otherwise.
 	// Nine colors: "other travel" shares the "everything else" color (ten hues would be too many to tell apart).
 	// Codes: S sleep, W work, C commute, H housework, K care, X sports, L leisure, E eating, O everything else.
-	const GRID_DEFAULT = 'b'; // Night (Emily, Nov 28)
+	const GRID_DEFAULT = 'c'; // Okabe–Ito (Emily, Nov 29, chosen over ColorBrewer Set2); Night ('b') with ?grid=b
 	const GRID_SCHEMES: Record<string, { name: string; colors: Record<string, string> }> = {
 		a: { name: 'Story', colors: { S: '#cbb6c0', W: '#7d7278', C: '#e46a9e', H: '#f2a600', K: '#6a4ce2', X: '#0f7a43', L: '#2ab0e8', E: '#c0392b', O: '#f3ecef' } },
 		b: { name: 'Night', colors: { S: '#2f2a4a', W: '#c6bcc2', C: '#e46a9e', H: '#f2a600', K: '#8a63f0', X: '#1f9d55', L: '#2ab0e8', E: '#b02a1a', O: '#f5eff2' } },
-		c: { name: 'Okabe–Ito', colors: { S: '#cbc2c7', W: '#0072b2', C: '#d55e00', H: '#e69f00', K: '#cc79a7', X: '#009e73', L: '#56b4e9', E: '#f0e442', O: '#faf8f9' } },
-		d: { name: 'Focus: commute', colors: { S: '#e9e1e5', W: '#b3a7ad', C: '#d6246e', H: '#ddd4d9', K: '#ddd4d9', X: '#ddd4d9', L: '#ddd4d9', E: '#ddd4d9', O: '#ddd4d9' } }
+		// Okabe–Ito with a light work color and sleep the lightest (Emily, Nov 29; was S #cbc2c7, W #0072b2, O #faf8f9)
+		c: { name: 'Okabe–Ito', colors: { S: '#f2eef0', W: '#aeb7c0', C: '#d55e00', H: '#e69f00', K: '#cc79a7', X: '#009e73', L: '#56b4e9', E: '#f0e442', O: '#d9d2d6' } },
+		d: { name: 'Focus: commute', colors: { S: '#e9e1e5', W: '#b3a7ad', C: '#d6246e', H: '#ddd4d9', K: '#ddd4d9', X: '#ddd4d9', L: '#ddd4d9', E: '#ddd4d9', O: '#ddd4d9' } },
+		// Paul Tol (personal.sron.nl/~pault) and ColorBrewer qualitative sets, Nov 29 preview (COLOR.md, "Day grid")
+		e: { name: 'Tol bright', colors: { S: '#d6d2d6', W: '#3d3b40', C: '#ee6677', H: '#ccbb44', K: '#aa3377', X: '#228833', L: '#66ccee', E: '#4477aa', O: '#ffffff' } },
+		f: { name: 'Tol muted', colors: { S: '#332288', W: '#aaa4aa', C: '#cc6677', H: '#ddcc77', K: '#aa4499', X: '#117733', L: '#88ccee', E: '#882255', O: '#ffffff' } },
+		g: { name: 'ColorBrewer Set2', colors: { S: '#e3dfe1', W: '#b3b3b3', C: '#fc8d62', H: '#ffd92f', K: '#e78ac3', X: '#66c2a5', L: '#8da0cb', E: '#a6d854', O: '#ffffff' } },
+		h: { name: 'ColorBrewer Dark2', colors: { S: '#d9d5d7', W: '#666666', C: '#d95f02', H: '#e6ab02', K: '#7570b3', X: '#1b9e77', L: '#66a61e', E: '#e7298a', O: '#ffffff' } }
 	};
 	let gridScheme = $state(GRID_DEFAULT);
 	const GRID_LABELS: [string, string][] = [
@@ -221,9 +239,11 @@
 	type Trait = 'sex' | 'wfh_type' | 'age_grp' | 'education' | 'household' | 'pay';
 	type Who = { act: string; split: Record<string, Trait | null>; metric: 'pct' | 'min' | 'share' | 'none' };
 	// people beats, graphic standard (Emily, Nov 29): education and pay = solid mini grids, work in its own color;
-	// exercise, care, housework = hollow bars, the people who did the activity filled in the dark Night color, the
+	// exercise, care, housework = hollow bars, the people who did the activity filled in the sleep color of the scheme, the
 	// activity in its own color
-	const NIGHT_DARK = '#2f2a4a';
+	// the base of the bars = the scheme's sleep color (Night #2f2a4a, Okabe–Ito #cbc2c7; Emily, Nov 29)
+	const gridSleep = $derived((GRID_SCHEMES[gridScheme] ?? GRID_SCHEMES[GRID_DEFAULT]).colors.S);
+	const gridSleepDark = $derived(parseInt(gridSleep.slice(1, 3), 16) < 0x80);
 	// bars (people beats): see GridBars in TimeGrid; fill = behind the people who did the activity ('hollow' only)
 	// notes = secondary insights, shown under each block's icon (Emily, Nov 29), keyed by trait level
 	const GRID_BEATS: { focus: string[] | null; html: string; who?: Who; bars?: GridBars; fill?: string; notes?: Record<string, string> }[] = [
@@ -251,26 +271,37 @@
 			html: 'And they\'re <b>paid</b> more: <span class="hl">6 in 10</span> earn $1,500 or more a week, vs 2 in 10 of those who worked away.',
 			// medians of reported weekly earnings (02_group_summary.csv): each falls in the band it sits under
 			notes: { '$1,500+': 'Typical pay of a WFH worker: $1,923 a week.', 'Under $1,500': 'Typical pay of those who worked away: $808 a week.' } },
-		{ focus: ['X'], who: { act: 'sports', split: { G1: 'sex', G2: 'sex' }, metric: 'pct' }, bars: 'hollow', fill: NIGHT_DARK,
+		{ focus: ['X'], who: { act: 'sports', split: { G1: 'sex', G2: 'sex' }, metric: 'pct' }, bars: 'hollow', fill: 'sleep',
 			html: 'Who took advantage? On WFH days, <span class="hl">far more men</span> <b>exercised</b>, twice the share of women.',
 			notes: { Female: '23% exercised on WFH days; on commute days, fewer than 1&nbsp;in&nbsp;10 (9%).', Male: '46% exercised on WFH days; on commute days, fewer than 1&nbsp;in&nbsp;10 (7%).' } },
-		{ focus: ['K'], who: { act: 'care', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: NIGHT_DARK,
+		{ focus: ['K'], who: { act: 'care', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: 'sleep',
 			html: 'Women spent <span class="hl">more time</span> <b>caring</b>, most of it for children.',
 			notes: { Female: 'On WFH days, more than triple their time on commute days: 54&nbsp;min vs 16.', Male: 'Barely changes: 10&nbsp;min on WFH days, 14 on commute days.' } },
-		{ focus: ['H'], who: { act: 'housework', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: NIGHT_DARK,
+		{ focus: ['H'], who: { act: 'housework', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: 'sleep',
 			html: 'However, men <span class="hl">doubled</span> their time on <b>housework and cooking</b> on WFH days.',
 			notes: { Female: 'Still do more: 1&nbsp;h&nbsp;29&nbsp;min on WFH days, 1&nbsp;h&nbsp;9&nbsp;min on commute days.', Male: '1&nbsp;h on WFH days, 29&nbsp;min on commute days.' } }
 	];
 	// the one color for everything that is not in focus; options to compare with ?mute=a|b|c (COLOR.md, "Day grid")
 	const MUTE_OPTIONS: Record<string, string> = { a: '#2f2a4a', b: '#4a2840', c: '#34313a' };
-	let gridMute = $state('a');
+	let gridMute = $state(''); // '' = the scheme's sleep color
+	// Okabe–Ito's sleep beat: sleep is the mute color itself, so that beat draws sleep darker on a pale mute
+	const SLEEP_BEAT_LIGHT = { mute: '#efe9ec', focus: '#7d7178' };
 	const gridBeat = $derived(Math.min(GRID_BEATS.length - 1, Math.max(0, step - GRID_STEPS[1])));
 	// 3a: full bleed; 3b and after: inset with labels. Hover only in the last beat.
 	const gridInset = $derived(step >= GRID_STEPS[1]);
 	const gridFocus = $derived(step >= GRID_STEPS[1] && step <= GRID_STEPS[GRID_STEPS.length - 1] ? GRID_BEATS[gridBeat].focus : null);
+	const gridSleepBeat = $derived(!gridSleepDark && !!gridFocus?.includes('S'));
+	const gridMuteColor = $derived(gridMute ? MUTE_OPTIONS[gridMute] : gridSleepBeat ? SLEEP_BEAT_LIGHT.mute : gridSleep);
 	// people beats: the activity in its own category color (graphic standard above); story beats before: white
+	// Night (dark sleep): 3c–3h in white; Okabe–Ito (light sleep): every highlight in the activity's own color
 	const gridFocusColor = $derived(
-		gridFocus && GRID_BEATS[gridBeat]?.who ? (gridCats.find((c) => c.code === gridFocus![0])?.color ?? '#ffffff') : '#ffffff'
+		!gridFocus
+			? '#ffffff'
+			: gridSleepBeat
+				? SLEEP_BEAT_LIGHT.focus
+				: GRID_BEATS[gridBeat]?.who || !gridSleepDark
+					? (gridCats.find((c) => c.code === gridFocus![0])?.color ?? '#ffffff')
+					: '#ffffff'
 	);
 	const HOVER_BEAT = GRID_BEATS.findIndex((b) => b.html.startsWith('Hover'));
 	const gridLive = $derived(step >= GRID_STEPS[1] && gridBeat === HOVER_BEAT);
@@ -296,13 +327,17 @@
 	// The icon under each block: Emily's isotypes in static/images (Nov 29); the default cutout figure for men, pay
 	// not reported and no degree
 	const LEVEL_ICON: Record<string, string> = {
-		Female: 'images/women isotype.png',
-		"Bachelor's": 'images/bachelor isotype.png',
-		Graduate: 'images/graduate isotype.png',
-		'Under $1,500': 'images/mid income isotype.png',
-		'$1,500+': 'images/high income isotype.png'
+		Female: 'images/women isotype bw.png',
+		Male: 'images/men isotype bw.png',
+		'All workers': 'iso_figure.png', // 3i: the original color figure (Emily, Nov 29)
+		"Bachelor's": 'images/bachelor isotype bw.png',
+		Graduate: 'images/graduate isotype bw.png',
+		'Under $1,500': 'images/mid income isotype bw.png',
+		'$1,500+': 'images/high income isotype bw.png'
 	};
-	const iconFor = (lvl: string) => asset((LEVEL_ICON[lvl] ?? 'iso_figure.png') as 'iso_figure.png');
+	// scene 3 uses the black-and-white versions of the isotypes (Emily, Nov 29); scenes 1–2 keep the color cutout
+	const SCENE3_FIGURE = 'iso_figure bw.png';
+	const iconFor = (lvl: string) => asset((LEVEL_ICON[lvl] ?? SCENE3_FIGURE) as 'iso_figure.png');
 	const gridWho = $derived.by((): { blocks: GridBlock[] | null } => {
 		const b = step >= GRID_STEPS[1] && step <= GRID_STEPS[GRID_STEPS.length - 1] ? GRID_BEATS[gridBeat] : null;
 		if (!b?.who || !gridPeople.length) return { blocks: null };
@@ -432,6 +467,8 @@
 			// day-grid color scheme to compare (?grid=a|b|c|d)
 			const g = new URLSearchParams(location.search).get('grid');
 			if (g && GRID_SCHEMES[g]) gridScheme = g;
+			const ob = new URLSearchParams(location.search).get('occ');
+			if (ob && OCC_BG[ob]) occBg = ob;
 			const mu = new URLSearchParams(location.search).get('mute');
 			if (mu && MUTE_OPTIONS[mu]) gridMute = mu;
 
@@ -525,7 +562,7 @@
 
 <!-- Scene 2: occupations line-up. Layers: the rule-line wall (0–30 %) and the cutout figures (background), the
      narration at the top. Figure height = share of US job ads offering remote or hybrid work. -->
-<section class="scrolly occ-scene" aria-label="Occupations with the largest share of US job ads offering remote or hybrid work, 2019 to 2026">
+<section class="scrolly occ-scene" style={occVars} aria-label="Occupations with the largest share of US job ads offering remote or hybrid work, 2019 to 2026">
 	<div class="graphic">
 		<!-- the question first, in the middle of the page; the line-up slides in from the left over it -->
 		{#if occFigures.length}
@@ -583,8 +620,8 @@
 					people={gridPeople}
 					categories={gridCats}
 					groups={[
-						{ key: 'G1', label: 'WFH days', compare: 'WFH days', icon: asset('iso_figure.png'), laptop: true },
-						{ key: 'G2', label: 'Non-WFH days', compare: 'non-WFH days', icon: asset('iso_figure.png') }
+						{ key: 'G1', label: 'WFH days', compare: 'WFH days', icon: asset(SCENE3_FIGURE as 'iso_figure.png'), laptop: true },
+						{ key: 'G2', label: 'Non-WFH days', compare: 'non-WFH days', icon: asset(SCENE3_FIGURE as 'iso_figure.png') }
 					]}
 					show={visShown(GRID_STEPS[0])}
 					labels={gridInset}
@@ -594,10 +631,10 @@
 					focusColor={gridFocusColor}
 					blocks={gridWho.blocks}
 					bars={gridWho.blocks ? (GRID_BEATS[gridBeat].bars ?? 'grid') : 'grid'}
-					doerFill={gridWho.blocks ? (GRID_BEATS[gridBeat].fill ?? null) : null}
-					frame={NIGHT_DARK}
+					doerFill={gridWho.blocks && GRID_BEATS[gridBeat].fill ? gridSleep : null}
+					frame={gridSleep}
 					lift={70}
-					mute={MUTE_OPTIONS[gridMute]}
+					mute={gridMuteColor}
 					label="Grid of 266 columns, one per New York worker, showing what each was doing in every 5 minutes of one workday (4 am at the bottom), 2020 to 2025; work-from-home days on the left, other workdays on the right, each sorted by work start time"
 				/>
 			{:else if timeError}

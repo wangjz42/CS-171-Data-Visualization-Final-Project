@@ -200,7 +200,9 @@
 		overflow: hidden;
 		--move: 900ms cubic-bezier(0.45, 0, 0.2, 1);
 		--label: clamp(13px, 1.2vw, 16px); /* titles and readings */
-		--cut: drop-shadow(0 0 0.6px rgba(90, 30, 55, 0.55)) drop-shadow(3px 5px 5px rgba(90, 30, 55, 0.22));
+		/* the wall's colors can be set from outside (scene 2 background options): --occ-rule, --occ-rule-major,
+		   --occ-edge, --occ-shade; the defaults are the pink wall's */
+		--cut: drop-shadow(0 0 0.6px var(--occ-edge, rgba(90, 30, 55, 0.55))) drop-shadow(3px 5px 5px var(--occ-shade, rgba(90, 30, 55, 0.22)));
 	}
 	.rule {
 		position: absolute;
@@ -208,13 +210,13 @@
 		right: var(--margin);
 		top: 0;
 		height: 0;
-		border-top: 1px solid rgba(160, 70, 110, 0.13);
+		border-top: 1px solid var(--occ-rule, rgba(160, 70, 110, 0.13));
 		transition:
 			transform var(--move),
 			opacity 500ms ease;
 	}
 	.rule.major {
-		border-top: 1.5px solid rgba(160, 70, 110, 0.38);
+		border-top: 1.5px solid var(--occ-rule-major, rgba(160, 70, 110, 0.38));
 	}
 	.rule.zero {
 		border-top: 2px solid var(--ink-2);

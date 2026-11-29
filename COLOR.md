@@ -104,8 +104,12 @@ gradient is sampled from the same d3 scale (Lab), so it matches the map exactly.
 
 # Color: day grid (scene 3a–3b)
 
-Status: **decided — B. Night** (Emily, Nov 28; `GRID_DEFAULT = 'b'` in `NewYorkerStory.svelte`). The other
-schemes stay in the code for comparison: `?grid=a|b|c|d` in the page URL. Preview of all four: `docs/grid_schemes.png`.
+Status: **decided — C. Okabe–Ito, revised** (Emily, Nov 29; `GRID_DEFAULT = 'c'`): light work and sleep the lightest
+color: sleep `#f2eef0`, work `#aeb7c0` (light blue-grey), everything else `#d9d2d6` (was sleep `#cbc2c7`, work `#0072b2`,
+everything else `#faf8f9`); the accents are unchanged. Worst pair (OKLab ΔE ×100): normal 8.2 (sleep vs everything
+else), deutan 7.6 (care vs sports, Okabe–Ito's own), protan 7.3 (work vs leisure), tritan 5.6. From 3i on, the bars'
+solid fill and outline use the sleep color, so on the pale page they are very light. The other schemes stay for
+comparison: `?grid=a|b|c|d|e|f|g|h`.
 
 ## 1. The variable
 
@@ -135,8 +139,12 @@ schemes stay in the code for comparison: `?grid=a|b|c|d` in the page URL. Previe
 |---|---|---|---|---|---|---|---|---|---|---|
 | **A. Story** | `#cbb6c0` | `#7d7278` | `#e46a9e` | `#f2a600` | `#6a4ce2` | `#0f7a43` | `#2ab0e8` | `#c0392b` | `#f3ecef` | 15.0 / 6.9 / 7.0 / 7.5 |
 | **B. Night** (in use) | `#2f2a4a` | `#c6bcc2` | `#e46a9e` | `#f2a600` | `#8a63f0` | `#1f9d55` | `#2ab0e8` | `#b02a1a` | `#f5eff2` | 15.3 / **9.7** / **9.8** / **10.1** |
-| **C. Okabe–Ito** | `#cbc2c7` | `#0072b2` | `#d55e00` | `#e69f00` | `#cc79a7` | `#009e73` | `#56b4e9` | `#f0e442` | `#faf8f9` | 15.0 / 7.6 / 9.5 / 8.5 |
+| **C. Okabe–Ito** (in use, revised: sleep `#f2eef0`, work `#aeb7c0`, everything else `#d9d2d6`) | `#cbc2c7` | `#0072b2` | `#d55e00` | `#e69f00` | `#cc79a7` | `#009e73` | `#56b4e9` | `#f0e442` | `#faf8f9` | 15.0 / 7.6 / 9.5 / 8.5 |
 | **D. Focus: commute** | `#e9e1e5` | `#b3a7ad` | `#d6246e` | `#ddd4d9` (all other activities) | | | | | | not categorical (one accent) |
+| **E. Paul Tol bright** | `#d6d2d6` | `#3d3b40` | `#ee6677` | `#ccbb44` | `#aa3377` | `#228833` | `#66ccee` | `#4477aa` | `#ffffff` | 12.9 / 8.3 / 6.4 / 3.3 |
+| **F. Paul Tol muted** | `#332288` | `#aaa4aa` | `#cc6677` | `#ddcc77` | `#aa4499` | `#117733` | `#88ccee` | `#882255` | `#ffffff` | 12.2 / **9.0** / **9.5** / **9.3** |
+| **G. ColorBrewer Set2** | `#e3dfe1` | `#b3b3b3` | `#fc8d62` | `#ffd92f` | `#e78ac3` | `#66c2a5` | `#8da0cb` | `#a6d854` | `#ffffff` | 9.0 / 2.1 / 1.5 / 4.6 |
+| **H. ColorBrewer Dark2** | `#d9d5d7` | `#666666` | `#d95f02` | `#e6ab02` | `#7570b3` | `#1b9e77` | `#66a61e` | `#e7298a` | `#ffffff` | 10.5 / 1.7 / 6.4 / 4.9 |
 
 - **A. Story**: the page's pink/green family; sleep and work in warm greys. Passes normal vision; the
   colour-blind worst pairs (sports–eating, work–commute) sit in the 6–8 band, so it needs the legend/hover cue.
@@ -145,6 +153,13 @@ schemes stay in the code for comparison: `?grid=a|b|c|d` in the page URL. Previe
   (every pair ≥ 9.7 in all four views). Strongest visual, but the dark field dominates the page.
 - **C. Okabe–Ito**: the standard colour-blind-safe palette (Okabe & Ito 2008) with neutral sleep. Work becomes a
   strong blue block, which competes with the accents.
+- **E–H (Nov 29 preview, `docs/grid_schemes_tol_brewer.png` and `_people.png`; `?grid=e|f|g|h`)**: the published
+  qualitative sets mapped with the same rule (quiet neutrals for sleep and work, the hues for the smaller activities).
+  Neutrals tuned for the worst pair. **F. Tol muted** is the only one that holds in every colour-blind view (≥ 9), and
+  reads like Night (indigo sleep). **E. Tol bright** is safe for red-green vision except grey sleep vs light-blue
+  leisure (protan 6.4) and fails for tritan (green vs blue). **G/H ColorBrewer** are not colour-blind safe (Set2
+  care vs leisure 1.5 protan, Dark2 sports vs eating 1.7 deutan); G is also low-contrast (pastels on pale sleep).
+  None reaches 15 for normal vision (Night 15.3, Okabe–Ito 15.0).
 - **D. Focus: commute**: not a categorical scheme; everything grey except commute, as an example of a
   narration beat that highlights one category (e.g. "the commute band only exists on non-WFH days").
 
@@ -165,3 +180,19 @@ behind light activities (work, everything else, leisure …), the page colour be
 highlighted cells always stand out.
 
 Checked with the dataviz palette validator's math (`validate_palette.js`, deltaE over all pairs).
+
+
+# Color: scene 2 background (occupation line-up)
+
+Status: **options, Nov 29** (Emily: eliminate the pink background; review next). The figures are now the
+`*_pink.png` cutouts (the page's pale pink, `#fcf6f9`). Compare with `?occ=…` in the page URL; preview
+`docs/scene2_backgrounds.png`. Each option sets the wall, its rule lines and the figures' edge shadow
+(`OCC_BG` in `NewYorkerStory.svelte`; the line-up reads `--occ-rule`, `--occ-rule-major`, `--occ-edge`, `--occ-shade`).
+
+| | Wall | Note |
+|---|---|---|
+| pink (before) | `#f9d6e4` | the old pink wall |
+| **A. Paper** (default for now) | `#e9e5e7` | quiet light neutral; the pale figures rely on their edge shadow |
+| B. Stone | `#cdc7ca` | mid neutral; figures stand out more |
+| C. Sky | `#b9d6ea` | a light tint of Okabe–Ito blue, ties to scene 3 |
+| D. Ink | `#2b2a31` | dark; text, rule labels and readings switch to light colors |
