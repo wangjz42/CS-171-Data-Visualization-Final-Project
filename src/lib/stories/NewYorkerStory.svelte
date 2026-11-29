@@ -70,14 +70,23 @@
 	let qProgress: Record<number, number> = $state({});
 	const Q_STEPS = $derived([ISO_Q, OCC_Q, GRID_STEPS[0]]);
 	const visShown = (q: number) => step > q || (step === q && (qProgress[q] ?? 0) >= 0.45);
-	// Scene 2 background (Emily, Nov 29: replace the pink wall; compare with ?occ=a|b|c|d, or ?occ=pink for the old one).
-	// Each sets the wall, its rule lines and the figures' edge shadow; text colors flip on the dark option.
-	const OCC_BG: Record<string, { name: string; vars: Record<string, string> }> = {
-		pink: { name: 'Pink (before)', vars: {} },
-		a: { name: 'Paper', vars: { '--pink-bg': '#e9e5e7', '--occ-rule': 'rgba(60, 50, 56, 0.12)', '--occ-rule-major': 'rgba(60, 50, 56, 0.3)', '--occ-edge': 'rgba(40, 32, 36, 0.5)', '--occ-shade': 'rgba(40, 32, 36, 0.2)' } },
-		b: { name: 'Stone', vars: { '--pink-bg': '#cdc7ca', '--occ-rule': 'rgba(40, 34, 38, 0.14)', '--occ-rule-major': 'rgba(40, 34, 38, 0.32)', '--occ-edge': 'rgba(30, 24, 28, 0.5)', '--occ-shade': 'rgba(30, 24, 28, 0.22)' } },
-		c: { name: 'Sky (Okabe–Ito blue, light)', vars: { '--pink-bg': '#b9d6ea', '--occ-rule': 'rgba(20, 60, 100, 0.13)', '--occ-rule-major': 'rgba(20, 60, 100, 0.32)', '--occ-edge': 'rgba(15, 45, 80, 0.5)', '--occ-shade': 'rgba(15, 45, 80, 0.2)' } },
-		d: { name: 'Ink', vars: { '--pink-bg': '#2b2a31', '--ink': '#f5f0f2', '--ink-2': '#cfc6cb', '--green': '#6fd39a', '--occ-rule': 'rgba(255, 255, 255, 0.1)', '--occ-rule-major': 'rgba(255, 255, 255, 0.26)', '--occ-edge': 'rgba(0, 0, 0, 0.6)', '--occ-shade': 'rgba(0, 0, 0, 0.45)' } }
+	// Scene 2 wall (Emily, Nov 29: a grey gradient with noise; flat walls to compare with ?occ=flat-a … flat-d, or pink).
+	// The color covers only the scale (top line to the 0% line); the rest of the screen is the page, as in scene 1.
+	// Each option sets the wall, its rule lines, the figures' inner shadow and (dark wall) the readings above the heads.
+	type OccWall = { name: string; vars: Record<string, string>; gradient?: { light: string; dark: string; noise?: number } };
+	// Emily's mockup (Nov 29): the scene 3 Okabe–Ito greys, sleep (light, at 30%) to work (darker, at 0%), 10% noise
+	const OCC_BG: Record<string, OccWall> = {
+		a: {
+			name: 'Okabe–Ito greys + 10% noise',
+			// Nov 29 tune: noise 10%, grid lines 6% (minor) / 16% (every 5%), inner shadow 25% stronger
+			vars: { '--occ-rule': 'rgba(70, 78, 90, 0.06)', '--occ-rule-major': 'rgba(70, 78, 90, 0.16)', '--occ-inner': 'rgba(70, 80, 95, 0.56)', '--occ-halo': '#f2eef0' },
+			gradient: { light: '#f2eef0', dark: '#aeb7c0', noise: 0.1 }
+		},
+		pink: { name: 'Pink (before)', vars: { '--occ-wall': 'var(--pink-bg)' } },
+		'flat-a': { name: 'Paper', vars: { '--occ-wall': '#e9e5e7', '--occ-rule': 'rgba(60, 50, 56, 0.12)', '--occ-rule-major': 'rgba(60, 50, 56, 0.3)', '--occ-inner': 'rgba(60, 45, 52, 0.4)' } },
+		'flat-b': { name: 'Stone', vars: { '--occ-wall': '#cdc7ca', '--occ-rule': 'rgba(40, 34, 38, 0.14)', '--occ-rule-major': 'rgba(40, 34, 38, 0.32)', '--occ-inner': 'rgba(40, 30, 35, 0.42)' } },
+		'flat-c': { name: 'Sky (Okabe–Ito blue, light)', vars: { '--occ-wall': '#b9d6ea', '--occ-rule': 'rgba(20, 60, 100, 0.13)', '--occ-rule-major': 'rgba(20, 60, 100, 0.32)', '--occ-inner': 'rgba(20, 50, 90, 0.4)' } },
+		'flat-d': { name: 'Ink', vars: { '--occ-wall': '#2b2a31', '--occ-reading': '#6fd39a', '--occ-rule': 'rgba(255, 255, 255, 0.1)', '--occ-rule-major': 'rgba(255, 255, 255, 0.26)', '--occ-inner': 'rgba(0, 0, 0, 0.55)' } }
 	};
 	let occBg = $state('a');
 	const occVars = $derived(Object.entries(OCC_BG[occBg].vars).map(([k, v]) => `${k}: ${v}`).join('; '));
@@ -566,12 +575,13 @@
 	<div class="graphic">
 		<!-- the question first, in the middle of the page; the line-up slides in from the left over it -->
 		{#if occFigures.length}
-			<SceneQuestion text={SCENE_Q.occ} show={step === OCC_Q} bg="var(--pink-bg)" z={0} />
+			<SceneQuestion text={SCENE_Q.occ} show={step === OCC_Q} z={0} />
 		{/if}
 		<div class="occ-bg slide" class:slid-out={!visShown(OCC_Q)}>
 			{#if occFigures.length}
 				<OccLineup
 					figures={occFigures}
+					gradient={OCC_BG[occBg].gradient ?? null}
 					added={occAdded}
 					stage={occStage}
 					label={`Cutout figures whose heights show the share of US job ads offering remote or hybrid work, by occupation: ${occFigures
@@ -856,13 +866,13 @@
 	}
 	/* ---- Scene 2: occupations line-up -------------------------------------- */
 	.occ-scene .graphic {
-		background: var(--pink-bg);
+		background: var(--page); /* the colored wall is only the scale (OccLineup) */
 	}
 	.occ-bg {
 		position: absolute;
 		inset: 0;
 		z-index: 1;
-		background: var(--pink-bg); /* opaque: covers the question as it slides in */
+		background: var(--page); /* opaque: covers the question as it slides in */
 	}
 	.occ-bg.slide {
 		transition: transform 1100ms cubic-bezier(0.45, 0, 0.2, 1);
@@ -894,10 +904,10 @@
 		transform: translateX(-50%);
 		width: min(920px, calc(100% - 32px));
 		text-align: center;
-		/* a halo in the wall colour keeps the text legible over the rule lines */
+		/* a halo in the page colour keeps the text legible */
 		text-shadow:
-			0 0 4px var(--pink-bg),
-			0 0 10px var(--pink-bg);
+			0 0 4px var(--occ-halo, var(--page)),
+			0 0 10px var(--occ-halo, var(--page));
 	}
 	.occ-later {
 		opacity: 0;

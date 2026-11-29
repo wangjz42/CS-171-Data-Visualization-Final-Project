@@ -184,10 +184,27 @@ Checked with the dataviz palette validator's math (`validate_palette.js`, deltaE
 
 # Color: scene 2 background (occupation line-up)
 
+Status: **decided — grey gradient with noise** (Emily's mockup, Nov 29). The scene 3 Okabe–Ito greys: sleep
+`#f2eef0` (light) at the 30% end, work `#aeb7c0` (darker) at the 0% end, with 10% monochrome noise (as Photoshop's
+Add Noise; 4% in the mockup, then 8%, 10% on Nov 29). Grid lines rgba(70, 78, 90) at 6% (minor) and 16% (every 5%);
+inner shadow rgba(70, 80, 95, 0.56) (25% stronger than first). Drawn on a canvas in `OccLineup.svelte`. The wall covers only the plot, from the 0% line to the top
+line, and keeps the same height in 2a and 2b; the gradient is tied to the percentages, so in 2a (top line 25%) the
+wall's top is not yet the lightest grey, and when the scale zooms out to 30% the lighter end slides in. Grid lines
+above the top line are hidden (as before). Rule lines: translucent blue-grey; inner shadow on the figures: blue-grey,
+lit from the centre (even rim, blur 2px); the laptops have no shadow. The dithered trials (two-color grain, Bayer)
+were replaced; the flat walls stay as `?occ=flat-a … flat-d` and `?occ=pink`.
+
+## Earlier: flat walls
+
+
 Status: **options, Nov 29** (Emily: eliminate the pink background; review next). The figures are now the
 `*_pink.png` cutouts (the page's pale pink, `#fcf6f9`). Compare with `?occ=…` in the page URL; preview
-`docs/scene2_backgrounds.png`. Each option sets the wall, its rule lines and the figures' edge shadow
-(`OCC_BG` in `NewYorkerStory.svelte`; the line-up reads `--occ-rule`, `--occ-rule-major`, `--occ-edge`, `--occ-shade`).
+`docs/scene2_backgrounds.png`. The wall color covers **only the scale**: from the top line down to the 0% line,
+between the margins; the rest of the screen (narration, titles under the feet, % labels) is the page color, as in
+scene 1 (Emily, Nov 29). The figures carry an **inner shadow** (SVG filter: light from the top left, plus a faint inner
+edge) instead of a drop shadow. Each option sets the wall, its rule lines, the inner-shadow tint and, on the dark wall,
+the readings above the heads (`OCC_BG` in `NewYorkerStory.svelte`; the line-up reads `--occ-wall`, `--occ-rule`,
+`--occ-rule-major`, `--occ-inner`, `--occ-reading`).
 
 | | Wall | Note |
 |---|---|---|
@@ -195,4 +212,4 @@ Status: **options, Nov 29** (Emily: eliminate the pink background; review next).
 | **A. Paper** (default for now) | `#e9e5e7` | quiet light neutral; the pale figures rely on their edge shadow |
 | B. Stone | `#cdc7ca` | mid neutral; figures stand out more |
 | C. Sky | `#b9d6ea` | a light tint of Okabe–Ito blue, ties to scene 3 |
-| D. Ink | `#2b2a31` | dark; text, rule labels and readings switch to light colors |
+| D. Ink | `#2b2a31` | dark; the readings above the heads switch to light green |
