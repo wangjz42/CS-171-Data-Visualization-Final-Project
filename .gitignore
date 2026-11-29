@@ -38,3 +38,11 @@ static/rent_change_*
 # IPUMS ATUS extract: 164 MB (over GitHub's 100 MB file limit) and IPUMS asks
 # users not to redistribute extracts. Each person downloads their own.
 data_raw/atus_*
+static/atus_0*
+# ATUS outputs (atus_demographics_g1_g2.R): person-level rows stay local; the page loads only the
+# weighted group summary.
+static/atus_demographics_outputs/*
+!static/atus_demographics_outputs/02_group_summary.csv
+# scene 3b grid: one row per person (no CASEID, no demographics), 5-minute activity letters; decide before
+# making the site public whether this is fine under the IPUMS terms
+!static/atus_demographics_outputs/05_timeline_slots.csv

@@ -64,14 +64,20 @@
 ## Data (in static/, load with d3.csv in onMount)
 - The .xlsx files are the source of truth (written by the R scripts in Final Project); the .csv files are copies the R scripts write alongside them.
 - `top10_remote_cities_2019_2026.csv`: cities, year, month, percent. Starts in 2019.
-- `top25_remote_occupations_2019_2026_summary.csv` / `_monthly.csv` (stretch): occupation, percentage, monthly. Do NOT plot
-  this graph yet. We will figure out how this dataset adds to the data story.
+- `top25_remote_occupations_2019_2026_summary.csv` / `_monthly.csv`: US occupations by share of remote/hybrid job ads
+  (scene 2b uses the summary).
+- `atus_demographics_outputs/02_group_summary.csv` (scene 3): American Time Use Survey (IPUMS), five boroughs 2020–2025,
+  weighted group means; G1 = worked at home on the diary day, G2 = worked, none at home. Written by
+  `atus_demographics_g1_g2.R` (Final Project). Only this summary is committed; person-level outputs and the ATUS
+  extract stay local (`.gitignore`). Notes: `atus_remote_work_time_use_notes.md`.
+- `atus_demographics_outputs/05_timeline_slots.csv` (scene 3b): one row per person (266), in page column order, with
+  `slots` = 288 letters (5-minute activity codes from 4 am). Written by `atus_timeline_slots.R` (Final Project).
 
 ## Data story
 Use a Freytag storytelling framework:
 - Exposition: how has remote work changed our quality of life and the urban landscape
 - Rising action: how has remote work stayed after COVID [remote job posting dataset]
-- Rising action: office building market decline [office vacancy and rent data]
+- Rising action: time use on work-from-home days vs workdays away [ATUS] (scene 3; office vacancy idea parked)
 - Rising action: subway ridership
 - Climax: map of population and housing rent chart [ACS census data and CoStar unit prices]
 - Falling action: TBD

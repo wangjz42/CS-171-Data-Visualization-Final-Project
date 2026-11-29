@@ -1,0 +1,76 @@
+section,item,level,n_G1 worked at home,n_G2 worked away only,G1 worked at home,G2 worked away only,share_G1 worked at home,share_G2 worked away only,G1 worked at home_mean,G1 worked at home_pct_any,G2 worked away only_mean,G2 worked away only_pct_any
+sample size (unweighted),people,NA,130,136,NA,NA,NA,NA,NA,NA,NA,NA
+background summary (weighted),mean age,NA,130,136,40.53762591201848,41.295456080397,NA,NA,NA,NA,NA,NA
+background summary (weighted),share female,NA,130,136,0.5940581451884177,0.451905472288226,NA,NA,NA,NA,NA,NA
+background summary (weighted),share full time,NA,129,136,0.8373823288789104,0.7963983652051458,NA,NA,NA,NA,NA,NA
+background summary (weighted),share bachelor's or higher,NA,130,136,0.8958181684838662,0.42760705584913455,NA,NA,NA,NA,NA,NA
+background summary (weighted),share with spouse/partner in household,NA,130,136,0.47397276944884825,0.5128327408659483,NA,NA,NA,NA,NA,NA
+background summary (weighted),share with employed spouse/partner (of all),NA,130,136,0.344694580853196,0.3301302019882021,NA,NA,NA,NA,NA,NA
+background summary (weighted),"median weekly earnings, $ (reported only, capped 2,884.61)",NA,114,118,1923.07,807.69,NA,NA,NA,NA,NA,NA
+background summary (weighted),share earnings not reported,NA,130,136,0.12156429599862721,0.12549292445337518,NA,NA,NA,NA,NA,NA
+composition (weighted share of group),sex,Female,76,68,NA,NA,0.5940581451884176,0.451905472288226,NA,NA,NA,NA
+composition (weighted share of group),sex,Male,54,68,NA,NA,0.40594185481158235,0.5480945277117739,NA,NA,NA,NA
+composition (weighted share of group),age_grp,15-29,20,25,NA,NA,0.23893182366747748,0.31305670754299747,NA,NA,NA,NA
+composition (weighted share of group),age_grp,30-44,61,30,NA,NA,0.4365623712378511,0.20780365485964342,NA,NA,NA,NA
+composition (weighted share of group),age_grp,45-64,33,62,NA,NA,0.24153283289339522,0.4114293053552835,NA,NA,NA,NA
+composition (weighted share of group),age_grp,65+,16,19,NA,NA,0.08297297220127627,0.06771033224207557,NA,NA,NA,NA
+composition (weighted share of group),industry_grp,Blue-collar/transport,5,27,NA,NA,0.03440738672741777,0.24853563295959427,NA,NA,NA,NA
+composition (weighted share of group),industry_grp,Education/health,37,47,NA,NA,0.2572359893859956,0.3204817975652382,NA,NA,NA,NA
+composition (weighted share of group),industry_grp,Info/finance/professional,67,19,NA,NA,0.558588274082712,0.16138984169802645,NA,NA,NA,NA
+composition (weighted share of group),industry_grp,Other,9,12,NA,NA,0.06675018190153881,0.04791145142850542,NA,NA,NA,NA
+composition (weighted share of group),industry_grp,Retail/food/services,11,31,NA,NA,0.08301816790233574,0.2216812763486356,NA,NA,NA,NA
+composition (weighted share of group),worker_class,Government,11,20,NA,NA,0.07431285760522582,0.10487312122210408,NA,NA,NA,NA
+composition (weighted share of group),worker_class,Private for-profit,83,86,NA,NA,0.6620278238473905,0.6864509347395641,NA,NA,NA,NA
+composition (weighted share of group),worker_class,Private nonprofit,20,12,NA,NA,0.14607092052945125,0.08318301958495661,NA,NA,NA,NA
+composition (weighted share of group),worker_class,Self-employed,15,18,NA,NA,0.11758839801793244,0.12549292445337518,NA,NA,NA,NA
+composition (weighted share of group),fulltime,Full time,105,108,NA,NA,0.8373823288789104,0.7963983652051458,NA,NA,NA,NA
+composition (weighted share of group),fulltime,Part time,24,28,NA,NA,0.16261767112108957,0.20360163479485408,NA,NA,NA,NA
+composition (weighted share of group),borough,Bronx,12,32,NA,NA,0.08673332991179299,0.22764023256569899,NA,NA,NA,NA
+composition (weighted share of group),borough,Brooklyn,41,42,NA,NA,0.323409848015328,0.29457145196931794,NA,NA,NA,NA
+composition (weighted share of group),borough,Manhattan,53,25,NA,NA,0.37502873763211975,0.165217032921246,NA,NA,NA,NA
+composition (weighted share of group),borough,Queens,22,31,NA,NA,0.2010900847016943,0.2826467025157298,NA,NA,NA,NA
+composition (weighted share of group),borough,Staten Island,2,6,NA,NA,0.013737999739064885,0.029924580028007224,NA,NA,NA,NA
+composition (weighted share of group),day_type,Weekday,86,96,NA,NA,0.8266238068957978,0.8731287159470363,NA,NA,NA,NA
+composition (weighted share of group),day_type,Weekend,44,40,NA,NA,0.17337619310420216,0.1268712840529637,NA,NA,NA,NA
+composition (weighted share of group),education,Less than high school,1,15,NA,NA,0.0031217391424072562,0.14017157251143902,NA,NA,NA,NA
+composition (weighted share of group),education,High school,7,36,NA,NA,0.05652426417957294,0.3346808803194984,NA,NA,NA,NA
+composition (weighted share of group),education,Some college/associate,6,18,NA,NA,0.04453582819415365,0.09754049131992797,NA,NA,NA,NA
+composition (weighted share of group),education,Bachelor's,56,37,NA,NA,0.48604099281800994,0.26281200579317854,NA,NA,NA,NA
+composition (weighted share of group),education,Graduate degree,60,30,NA,NA,0.40977717566585625,0.16479505005595604,NA,NA,NA,NA
+composition (weighted share of group),partner,Cohabiting partner,8,11,NA,NA,0.0952553208731559,0.0737835008257217,NA,NA,NA,NA
+composition (weighted share of group),partner,"Married, spouse present",47,52,NA,NA,0.3787174485756923,0.43904924004022666,NA,NA,NA,NA
+composition (weighted share of group),partner,No partner in household,75,73,NA,NA,0.5260272305511517,0.4871672591340517,NA,NA,NA,NA
+composition (weighted share of group),partner_employment,No partner in household,75,73,NA,NA,0.5260272305511517,0.4871672591340517,NA,NA,NA,NA
+composition (weighted share of group),partner_employment,Partner employed,41,38,NA,NA,0.344694580853196,0.3301302019882021,NA,NA,NA,NA
+composition (weighted share of group),partner_employment,Partner not employed,14,25,NA,NA,0.12927818859565224,0.18270253887774626,NA,NA,NA,NA
+composition (weighted share of group),earnings_grp,Under $800/wk,16,45,NA,NA,0.12333251043200212,0.40448545898118426,NA,NA,NA,NA
+composition (weighted share of group),earnings_grp,"$800-1,499/wk",26,38,NA,NA,0.16094533231385533,0.26462669699491925,NA,NA,NA,NA
+composition (weighted share of group),earnings_grp,"$1,500-2,499/wk",38,21,NA,NA,0.30152986888416167,0.11825054995194346,NA,NA,NA,NA
+composition (weighted share of group),earnings_grp,"$2,500+/wk (incl. top-coded)",34,14,NA,NA,0.2926279923713537,0.08714436961857779,NA,NA,NA,NA
+composition (weighted share of group),earnings_grp,Not reported (incl. all self-employed),16,18,NA,NA,0.12156429599862721,0.12549292445337518,NA,NA,NA,NA
+minutes per day (weighted mean; pct_any = share doing any),work_min,NA,NA,NA,NA,NA,NA,NA,434.6926410394219,1,465.15455041377356,1
+minutes per day (weighted mean; pct_any = share doing any),sports_min,NA,NA,NA,NA,NA,NA,NA,20.021554942021485,0.31996386843383595,3.9721908501822183,0.07908544019372817
+minutes per day (weighted mean; pct_any = share doing any),sports_all13_min,NA,NA,NA,NA,NA,NA,NA,20.021554942021485,0.31996386843383595,4.800275832654931,0.08159478862546367
+minutes per day (weighted mean; pct_any = share doing any),housework_min,NA,NA,NA,NA,NA,NA,NA,77.22105343264012,0.790021574502154,46.70129120953185,0.6618577986155141
+minutes per day (weighted mean; pct_any = share doing any),hw_cleaning_laundry_min,NA,NA,NA,NA,NA,NA,NA,21.24815669456518,0.34778372654196227,9.386735109510878,0.19280732210386425
+minutes per day (weighted mean; pct_any = share doing any),hw_food_prep_min,NA,NA,NA,NA,NA,NA,NA,35.77803050520436,0.6888302133004244,28.610774992781835,0.46895016664290706
+minutes per day (weighted mean; pct_any = share doing any),hw_management_min,NA,NA,NA,NA,NA,NA,NA,10.93230894009048,0.2234626748269283,4.436439499955106,0.14483239136566864
+minutes per day (weighted mean; pct_any = share doing any),hw_other_min,NA,NA,NA,NA,NA,NA,NA,9.262557292780087,0.14602537499621204,4.267341607284037,0.09323331478023046
+minutes per day (weighted mean; pct_any = share doing any),care_min,NA,NA,NA,NA,NA,NA,NA,36.00439717618404,0.27750127923003054,14.650558324428237,0.1636401088154124
+minutes per day (weighted mean; pct_any = share doing any),care_hh_children_min,NA,NA,NA,NA,NA,NA,NA,28.722455574391788,0.21713457625321655,11.191770061151066,0.12954613589169
+minutes per day (weighted mean; pct_any = share doing any),care_hh_adults_min,NA,NA,NA,NA,NA,NA,NA,2.2634843033975045,0.043271053893979346,0.42879094185818667,0.026581866405938334
+minutes per day (weighted mean; pct_any = share doing any),care_nonhh_min,NA,NA,NA,NA,NA,NA,NA,5.018457298394752,0.061124532672785906,3.029997321418983,0.037479036144476
+minutes per day (weighted mean; pct_any = share doing any),commute_min,NA,NA,NA,NA,NA,NA,NA,10.936394101905307,0.20561499785007006,70.75854294184587,0.9482562521127252
+minutes per day (weighted mean; pct_any = share doing any),sleep_min,NA,NA,NA,NA,NA,NA,NA,487.49982879839513,1,513.1841766487274,0.9954013057314037
+minutes per day (weighted mean; pct_any = share doing any),leisure_min,NA,NA,NA,NA,NA,NA,NA,162.51872339580302,0.8829293394073198,141.64616149679946,0.8497610899745831
+minutes per day (weighted mean; pct_any = share doing any),eating_min,NA,NA,NA,NA,NA,NA,NA,61.32700975384369,0.9611666175075256,62.23341322949859,0.9826286053269984
+minutes per day (weighted mean; pct_any = share doing any),shopping_min,NA,NA,NA,NA,NA,NA,NA,12.860256714594941,0.33897763000001957,7.514482924828037,0.2725806724588039
+minutes per day (weighted mean; pct_any = share doing any),loc_home_min,NA,NA,NA,NA,NA,NA,NA,709.6694424816783,1,223.81747823939406,0.9474303186525691
+minutes per day (weighted mean; pct_any = share doing any),loc_workplace_min,NA,NA,NA,NA,NA,NA,NA,65.56701803763572,0.1941186998985023,421.2205891676754,0.8435073388415708
+minutes per day (weighted mean; pct_any = share doing any),loc_others_home_min,NA,NA,NA,NA,NA,NA,NA,4.169295292993257,0.06629544515838064,42.34333399888807,0.0937492753107946
+minutes per day (weighted mean; pct_any = share doing any),loc_restaurant_min,NA,NA,NA,NA,NA,NA,NA,15.481637682967776,0.24974035322965862,18.337149641914408,0.17363864221607106
+minutes per day (weighted mean; pct_any = share doing any),loc_store_min,NA,NA,NA,NA,NA,NA,NA,13.195851496365139,0.21559377754969639,9.799605467477749,0.16106093756460188
+minutes per day (weighted mean; pct_any = share doing any),loc_outdoors_min,NA,NA,NA,NA,NA,NA,NA,13.30857814351967,0.23976032542451262,11.76213210926994,0.20376589834879727
+minutes per day (weighted mean; pct_any = share doing any),loc_gym_min,NA,NA,NA,NA,NA,NA,NA,9.275501309350437,0.12481899436945891,0,0
+minutes per day (weighted mean; pct_any = share doing any),loc_transit_min,NA,NA,NA,NA,NA,NA,NA,50.68601387257021,0.6698155510828131,100.54586769190622,0.9496341704023744
+minutes per day (weighted mean; pct_any = share doing any),loc_not_recorded_min,NA,NA,NA,NA,NA,NA,NA,526.4116480555641,1,566.5071285397445,1

@@ -8,13 +8,15 @@
 	import { asset } from '$app/paths';
 	// Emily's styles; every element rule is scoped to .ny-story (see app.css) so they don't reach the other story.
 	import '../../app.css';
-	import { csv, json, group, max, scaleDiverging, interpolatePiYG } from 'd3';
+	import { csv, json, scaleDiverging, interpolatePiYG } from 'd3';
 	import { feature, merge } from 'topojson-client';
 	import type { Topology, GeometryCollection } from 'topojson-specification';
 	import type { Feature, Geometry } from 'geojson';
-	import LineChart, { type Row } from '#lib/components/LineChart.svelte';
-	import BarRank, { type RankRow } from '#lib/components/BarRank.svelte';
+	import { type Row } from '#lib/components/LineChart.svelte';
 	import OccLineup, { type OccFigure } from '#lib/components/OccLineup.svelte';
+	import TimeUseBars, { type TimeGroup, type Activity } from '#lib/components/TimeUseBars.svelte';
+	import SceneQuestion from '#lib/components/SceneQuestion.svelte';
+	import TimeGrid, { type GridPerson, type GridCategory, type GridInfo } from '#lib/components/TimeGrid.svelte';
 	import CsaMap from '#lib/components/CsaMap.svelte';
 	import RegionShapes from '#lib/components/RegionShapes.svelte';
 	import YearRange from '#lib/components/YearRange.svelte';
@@ -25,20 +27,13 @@
 	const CITY = 'New York, NY';
 
 	// ---- Data (loaded in the browser with d3.csv) ------------------------------
-	interface CityMonth {
-		city: string;
-		label: string;
-		date: Date;
-		Percent: number;
-	}
-	let data: Row[] = $state([]); // NYC monthly rows (line chart)
-	let cityRows: CityMonth[] = $state([]); // every city, every month (ranking)
+	let data: Row[] = $state([]); // NYC monthly rows (isotype, scene 2a)
 	let loadError = $state('');
 
 	// Scene 5 data: Census Population Estimates, Vintage 2025 (csa-est2025-alldata.csv) + county shapes.
 	type County = Feature<Geometry, { csa: string; name: string }>;
 	const NY_CSA = '408';
-	// Benchmarks for step 5b: the regions (CSAs) of the same 10 cities ranked in step 2c.
+	// Benchmarks for step 5b: the regions (CSAs) of the 10 cities in top10_remote_cities_2019_2026.csv.
 	// Austin, TX belongs to no CSA, so the CSA file has no row for it (csa: null).
 	const BENCH: { csa: string | null; label: string }[] = [
 		{ csa: '148', label: 'Boston' },
@@ -73,10 +68,6 @@
 	// font, see $lib/dollars.ts); false = plain $ / $$ / $$$ (the version committed before). Flip to compare.
 	const DOLLAR_WIDTH = true;
 
-	// ---- Selection (UI state, separate from scene state) -----------------------
-	// Hovering the line chart selects a month; the ranking shows that month.
-	// With no hover, the ranking shows the latest month in the CSV.
-	let hoverDate: Date | null = $state(null);
 
 	// ---- Scene state -----------------------------------------------------------
 	// One owner: only Scrollama's onStepEnter sets `step`.
@@ -85,27 +76,52 @@
 	let isoProgress = $state([0, 0, 0, 0, 0, 0, 0]);
 
 	// Step plan (mirrors STORYBOARD.md). Each later step changes ONE thing.
-	//   steps 0–6 = 2a-i … 2a-vii: isotype, 100 figures = 100 NYC job ads; marked = ads offering remote or hybrid
+	//   step 0 = 2a question beat ("What happened to working from home?")
+	//   steps 1–7 = 2a-i … 2a-vii: isotype, 100 figures = 100 NYC job ads; marked = ads offering remote or hybrid
 	//               work. Each step scrolls through its own months (ISO_BEATS below).
-	//   step 7 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US); builds up as it
+	//   step 8 = 2b question beat ("Who gets to work remotely?")
+	//   step 9 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US); builds up as it
 	//               scrolls: figures only → rank + title (flashcards) → laptops swipe in + share + 2019 line
-	//   step 8 = 2b-ii (long, progress-driven): the scale shrinks to 0–30 %, then ranks 5, 4, 3, 2, 1 swipe in from
+	//   step 10 = 2b-ii (long, progress-driven): the scale shrinks to 0–30 %, then ranks 5, 4, 3, 2, 1 swipe in from
 	//                the left one at a time, each pushing the figures already standing to the right
-	//   step 9 = 2c: line chart (fully drawn) + ranked bar chart of cities
-	//   step 10 = 2d: same graphic; text invites the reader to move along the line and watch the ranking
-	//   step 11 = 5a: NY region county map; scrolling moves the year 2020 → 2025
-	//   step 12 = 5b: adds the benchmark regions on the left (same 10 cities as step 2c); year range resets to 2020–2025
-	//   step 13 = 5c: same graphic; text invites the reader to drag the year range
-	//   step 14 = 5d: adds $ signs for the change in asking rent (CoStar) on the map and in the city list, which
+	//   (2c–2d, the NYC line chart + city ranking, are archived: archive/scene-2c-2d-city-rank.md)
+	//   step 11 = 3a: day grid, full bleed, with the scene 3 question over it
+	//   step 12 = 3b: the grid shrinks to the centre (~80% of the screen); survey note, icons, hour labels
+	//   steps 13–17 = 3c–3g: one activity at a time in white, everything else in one muted color (GRID_BEATS):
+	//                work, then the biggest to the smallest changes: commute, housework, sleep, care
+	//   step 18 = 3h: back to full color; hover is live
+	//   step 19 = 3i: time use on a workday, stacked bars (WFH days vs non-WFH days)
+	//   step 20 = 5 question beat ("Did New Yorkers leave the city?")
+	//   step 21 = 5a: NY region county map; scrolling moves the year 2020 → 2025
+	//   step 22 = 5b: adds the benchmark regions on the left (the regions of 10 major US cities); year range resets to 2020–2025
+	//   step 23 = 5c: same graphic; text invites the reader to drag the year range
+	//   step 24 = 5d: adds $ signs for the change in asking rent (CoStar) on the map and in the city list, which
 	//                is re-ranked by rent change; year range resets to 2020–2025
-	const ISO_STEPS = [0, 1, 2, 3, 4, 5, 6];
-	const OCC_STEPS = [7, 8];
-	const RANK_STEP = 9;
-	const EXPLORE_STEP = 10;
-	const MAP_STEP = 11;
-	const BENCH_STEP = 12;
-	const EXPLORE_MAP_STEP = 13;
-	const RENT_STEP = 14;
+	// Every scene opens with a question beat (SCENE_Q): the question the scene answers, large in the middle of the
+	// screen over the visualization. Scene 3's question sits on its first beat (the full-bleed grid).
+	const ISO_Q = 0;
+	const ISO_STEPS = [1, 2, 3, 4, 5, 6, 7];
+	const OCC_Q = 8;
+	const OCC_STEPS = [9, 10];
+	const GRID_STEPS = [11, 12, 13, 14, 15, 16, 17, 18];
+	const TIME_STEP = 19;
+	const MAP_Q = 20;
+	const MAP_STEP = 21;
+	const BENCH_STEP = 22;
+	const EXPLORE_MAP_STEP = 23;
+	const RENT_STEP = 24;
+	// A question beat has two halves (progress through its step): first the question alone on the empty background,
+	// then the visualization appears underneath it. The next step removes the question and the explanation begins.
+	// Scene 3's question beat is GRID_STEPS[0] (the grid comes in full bleed under it).
+	let qProgress: Record<number, number> = $state({});
+	const Q_STEPS = $derived([ISO_Q, OCC_Q, GRID_STEPS[0], MAP_Q]);
+	const visShown = (q: number) => step > q || (step === q && (qProgress[q] ?? 0) >= 0.45);
+	const SCENE_Q = {
+		iso: 'What happened to working from home?',
+		occ: 'Who gets to work remotely?',
+		grid: 'How does remote work change our day?',
+		map: 'Did New Yorkers leave the city?'
+	};
 	// Separate progress value for the map's year animation.
 	let mapProgress = $state(0);
 	// Step 5b selection (UI state): the reader picks the years compared with the range slider.
@@ -113,13 +129,6 @@
 	let rangeEnd = $state(2025);
 
 	// Everything the charts show is derived from `step` (and isoProgress for the isotype steps).
-	// Line chart (2c–2d): shown fully drawn, with the March 2020 marker.
-	const MARCH_2020 = { date: new Date(Date.UTC(2020, 2, 1)), label: 'March 2020' };
-	const markers = [MARCH_2020];
-	const measure = 'Percent';
-	const highlightedYear: number | null = null;
-	const drawProgress = 1;
-	const showRank = $derived(step >= RANK_STEP);
 
 	// Isotype (2a): narration and the months each step scrolls through ('YYYY-MM', inclusive; null = latest month).
 	// Every number is checked in STORYBOARD.md (scene 2, evidence).
@@ -145,9 +154,10 @@
 	};
 	const isoMonth = $derived.by(() => {
 		if (!isoRanges.length) return null;
-		const k = Math.min(ISO_STEPS.length - 1, Math.max(0, step));
+		const rel = step - ISO_STEPS[0]; // -1 = the question beat
+		const k = Math.min(ISO_STEPS.length - 1, Math.max(0, rel));
 		const [lo, hi] = step > ISO_STEPS[ISO_STEPS.length - 1] ? [data.length - 1, data.length - 1] : isoRanges[k];
-		const p = step > k ? 1 : Math.min(1, isoProgress[k] / 0.85); // land on the step's last month before the text leaves
+		const p = rel > k ? 1 : rel < 0 ? 0 : Math.min(1, isoProgress[k] / 0.85); // land on the step's last month before the text leaves
 		return data[lo + Math.round(p * (hi - lo))];
 	});
 	const isoPct = $derived(isoMonth ? Number(isoMonth.Percent) : 0);
@@ -192,36 +202,113 @@
 	const occAdded = $derived(
 		step < OCC_STEPS[1] ? 0 : step > OCC_STEPS[1] ? 5 : Math.min(5, 1 + Math.floor(occProgress / 0.15))
 	);
+	// Scene 3: time use on a workday (American Time Use Survey via IPUMS; five boroughs, 2020–2025, weighted).
+	// Data: static/atus_demographics_outputs/02_group_summary.csv (R script atus_demographics_g1_g2.R, Final Project).
+	// G1 = worked at home on the diary day (any work episode at home); G2 = worked that day, none of it at home.
+	// One diary day per person, so this compares different people, not the same person on two days.
+	// Activities are mutually exclusive ATUS codes; "Everything else" = 1,440 minus the rest.
+	const TIME_ACTS: (Activity & { item: string | null })[] = [
+		{ key: 'sleep', label: 'Sleep', item: 'sleep_min', color: '#d9c5ce', ink: 'dark' },
+		{ key: 'work', label: 'Work', item: 'work_min', color: '#b3a3ab', ink: 'dark' },
+		{ key: 'commute', label: 'Commute', item: 'commute_min', color: '#e46a9e', ink: 'dark' },
+		{ key: 'housework', label: 'Housework and cooking', item: 'housework_min', color: '#f2a600', ink: 'dark' },
+		{ key: 'care', label: 'Caring for others', item: 'care_min', color: '#6a4ce2', ink: 'light' },
+		{ key: 'sports', label: 'Sports and exercise', item: 'sports_min', color: '#0f7a43', ink: 'light' },
+		{ key: 'leisure', label: 'Relaxing and leisure', item: 'leisure_min', color: '#2ab0e8', ink: 'dark' },
+		{ key: 'other', label: 'Everything else', item: null, color: '#ece1e6', ink: 'dark' }
+	];
+	let timeGroups: TimeGroup[] = $state([]);
+	// Scene 3a–b day grid: static/atus_demographics_outputs/05_timeline_slots.csv (R script atus_timeline_slots.R): one
+	// row per person, 288 letters = what they were doing in each 5 minutes from 4 am. Columns already in page order
+	// (Group 1, then Group 2, each by work start time).
+	// Color schemes to compare (COLOR.md, "Day grid"): pick one with ?grid=a|b|c|d in the URL; GRID_DEFAULT otherwise.
+	// Nine colors: "other travel" shares the "everything else" color (ten hues would be too many to tell apart).
+	// Codes: S sleep, W work, C commute, H housework, K care, X sports, L leisure, E eating, O everything else.
+	const GRID_DEFAULT = 'b'; // Night (Emily, Nov 28)
+	const GRID_SCHEMES: Record<string, { name: string; colors: Record<string, string> }> = {
+		a: { name: 'Story', colors: { S: '#cbb6c0', W: '#7d7278', C: '#e46a9e', H: '#f2a600', K: '#6a4ce2', X: '#0f7a43', L: '#2ab0e8', E: '#c0392b', O: '#f3ecef' } },
+		b: { name: 'Night', colors: { S: '#2f2a4a', W: '#c6bcc2', C: '#e46a9e', H: '#f2a600', K: '#8a63f0', X: '#1f9d55', L: '#2ab0e8', E: '#b02a1a', O: '#f5eff2' } },
+		c: { name: 'Okabe–Ito', colors: { S: '#cbc2c7', W: '#0072b2', C: '#d55e00', H: '#e69f00', K: '#cc79a7', X: '#009e73', L: '#56b4e9', E: '#f0e442', O: '#faf8f9' } },
+		d: { name: 'Focus: commute', colors: { S: '#e9e1e5', W: '#b3a7ad', C: '#d6246e', H: '#ddd4d9', K: '#ddd4d9', X: '#ddd4d9', L: '#ddd4d9', E: '#ddd4d9', O: '#ddd4d9' } }
+	};
+	let gridScheme = $state(GRID_DEFAULT);
+	const GRID_LABELS: [string, string][] = [
+		['S', 'Sleep'], ['W', 'Work'], ['C', 'Commute'], ['H', 'Housework and cooking'], ['K', 'Caring for others'],
+		['X', 'Sports and exercise'], ['L', 'Relaxing and leisure'], ['E', 'Eating'], ['O', 'Everything else']
+	];
+	const gridCats: GridCategory[] = $derived.by(() => {
+		const c = (GRID_SCHEMES[gridScheme] ?? GRID_SCHEMES[GRID_DEFAULT]).colors;
+		return [
+			...GRID_LABELS.map(([code, label]) => ({ code, label, color: c[code] })),
+			{ code: 'T', label: 'Other travel', color: c.O, legend: false }
+		];
+	});
+	// Hover labels on the grid (3b): what each activity covers, the group's weighted daily average (02_group_summary.csv,
+	// same numbers as the 3c bars) and a plain comparison with the other group (raw difference, rounded). Which gaps
+	// hold after controls is in STORYBOARD.md (scene 3) for the narration. Codes T (other travel) and O share a color.
+	const GRID_TEXT: Record<string, { label: string; item: string | null; desc: string | Record<string, string> }> = {
+		S: { label: 'Sleep', item: 'sleep_min', desc: 'Sleeping, including naps.' },
+		// WFH days: 85% of their work minutes were at home (weighted; the rest is the 20 partly-at-home days)
+		W: { label: 'Work', item: 'work_min', desc: { G1: 'Paid work, main or second job, mostly at home.', G2: 'Paid work, main or second job, away from home.' } },
+		C: { label: 'Commute', item: 'commute_min', desc: 'Travel to and from work.' },
+		H: { label: 'Housework and cooking', item: 'housework_min', desc: 'Cleaning, laundry, cooking, household management.' },
+		K: { label: 'Caring for others', item: 'care_min', desc: 'Looking after children or adults, at home or elsewhere.' },
+		X: { label: 'Sports and exercise', item: 'sports_min', desc: 'Taking part in sports, exercise or recreation.' },
+		L: { label: 'Relaxing and leisure', item: 'leisure_min', desc: 'TV, socializing, relaxing, hobbies.' },
+		E: { label: 'Eating', item: 'eating_min', desc: 'Eating and drinking.' },
+		O: { label: 'Everything else', item: null, desc: 'Personal care, shopping, errands, other travel, school, volunteering, phone calls.' }
+	};
+	let timeMeans: Record<string, { G1: number; G2: number }> = $state({});
+	const gridInfo: Record<string, GridInfo> = $derived.by(() => {
+		if (!timeMeans.work_min) return {};
+		const named = Object.values(GRID_TEXT).filter((t) => t.item);
+		const rest = (g: 'G1' | 'G2') => 1440 - named.reduce((s, t) => s + timeMeans[t.item!][g], 0);
+		return Object.fromEntries(
+			Object.entries(GRID_TEXT).map(([code, t]) => [
+				code,
+				{
+					label: t.label,
+					desc: t.desc,
+					avg: t.item ? { ...timeMeans[t.item] } : { G1: rest('G1'), G2: rest('G2') }
+				}
+			])
+		);
+	});
+	// Beats of the grid scene, one per step from GRID_STEPS[1] on. focus = codes shown in white (everything else in
+	// the mute color); null = full colors. Numbers: weighted means in 02_group_summary.csv; work start/end = medians of
+	// weekday diaries in 05_timeline_slots.csv (unweighted). Evidence in STORYBOARD.md, scene 3.
+	const GRID_BEATS: { focus: string[] | null; html: string }[] = [
+		{ focus: null, html: 'The American Time Use Survey asks participants to recount how they spent one day, minute by minute. Each column is one New Yorker\'s workday, recorded between 2020 and 2025.' },
+		{ focus: ['W'], html: 'New Yorkers love to <b>work</b>: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. When they work on weekends, WFH is mostly a short session. TL;DR: <span class="hl">30 minutes less work</span> on WFH days (7 h 15 min vs 7 h 45 min).' },
+		{ focus: ['C'], html: 'The biggest change: the <b>commute</b>. Days away from home cost <span class="hl">1 h 11 min</span> of travel; on WFH days, just 11 minutes. That\'s about an hour back, every day.' },
+		{ focus: ['H'], html: 'WFH days also allow <span class="hl">half an hour more</span> <b>housework and cooking</b>: 1 h 17 min vs 47 min.' },
+		{ focus: ['S'], html: '<b>Sleep</b> barely differs (8 h 7 min vs 8 h 33 min), and WFH workers don\'t sleep in: on weekdays both wake around 7 am. They <span class="hl">go to bed later</span>, though: about 11:10 pm vs 10:30 pm.' },
+		{ focus: ['K'], html: 'Time <b>caring for others</b>, mostly children at home, more than doubles: <span class="hl">36 minutes vs 15</span>.' },
+		{ focus: null, html: 'Hover over the grid to compare any activity.' }
+	];
+	// the one color for everything that is not in focus; options to compare with ?mute=a|b|c (COLOR.md, "Day grid")
+	const MUTE_OPTIONS: Record<string, string> = { a: '#2f2a4a', b: '#4a2840', c: '#34313a' };
+	let gridMute = $state('a');
+	const gridBeat = $derived(Math.min(GRID_BEATS.length - 1, Math.max(0, step - GRID_STEPS[1])));
+	// 3a: full bleed; 3b and after: inset with labels. Hover only in the last beat.
+	const gridInset = $derived(step >= GRID_STEPS[1]);
+	const gridFocus = $derived(step >= GRID_STEPS[1] && step <= GRID_STEPS[GRID_STEPS.length - 1] ? GRID_BEATS[gridBeat].focus : null);
+	const gridLive = $derived(step >= GRID_STEPS[GRID_STEPS.length - 1]);
+	// 3b: the question shows first; the survey note replaces it as the pink laptop lands on the WFH figure (the laptop
+	// starts 2.1 s after the inset begins and takes 1.2 s; see TimeGrid). Resets when the grid goes full bleed again.
+	let gridIntroDone = $state(false);
+	$effect(() => {
+		if (!gridInset) {
+			gridIntroDone = false;
+			return;
+		}
+		const t = setTimeout(() => (gridIntroDone = true), 3000);
+		return () => clearTimeout(t);
+	});
+	let gridPeople: GridPerson[] = $state([]);
+	let timeError = $state('');
 	const fmtPct1 = (p: number) => (Math.round(p * 10 + 1e-6) / 10).toFixed(1);
 	const fmtMonth = (d: Date | null) => !d ? '' : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-
-	// Ranking of cities by share of job ads offering hybrid/remote work, for the selected month.
-	const byMonth = $derived(group(cityRows, (d) => d.date.getTime()));
-	const lastDate = $derived(data.length ? data[data.length - 1].date : null);
-	const selDate = $derived(hoverDate ?? lastDate);
-	const rank: RankRow[] = $derived(
-		selDate
-			? (byMonth.get(selDate.getTime()) ?? [])
-					.map((d) => ({ key: d.city, label: CODES[d.city] ?? d.label, value: d.Percent }))
-					.sort((a, b) => b.value - a.value)
-			: []
-	);
-	// Fixed x max (highest monthly share of any city, rounded up) so bars stay comparable across months.
-	const rankMax = $derived(Math.ceil((max(cityRows, (d) => d.Percent) ?? 1) / 5) * 5);
-	const fmtPctBar = (v: number) => `${v.toFixed(1)}%`;
-	// Short city codes for the narrow ranking.
-	const CODES: Record<string, string> = {
-		'Boston, MA': 'BOS',
-		'Washington, DC': 'DC',
-		'San Francisco, CA': 'SF',
-		'New York, NY': 'NYC',
-		'Atlanta, GA': 'ATL',
-		'Chicago, IL': 'CHI',
-		'Denver, CO': 'DEN',
-		'Phoenix, AZ': 'PHX',
-		'Austin, TX': 'AUS',
-		'Seattle, WA': 'SEA'
-	};
 
 	// ---- Scene 5 derived values --------------------------------------------------
 	const mapYear = $derived(
@@ -270,9 +357,6 @@
 		`linear-gradient(to right, ${Array.from({ length: 11 }, (_, i) => divColor(-changeMax + (2 * changeMax * i) / 10)).join(', ')})`
 	);
 
-	const xDomain = $derived<[Date, Date]>(
-		data.length ? [data[0].date, data[data.length - 1].date] : [new Date(Date.UTC(2019, 0, 1)), new Date(Date.UTC(2026, 7, 1))]
-	);
 
 	onMount(() => {
 		let scroller: { setup: Function; resize: () => void; destroy: () => void } | undefined;
@@ -351,6 +435,49 @@
 			}
 
 			try {
+				const rows = await csv(asset('atus_demographics_outputs/02_group_summary.csv'));
+				if (cancelled) return;
+				const n = rows.find((r) => r.item === 'people')!;
+				timeMeans = Object.fromEntries(
+					rows
+						.filter((r) => r.section?.startsWith('minutes per day'))
+						.map((r) => [r.item!, { G1: +r['G1 worked at home_mean']!, G2: +r['G2 worked away only_mean']! }])
+				);
+				const mins = (col: string) => {
+					const get = (item: string) => +rows.find((r) => r.item === item)![col]!;
+					const shown = TIME_ACTS.filter((a) => a.item).map((a) => ({ key: a.key, label: a.label, minutes: get(a.item!) }));
+					const rest = 1440 - shown.reduce((t, s) => t + s.minutes, 0);
+					const eat = get('eating_min');
+					const shop = get('shopping_min');
+					return [
+						...shown,
+						{
+							key: 'other',
+							label: 'Everything else',
+							minutes: rest,
+							note: `Eating ${Math.round(eat)}, shopping ${Math.round(shop)}, all other ${Math.round(rest - eat - shop)} min`
+						}
+					];
+				};
+				timeGroups = [
+					{ key: 'g1', label: 'Worked from home', short: 'From home', sub: `that day · ${n['n_G1 worked at home']} people`, segments: mins('G1 worked at home_mean') },
+					{ key: 'g2', label: 'Worked away', short: 'Away', sub: `none at home · ${n['n_G2 worked away only']} people`, segments: mins('G2 worked away only_mean') }
+				];
+			} catch (e) {
+				timeError = 'Could not load atus_demographics_outputs/02_group_summary.csv from static/.';
+				console.error(e);
+			}
+
+			try {
+				const g = await csv(asset('atus_demographics_outputs/05_timeline_slots.csv'));
+				if (cancelled) return;
+				gridPeople = g.map((r) => ({ group: r.group!, day_type: r.day_type!, wfh_type: r.wfh_type!, slots: r.slots! }));
+			} catch (e) {
+				timeError = 'Could not load atus_demographics_outputs/05_timeline_slots.csv from static/.';
+				console.error(e);
+			}
+
+			try {
 				const occ = await csv(asset('top25_remote_occupations_2019_2026_summary.csv'), (d) => ({
 					rank: +d.Rank!,
 					soc: d.SOC_Code!,
@@ -377,7 +504,6 @@
 					N: +d.N!
 				}));
 				if (cancelled) return;
-				cityRows = all.map(({ city, label, date, Percent }) => ({ city, label, date, Percent }));
 				data = all
 					.filter((d) => d.city === CITY)
 					.map(({ date, Percent, Percent_3MA, N }) => ({ date, Percent, Percent_3MA, N }))
@@ -387,6 +513,12 @@
 				console.error(e);
 				return;
 			}
+
+			// day-grid color scheme to compare (?grid=a|b|c|d)
+			const g = new URLSearchParams(location.search).get('grid');
+			if (g && GRID_SCHEMES[g]) gridScheme = g;
+			const mu = new URLSearchParams(location.search).get('mute');
+			if (mu && MUTE_OPTIONS[mu]) gridMute = mu;
 
 			// Scrollama is browser-only: import and call it inside onMount.
 			const { default: scrollama } = await import('scrollama');
@@ -401,14 +533,16 @@
 					if (index === BENCH_STEP || index === RENT_STEP) [rangeStart, rangeEnd] = [2020, 2025];
 				})
 				.onStepProgress(({ index, progress: p }: { index: number; progress: number }) => {
-					if (ISO_STEPS.includes(index)) isoProgress[index] = p;
+					if (Q_STEPS.includes(index)) qProgress[index] = p;
+					if (ISO_STEPS.includes(index)) isoProgress[index - ISO_STEPS[0]] = p;
 					if (index === MAP_STEP) mapProgress = p;
 					if (index === OCC_STEPS[1]) occProgress = p;
 					if (index === OCC_STEPS[0]) occBuild = p;
 				})
 				.onStepExit(({ index, direction }: { index: number; direction: 'up' | 'down' }) => {
+					if (Q_STEPS.includes(index)) qProgress[index] = direction === 'down' ? 1 : 0;
 					// Snap progress animations to their end state if the reader scrolls quickly past.
-					if (ISO_STEPS.includes(index)) isoProgress[index] = direction === 'down' ? 1 : 0;
+					if (ISO_STEPS.includes(index)) isoProgress[index - ISO_STEPS[0]] = direction === 'down' ? 1 : 0;
 					if (index === MAP_STEP) mapProgress = direction === 'down' ? 1 : 0;
 					if (index === OCC_STEPS[1]) occProgress = direction === 'down' ? 1 : 0;
 					if (index === OCC_STEPS[0]) occBuild = direction === 'down' ? 1 : 0;
@@ -444,7 +578,7 @@
      (fixed in the middle), and the narration, which scrolls in and rests just above the number. -->
 <section class="scrolly iso-scene" aria-label="Remote and hybrid job ads in New York City, shown as 100 people, 2019 to 2026">
 	<div class="graphic">
-		<div class="iso-bg">
+		<div class="iso-bg vis" class:vis-hidden={!visShown(ISO_Q)}>
 			{#if isoMonth}
 				<IsoPeople
 					count={Math.floor(isoPct)}
@@ -457,20 +591,22 @@
 				<p class="status">{loadError}</p>
 			{/if}
 		</div>
+		<SceneQuestion text={SCENE_Q.iso} show={step === ISO_Q} />
 		{#if isoMonth}
-			<!-- data label: the share and the month, in the middle, under the narration -->
-			<div class="data-label" aria-live="polite">
+			<!-- data label: the share and the month, in the middle, under the narration (not during the question) -->
+			<div class="data-label" class:hide={step < ISO_STEPS[0]} aria-live="polite">
 				<span class="dl-value">{isoPct.toFixed(1)}%</span>
 				<span class="dl-sub">{fmtMonth(isoDate)}</span>
 			</div>
-			<p class="dl-key"><i class="key-laptop"></i>1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid</p>
+			<p class="dl-key" class:hide={step < ISO_STEPS[0]}><i class="key-laptop"></i>1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid</p>
 		{/if}
 	</div>
 
 	<div class="steps">
-		<!-- 2a-i … 2a-vii: one short narration per stretch of months; 2a-i establishes the graphic -->
+		<!-- the question beat, then 2a-i … 2a-vii: one short narration per stretch of months -->
+		<div class="step q-step"></div>
 		{#each ISO_BEATS as beat, k (beat.from)}
-			<div class="step overlay" class:active={step === k} style:min-height={`${beatHeight(beat)}vh`}>
+			<div class="step overlay" class:active={step === ISO_STEPS[k]} style:min-height={`${beatHeight(beat)}vh`}>
 				<p class="narrative">{@html beat.html}</p>
 			</div>
 		{/each}
@@ -481,7 +617,7 @@
      narration at the top. Figure height = share of US job ads offering remote or hybrid work. -->
 <section class="scrolly occ-scene" aria-label="Occupations with the largest share of US job ads offering remote or hybrid work, 2019 to 2026">
 	<div class="graphic">
-		<div class="occ-bg">
+		<div class="occ-bg vis" class:vis-hidden={!visShown(OCC_Q)}>
 			{#if occFigures.length}
 				<OccLineup
 					figures={occFigures}
@@ -497,89 +633,105 @@
 			{/if}
 		</div>
 		{#if occFigures.length}
+			<!-- above the figures, in the empty top of the wall -->
+			<SceneQuestion text={SCENE_Q.occ} show={step === OCC_Q} bg="var(--pink-bg)" at="14%" />
 			<div class="occ-narr">
-				<p class="occ-lead">Who gets to work remotely?</p>
-				<p class="occ-lead">These occupations <span class="hl">rank highest</span> for the share of remote and hybrid jobs.</p>
+				<!-- arrives with the laptops (stage 2), as they land -->
+				<p class="occ-lead occ-later" class:show={occStage >= 2}>These occupations <span class="hl">rank highest</span> for the share of remote and hybrid jobs.</p>
 			</div>
-			<p class="dl-key occ-key">Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)</p>
+			<p class="dl-key occ-key vis" class:vis-hidden={!visShown(OCC_Q)}>Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)</p>
 		{/if}
 	</div>
 
 	<div class="steps">
 		<!-- 2b-i: ranks 6–10, built up as it scrolls (titles, then laptops + readings + 2019). 2b-ii (long): the scale shrinks, then ranks 5 → 1 swipe in one at a time.
 		     Empty scroll triggers. -->
+		<div class="step q-step"></div>
 		<div class="step occ-step"></div>
 		<div class="step occ-step add"></div>
 	</div>
 </section>
 
-<!-- Scene 2c–2d: line chart + city ranking ------------------------------------>
-<section class="scrolly" aria-label="Remote and hybrid job ads in New York City, 2019 to 2026">
+<!-- Scene 3a–3b: the day grid. 3a: full bleed, no text. 3b: shrinks to the centre; question + labels appear. -->
+<section class="scrolly grid-scene" aria-label="The workday of 266 New York workers, one column per person, 4 am to 4 am">
 	<div class="graphic">
-		<div class="graphic-inner">
-			<div class="graphic-chart">
-				{#if loadError}
-					<p class="status">{loadError}</p>
-				{:else if data.length}
-					<LineChart
-						{data}
-						{measure}
-						{xDomain}
-						{highlightedYear}
-						{markers}
-						progress={drawProgress}
-						label="New York City"
-						yLabel="Percentage of job ads offering hybrid or remote work in NYC"
-						onhover={(d) => (hoverDate = d)}
-					/>
-				{:else}
-					<p class="status">Loading data…</p>
-				{/if}
+		<SceneQuestion text={SCENE_Q.grid} show={step === GRID_STEPS[0]} />
+		<div class="time-narr grid-narr">
+			<!-- the narration; the survey note arrives as the laptop lands -->
+			<div class="grid-beats" aria-live="polite">
+				{#each GRID_BEATS as b, k (k)}
+					<p class="grid-sub" class:active={gridIntroDone && gridBeat === k}>{@html b.html}</p>
+				{/each}
 			</div>
-			<!-- Step 2c graphic: ranked bars, narrow column left of the line chart -->
-			<div class="graphic-rank" aria-hidden={!showRank}>
-				{#if rank.length && selDate}
-					<BarRank
-						rows={rank}
-						highlight={CITY}
-						visible={showRank}
-						format={fmtPctBar}
-						domainMax={rankMax}
-						title="Rank by share of hybrid/remote job ads, major US cities"
-					/>
-				{/if}
-			</div>
+		</div>
+		<div class="grid-chart" class:inset={gridInset}>
+			{#if gridPeople.length}
+				<TimeGrid
+					people={gridPeople}
+					categories={gridCats}
+					groups={[
+						{ key: 'G1', label: 'WFH days', compare: 'WFH days', icon: asset('iso_figure.png'), laptop: true },
+						{ key: 'G2', label: 'Non-WFH days', compare: 'non-WFH days', icon: asset('iso_figure.png') }
+					]}
+					show={visShown(GRID_STEPS[0])}
+					labels={gridInset}
+					interactive={gridLive}
+					info={gridInfo}
+					focus={gridFocus}
+					mute={MUTE_OPTIONS[gridMute]}
+					label="Grid of 266 columns, one per New York worker, showing what each was doing in every 5 minutes of one workday (4 am at the bottom), 2020 to 2025; work-from-home days on the left, other workdays on the right, each sorted by work start time"
+				/>
+			{:else if timeError}
+				<p class="status">{timeError}</p>
+			{/if}
 		</div>
 	</div>
-
 	<div class="steps">
-		<!-- Steps 2c + 2d share one text column, so the 2c text stays up while 2d appears below it.
-		     The two .step divs are empty scroll triggers; data-offset 0.1: each starts near the top. -->
-		<div class="step-group">
-			<div class="group-text">
-				<p class="card-text" class:active={step === RANK_STEP || step === EXPLORE_STEP}>
-					Among major US cities, NYC ranks <span class="hl">4th</span> for the share of job ads offering remote work,
-					behind Boston, Washington and San Francisco.
-				</p>
-				<p class="card-text hint" class:active={step === EXPLORE_STEP}>
-					Move along the line to pick a month and watch the ranking. NYC was <span class="hl">last</span> in most
-					months of 2019 and 2022; since 2025 it has mostly ranked 4th or 5th.
-				</p>
-			</div>
-			<div class="group-steps">
-				<!-- Step 2c: adds the ranked bar chart -->
-				<div class="step trigger" data-offset="0.1"></div>
-				<!-- Step 2d: same graphic; long, so readers have time to explore -->
-				<div class="step trigger explore" data-offset="0.1"></div>
-			</div>
+		<!-- 3a: full bleed; 3b: inset; 3c–3g: one activity at a time; 3h: hover -->
+		{#each GRID_STEPS as k (k)}
+			<div class="step time-step" class:short={k > GRID_STEPS[1]} class:qbeat={k === GRID_STEPS[0]}></div>
+		{/each}
+	</div>
+</section>
+
+<!-- Scene 3c: time use on a workday. Layers: stacked bars (background), narration at the top, key at the bottom. -->
+<section class="scrolly time-scene" aria-label="How New York workers spend a workday, working from home versus away, 2020 to 2025">
+	<div class="graphic">
+		<div class="time-narr">
+			<p class="occ-lead">
+				On days they worked from home, New York workers commuted <span class="hl">about an hour less</span> and
+				exercised <span class="hl">about 16 minutes more</span>.
+			</p>
 		</div>
+		<div class="time-chart">
+			{#if timeGroups.length}
+				<TimeUseBars
+					groups={timeGroups}
+					activities={TIME_ACTS}
+					show={step >= TIME_STEP}
+					label="Average minutes per day by activity, New York City workers 2020 to 2025: worked from home that day versus worked only away from home"
+				/>
+			{:else if timeError}
+				<p class="status">{timeError}</p>
+			{/if}
+		</div>
+		<p class="dl-key occ-key">
+			Average minutes per day on a workday (bar = 24 hours), five boroughs, 2020–2025, weighted. One diary day per person:
+			these are different people, not the same person on two days. Source: American Time Use Survey via IPUMS.
+		</p>
+	</div>
+	<div class="steps">
+		<!-- 3: the bars grow in; hover for exact values -->
+		<div class="step time-step"></div>
 	</div>
 </section>
 
 <!-- Scene 5: Climax (5a): population change in the New York region ------------>
 <section class="scrolly scene5" aria-label="Population change by county in the New York region, 2020 to 2025">
 	<div class="graphic">
-		<div class="graphic-inner">
+		<!-- in the empty space left of the map (centred on phones) -->
+		<SceneQuestion text={SCENE_Q.map} show={step === MAP_Q} x="19%" />
+		<div class="graphic-inner vis" class:vis-hidden={!visShown(MAP_Q)}>
 			<div class="map-head">
 				<p class="map-label">
 					{#if showRent}
@@ -652,8 +804,9 @@
 	</div>
 
 	<div class="steps">
+		<div class="step q-step"></div>
 		<!-- Step 5a: map; scrolling moves the year 2020 → 2025 (establishes the graphic) -->
-		<div class="step" class:active={step === MAP_STEP}>
+		<div class="step" class:active={step === MAP_STEP} class:pre={step < MAP_STEP}>
 			<div class="step-text">
 				<p class="card-text">
 					New York City lost <span class="hl">4.4%</span> of its residents by 2022, then regained more than half of
@@ -1044,7 +1197,7 @@
 	}
 	/* 2b-i starts a little after the wall pins, so the figures stand alone first */
 	.occ-scene .steps {
-		padding: 75vh 0 40vh;
+		padding: 40vh 0 40vh;
 	}
 	.step.occ-step {
 		min-height: 0;
@@ -1067,6 +1220,14 @@
 			0 0 4px var(--pink-bg),
 			0 0 10px var(--pink-bg);
 	}
+	.occ-later {
+		opacity: 0;
+		transition: opacity 250ms ease;
+	}
+	.occ-later.show {
+		opacity: 1;
+		transition: opacity 500ms ease 900ms; /* the laptops take ~1.1 s to swipe in */
+	}
 	.occ-lead {
 		margin: 0;
 		font-size: clamp(1.2rem, 2vw, 1.6rem);
@@ -1082,12 +1243,137 @@
 		color: var(--ink-2);
 	}
 
+	/* ---- Scene 3: time use ------------------------------------------------------ */
+	.time-scene .steps {
+		padding: 60vh 0 50vh;
+	}
+	.step.time-step {
+		min-height: 0;
+		height: 120vh;
+		padding: 0;
+	}
+	.time-narr {
+		position: absolute;
+		top: 4vh;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(820px, calc(100% - 32px));
+		text-align: center;
+	}
+	.grid-scene .steps {
+		padding: 60vh 0 50vh;
+	}
+	/* 3a: the grid fills the screen edge to edge; 3b: it shrinks to ~80% of the screen, centred, with room for
+	   the question above and the hour labels on the left */
+	.grid-chart {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		transition:
+			top 1800ms cubic-bezier(0.45, 0, 0.2, 1),
+			right 1800ms cubic-bezier(0.45, 0, 0.2, 1),
+			bottom 1800ms cubic-bezier(0.45, 0, 0.2, 1),
+			left 1800ms cubic-bezier(0.45, 0, 0.2, 1);
+	}
+	.grid-chart.inset {
+		top: calc(4vh + 190px);
+		right: 10vw;
+		bottom: 6vh;
+		left: 10vw;
+	}
+	/* beat narration: all beats in one grid cell, the active one shown */
+	.grid-beats {
+		display: grid;
+	}
+	.grid-beats > p {
+		grid-area: 1 / 1;
+		margin: 0;
+		opacity: 0;
+		transition: opacity 300ms ease;
+	}
+	.grid-beats > p.active {
+		opacity: 1;
+		transition: opacity 400ms ease 200ms;
+	}
+	.grid-sub :global(b) {
+		font-weight: 700;
+	}
+	.grid-sub :global(.hl) {
+		color: var(--ink);
+		text-decoration-line: underline;
+		text-decoration-color: var(--green);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.2em;
+	}
+	/* the explanation waits until the question has gone */
+	.step.pre .step-text > :global(*) {
+		opacity: 0;
+	}
+	/* question beats: an empty step, about one screen of scrolling */
+	.step.q-step {
+		min-height: 0;
+		height: 150vh; /* first half: the question alone; second half: the visualization underneath */
+		padding: 0;
+	}
+	.step.time-step.qbeat {
+		height: 160vh;
+	}
+	/* the visualization waits for the second half of the question beat */
+	.vis {
+		transition: opacity 700ms ease;
+	}
+	.vis.vis-hidden {
+		opacity: 0;
+	}
+	.data-label,
+	.dl-key {
+		transition: opacity 400ms ease;
+	}
+	.data-label.hide,
+	.dl-key.hide {
+		opacity: 0;
+	}
+	.step.time-step.short {
+		height: 90vh;
+	}
+	/* the narration takes the title's place, so it reads as the main text */
+	.grid-sub {
+		justify-self: center;
+		max-width: 44em;
+		font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+		line-height: 1.4;
+		color: var(--ink);
+	}
+	.time-chart {
+		position: absolute;
+		top: calc(4vh + 110px);
+		bottom: 64px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(980px, calc(100% - 32px));
+	}
+
 	@media (max-width: 760px) {
 		.iso-bg {
 			padding: 12px 8px 36px;
 		}
 		.occ-lead {
 			font-size: 1.05rem;
+		}
+		.time-chart {
+			top: calc(4vh + 96px);
+			bottom: 110px;
+		}
+		.grid-sub {
+			font-size: 1rem;
+		}
+		.grid-chart.inset {
+			top: calc(4vh + 230px);
+			right: 12px;
+			bottom: 4vh;
+			left: 48px;
 		}
 
 		.narrative {

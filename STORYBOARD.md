@@ -39,6 +39,38 @@ Follows `CLAUDE.md` (audience, pacing, claims and evidence). Story structure: Fr
 
 ---
 
+## Narration guideline (Emily, Nov 29)
+
+- Write for the average New Yorker: plain, concrete, a little surprising; say what it means for a day, not what the
+  dataset is.
+- Lead with the key statistical difference and underline it in green (`<span class="hl">`): the number or the gap,
+  not the topic word. Name the activity in bold.
+- One idea per beat, one or two sentences. Hedge in plain words where the data is thin ("a hint rather than a
+  finding"), never with jargon.
+- Descriptions and comparisons only, no causal claims (CLAUDE.md).
+
+## Question beats (Emily, Nov 29; revised the same day)
+
+**Rule: text appears one beat ahead of the visualization, always.** Every scene opens with a **question beat** in
+three moments: (1) the question alone, large in the middle of the empty scene background; (2) halfway through the
+beat, the visualization fades in underneath it; (3) the next step removes the question (same motion as its entrance,
+reversed) and the explanation begins. Style (as Emily liked in 2a): black title, no shadow or glow, on a text box in the
+scene's solid background color (page color; pale pink in 2b), so it reads the same over the empty page and over the
+visualization (`SceneQuestion.svelte`). **Narrow box (all scenes):** sized to the words, at most 13 characters per line
+at the title size (and never wider than 80% of the screen), with tight padding, and placed in an empty part of the
+visualization wherever there is one (see the table). The scene's own labels and explanation text stay hidden until the question
+has gone.
+
+| Scene | Question | Shown over |
+|---|---|---|
+| 2a | What happened to working from home? | the isotype (2019), box inside the empty middle of the figure grid; the % / month label waits for 2a-i |
+| 2b | Who gets to work remotely? | the line-up, figures only (no labels yet); box at 14% of the height, in the empty wall above the figures; the top narration now starts with "These occupations rank highest…" |
+| 3 | How does remote work change our day? (shortened from "…the way we spend our time?" so the narrow box is 3 lines, not 5) | the full-bleed day grid, which sweeps in during the second half (beat 3a); the old title over 3b is gone |
+| 5 | Did New Yorkers leave the city? | the county map (2020, all neutral); box in the empty space left of the map (centred on phones) |
+
+Each question beat is one empty scroll step (150vh: half question alone, half with the visualization), except scene 3,
+where it is the full-bleed beat (160vh).
+
 ## Scene 0: Title page
 
 **Scene 0 (exposition), revised Nov 28 — awaiting review.** No kicker. Title block placed like the City Planner story's
@@ -92,16 +124,16 @@ Layout 2a (new style, see CLAUDE.md "Visual storytelling style"): isotype fills 
 the middle; narrative (dark text, no box; key phrase underlined in green) rests above the centre; data label (% and month)
 centred under it, with a gap. Layout 2b: full-screen pink wall of horizontal rule lines (one per percentage point, labelled every 5% on the right;
 the top line is 25% in 2b-i, 30% in 2b-ii), cutout figures standing on the 0% line, narration (two short lines, no list, the same for the whole scene)
-at the top, right above the top line. Layout 2c–2d: three columns, step 2c bars (narrow, left) | NYC line chart
+at the top, right above the top line. Layout 2c–2d (**archived Nov 28**, code in `archive/scene-2c-2d-city-rank.md`): three columns, step 2c bars (narrow, left) | NYC line chart
 (centered on screen) | step text (right).
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
 | 2a-i … 2a-vii | **Isotype** (`IsoPeople.svelte`): 100 copies of one cutout-figure image (`static/iso_figure.png`) = 100 NYC job ads, in even, complete rows around a centred empty space (desktop e.g. 15 × 9 minus a 7 × 5 hole; phones: rows above and below a full-width band). Figures with a pink laptop in front = remote or hybrid = monthly `Percent`, rounded **down** to whole figures, in a fixed shuffled order. Data label (centre, under the narrative): "16.6%" / "Jan 2024". Key (bottom): "1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid". | One beat per step (narration below). | Each step scrolls through its own months (progress-driven); longer stretches get taller steps. 2a-i establishes the graphic. |
-| 2b-i | **Occupation line-up** (`OccLineup.svelte`): ranks 6–10 of the top 10 US occupations by `Remote_Share_Pct`, one white cutout per occupation (`static/images/`), large. Each figure stands on the 0% line and its height = its remote share, so the top of the cutout lands on its % on the rule lines behind. Reading above each head in green (`--green`, as the % in 2a), same size as the titles. Under the feet, in a fixed-width slot (same for every occupation): the rank (medium, grey, like "in"/"since") and the occupation title in bold, the full SOC minor-group name from the data (`Occupation` column), not abbreviated; below it, on two lines, "**9.3%** in **2019**" and "**↑ 3** since **2019**" (2019 share; change in rank = 2019 rank − rank, ↑ up / ↓ down / "– same rank as 2019"; numbers bold, words medium, like the outfit credits in the reference photo). Note: the current rank is for the whole period (Jan 2019–Aug 2026 average), which includes 2019; the 2019 rank (of 95) shows on hover. Each figure holds a pink laptop (lid only, white dot), rotated/skewed into perspective per figure (all ten measured from Emily's two mockups). The wall runs 0–25% and fills the screen. Key: "Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)". | Across the US, the occupations ranked 6th to 10th offered remote or hybrid work in 17–21% of job ads. | Establishes the line-up, built up as it scrolls (150vh step, starting ~75vh after the wall pins): on the way in, figures only; on reaching the step, rank + title flip up like flashcards, left to right; ~45vh later, the laptops swipe in from the left edge to their places, and the remote share (green, as the % in 2a) and the 2019 line flash up. Scrolling back reverses it. |
+| 2b-i | **Occupation line-up** (`OccLineup.svelte`): ranks 6–10 of the top 10 US occupations by `Remote_Share_Pct`, one white cutout per occupation (`static/images/`), large. Each figure stands on the 0% line and its height = its remote share, so the top of the cutout lands on its % on the rule lines behind. Reading above each head in green (`--green`, as the % in 2a), same size as the titles. Under the feet, in a fixed-width slot (same for every occupation): the rank (medium, grey, like "in"/"since") and the occupation title in bold, the full SOC minor-group name from the data (`Occupation` column), not abbreviated; below it, on two lines, "**9.3%** in **2019**" and "**↑ 3** since **2019**" (2019 share; change in rank = 2019 rank − rank, ↑ up / ↓ down / "– same rank as 2019"; numbers bold, words medium, like the outfit credits in the reference photo). Note: the current rank is for the whole period (Jan 2019–Aug 2026 average), which includes 2019; the 2019 rank (of 95) shows on hover. Each figure holds a pink laptop (lid only, white dot), rotated/skewed into perspective per figure (all ten measured from Emily's two mockups). The wall runs 0–25% and fills the screen. Key: "Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)". | Across the US, the occupations ranked 6th to 10th offered remote or hybrid work in 17–21% of job ads. | Establishes the line-up (narration line 2, "These occupations rank highest…", appears as the laptops land), built up as it scrolls (150vh step, starting ~75vh after the wall pins): on the way in, figures only; on reaching the step, rank + title flip up like flashcards, left to right; ~45vh later, the laptops swipe in from the left edge to their places, and the remote share (green, as the % in 2a) and the 2019 line flash up. Scrolling back reverses it. |
 | 2b-ii | One long step (progress-driven, ~330vh). On entering, the scale shrinks to 0–30% (the 30% line takes the place of the 25% line); then ranks 5, 4, 3, 2, 1 swipe in from the left **one at a time** (about every 50vh), each pushing the figures already standing to the right. The row is wider than the screen, so the last figures are cut off at the right edge (like the reference photo); neighbours overlap slightly. | Lawyers and judges lead (28.1%); the top five range from 24.1% to 28.1%. | Adds ranks 1–5 (animated). |
-| 2c | NYC line chart (fully drawn from the start; March 2020 marker), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
-| 2d | Same graphic as 2c. The 2c text stays; the 2d text appears just below it (2c and 2d share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2c. |
+| ~~2c~~ (archived) | NYC line chart (fully drawn from the start; March 2020 marker), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
+| ~~2d~~ (archived) | Same graphic as 2c. The 2c text stays; the 2d text appears just below it (2c and 2d share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2c. |
 
 Text style: plain text on the page (no box), regular weight; the key phrase is underlined in green.
 History: the original step 2a ("What this line measures") was removed on Nov 7; the line step is now
@@ -152,12 +184,12 @@ Nov 28 and written into the summary CSV (computed from the same source sheet; re
 Top 10 in 2019: Lawyers 4th, Math science 8th, Media 2nd, Computer 11th, Advertising 5th, Business operations 6th,
 Social scientists 7th, Financial specialists 18th, Wholesale sales reps 3rd, Legal support 32nd.
 
-**Narration, step 2c.** Status: **REVISED per Emily's markup — awaiting review**
+**Narration, step 2c.** Status: **ARCHIVED (Nov 28)**
 
 > Among major US cities, NYC ranks <u>4th</u> for the share of job ads offering remote work, behind Boston,
 > Washington and San Francisco.
 
-**Narration, step 2d.** Status: **NEW (Nov 8) — awaiting review**
+**Narration, step 2d.** Status: **ARCHIVED (Nov 28)**
 
 > Move along the line to pick a month and watch the ranking. NYC was <u>last</u> in most months of 2019 and
 > 2022; since 2025 it has mostly ranked 4th or 5th.
@@ -188,21 +220,91 @@ Wording checks: "after COVID" is timing only (after 2020), not a cause. Step 2b 
 
 ---
 
-## Scene 3: Rising action: office building market decline
+## Scene 3: Rising action: a work-from-home day, minute by minute
+
+Data: `static/atus_demographics_outputs/02_group_summary.csv` (American Time Use Survey via IPUMS; five boroughs,
+2020–2025; weighted means; script `atus_demographics_g1_g2.R`; notes `atus_remote_work_time_use_notes.md`).
+Groups: **G1 worked from home** = did some paid work at home on the diary day (130 people; 110 fully, 20 partly);
+**G2 worked away** = worked that day, none of it at home (136 people). Not "remote work capability": the survey
+records where people worked on one day.
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
-| 3 | **TBD**: chart of office vacancy and rent | Office building market decline | **TBD** |
+| 3a | **Day grid, full bleed** (`TimeGrid.svelte`, canvas): 266 columns, one per person, no gutter, filling the whole screen; WFH days (130) on the left, non-WFH days (136) on the right, a hairline between them; each group sorted by work start time. 288 rows = 5-minute slots, **4 am at the bottom**, rising to 4 am the next day at the top; each cell = the activity that filled most of those 5 minutes. **No text, no legend.** | (visual hook) | Columns sweep in from left to right. |
+| 3b | Same grid shrinks to the centre (about 80% of the screen: 17vh top, 7vh bottom, 10vw each side) over 1.8 s (half the earlier speed). The question and a two-sentence explanation of the survey appear above; the groups are shown as the scene 2a cutout figure (no text label; screen readers get "WFH days (130)" / "Non-WFH days (136)"), and a pink laptop swipes in from the left edge of the screen to the WFH figure; hour labels (4 am … 4 am, bottom to top) fade in after the shrink. Colours: **Night** scheme (COLOR.md "Day grid"). **Hover (from 3h on):** every cell of the hovered activity in the hovered group (WFH or non-WFH only) stays in colour; everything else dims. A short label gives the activity, what it covers, the group's weighted daily average ("2 h 43 min average") and a plain comparison ("About 20 minutes more than non-WFH days": raw difference, rounded to 5 min, or to 15 min above an hour; "About the same" under 5 min). No legend yet (later beat). | How does remote work change your time spending? | The grid shrinks; labels fade in. |
+| 3c | Same grid; **work in white**, every other activity in one muted color (`mute`, default deep indigo `#2f2a4a`; options in COLOR.md). Colors cross-fade between beats (0.6 s). No hover. | Both groups start around 8:30 am on weekdays, but WFH days run later (to about 6 pm vs 5 pm), with a little less work overall (7 h 15 min vs 7 h 45 min). | Work turns white, the rest turns indigo. |
+| 3d | **Commute** in white (biggest change). | Commute: 1 h 11 min on non-WFH days vs 11 min on WFH days, about an hour back every day. | Highlight moves to commute. |
+| 3e | **Housework and cooking** in white. | About half an hour more on WFH days: 1 h 17 min vs 47 min. | Highlight moves. |
+| 3f | **Sleep** in white. | About 25 minutes less sleep on WFH days (8 h 7 min vs 8 h 33 min), but the gap disappears after controls. | Highlight moves. |
+| 3g | **Caring for others** in white. | 36 min vs 15 min, mostly children at home; too few people to be sure. | Highlight moves. |
+| 3h | Full colors again; **hover is live**. | Hover over the grid to compare any activity. | Colors return; hover on. |
+| 3i | **Vertical stacked bars** (`TimeUseBars.svelte`), one per group, each 24 hours (1,440 min) tall, hour grid 0–24 h. Segments bottom → top: Sleep, Work, Commute, Housework and cooking, Caring for others, Sports and exercise, Relaxing and leisure, Everything else (= 1,440 − the rest: eating, shopping, personal care, other travel …). Same activities joined between the bars by faint bands. Minutes printed inside segments that fit; names (and "X vs Y min" for thin segments) to the right. Hover: exact values for both groups, the activity highlighted in both bars. Colors: neutrals for sleep / work / everything else; pink commute, yellow housework, violet care, green sports, blue leisure (light blue `#2ab0e8` since Nov 28, to match 3b; validated with the dataviz palette script: CVD and normal-vision separation pass; pink/yellow below 3:1 on the page, relieved by labels). | On work-from-home days, New York workers commuted about an hour less and exercised about 16 minutes more. | Bars grow in from the baseline; names and values fade in. |
 
-Data: office vacancy and rent data (**not yet in `static/`**).
+**Draft narration, 3i (bars).** Status: **DRAFT — awaiting review**
 
-**Draft narration.** Status: **DRAFT — placeholder until the data is loaded**
+> On days they worked from home, New York workers commuted <u>about an hour less</u> and exercised <u>about 16 minutes more</u>.
 
-> [Placeholder] This scene looks at New York's office buildings through vacancy and rent. Numbers and
-> wording will be written after the office vacancy and rent data is loaded and checked.
+Evidence (minutes per day, G1 vs G2): commute 10.9 vs 70.8 (−59.8 raw; about −50 after controls, holds); sports and
+exercise 20.0 vs 4.0 (+16.0 raw; about +18 after controls, holds; 32% vs 8% exercised). Other segments are shown
+but not claimed: housework 77 vs 47 and leisure 163 vs 142 are borderline after controls, care 36 vs 15 not
+significant, work 435 vs 465 and sleep 487 vs 513 no difference after controls (notes, "Earlier preliminary
+findings"). Note: the leisure figure in the CSV (163 vs 142) is newer than the 142 vs 125 in the reference table.
 
-**Evidence:** none yet. The claim "decline" must be checked against the relevant years before any
-numbers are written.
+**Narration, 3a–3b.** Status: **DRAFT (Nov 29)** — 3a: no text. 3b: the question "How does remote work change your time
+spending?" shows while the grid shrinks; when the pink laptop lands on the WFH figure (about 3 s in), the survey note
+replaces it in the same spot, and the title stays off for the rest of the scene. + "The American Time Use Survey asks people to recount one day, minute by minute. Each column is one New York
+worker's day, recorded between 2020 and 2025." (Emily, Nov 29; checked: all 266 diaries are from 2020–2025, one per
+person — 2020: 42, 2021: 55, 2022: 59, 2023: 44, 2024: 28, 2025: 38; none from mid-March to early May 2020, when the
+survey paused. ATUS: Census Bureau phone interview for BLS, one person per household, about the previous day from 4 am.)
+Hover label typography follows the 2b labels: large bold activity name; the rest one size, two styles (numbers bold
+ink, words medium grey). Next: beats that highlight categorical differences (e.g. the commute band just below Group 2's work block),
+then a beat that adds the legend. Group labels: Emily's mockup had "WFH days" twice; the right group is
+"Non-WFH days" (worked that day, none of it at home).
+
+**Narration, 3c–3h.** Status: **DRAFT (Nov 29) — awaiting review.** Order: work first, then the other activities from the
+biggest to the smallest raw change (minutes, WFH − non-WFH): commute −60, housework +31, sleep −26, care +21. Next in
+line if a beat is added: leisure +21 and sports +16 (sports is one of only two gaps that hold after controls, with
+commute). Work timing: medians of weekday diaries in `05_timeline_slots.csv` (unweighted): first work slot 8:30 vs
+8:24 am, last work slot 6:00 vs 5:00 pm (notes, weighted: start ~8:45 for both, end 6:41 vs 5:16 pm).
+Revised Nov 29 (Emily's script; bold = activity, <u>underline</u> = the key difference, in green on the page):
+> 3b: The American Time Use Survey asks participants to recount how they spent one day, minute by minute. Each column is one New Yorker's workday, recorded between 2020 and 2025.
+> 3c: New Yorkers love to **work**: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. When they work on weekends, WFH is mostly a short session. TL;DR: <u>30 minutes less work</u> on WFH days (7 h 15 min vs 7 h 45 min).
+> 3d: The biggest change: the **commute**. Days away from home cost <u>1 h 11 min</u> of travel; on WFH days, just 11 minutes. That's about an hour back, every day.
+> 3e: WFH days also allow <u>half an hour more</u> **housework and cooking**: 1 h 17 min vs 47 min.
+> 3f: **Sleep** barely differs (8 h 7 min vs 8 h 33 min), and WFH workers don't sleep in: on weekdays both wake around 7 am. They <u>go to bed later</u>, though: about 11:10 pm vs 10:30 pm.
+> 3g: Time **caring for others**, mostly children at home, more than doubles: <u>36 minutes vs 15</u>.
+
+Edits to Emily's script, for accuracy: 3c "TLDR: remote work grants you 30 minutes less work" → "TL;DR: 30 minutes less work on
+WFH days" (a description, not a cause; and the gap comes from weekend WFH days, see evidence). 3f Emily asked whether
+WFH workers wake later: checked, they don't on weekdays (median first awake slot 7:00 am in both groups; means 7:07 vs
+6:53), but they go to bed later (median start of the night's sleep 11:12 pm vs 10:30 pm; weekday diaries, unweighted,
+`05_timeline_slots.csv`); so the sentence says that. The sleep gap also disappears after controls ("barely differs").
+3g: the "too few people to be sure" hedge was removed in Emily's script; care is not significant after controls (notes).
+
+Evidence for 3c (from `05_timeline_slots.csv`, unweighted medians/means): weekday last work slot 6:00 vs 5:00 pm;
+weekday non-work time inside the work span 60 vs 30 min (median), interruptions 1.40 vs 1.05 per day (mean),
+activity changes 15.0 vs 13.6 per day (mean); weekend workdays: 75% of WFH ones have under 4 h of work (median
+1 h 56 min) vs 10% of non-WFH ones (median 8 h 2 min). "30 minutes less" = weighted means over all 266 days
+(434.7 vs 465.2 min); on weekdays alone WFH days have about as much work or more.
+> 3h: Hover over the grid to compare any activity.
+
+Hover comparisons are raw differences only (Emily: concise). Work's description depends on the group: WFH days
+"Paid work, main or second job, mostly at home." (85% of WFH-day work minutes were at home, weighted; the other 15% is
+the 20 partly-at-home days) and non-WFH days "Paid work, main or second job, away from home." Which gaps hold after controls, for the narration (from `atus_remote_work_time_use_notes.md`; averages = weighted means in `02_group_summary.csv`,
+WFH vs non-WFH): commute 11 vs 71 min ("about an hour less … the clearest difference", holds after controls);
+sports 20 vs 4 min ("32% vs 8% exercised", holds after controls); housework and cooking 77 vs 47 min ("about half an
+hour more; borderline after controls"); care 36 vs 15 min ("mostly time with children at home, too few people to be
+sure"; 29 of the 36 min are household children); leisure 163 vs 142 min ("about 20 minutes more; borderline"); work
+435 vs 465 min and sleep 487 vs 513 min ("less on WFH days, but no real gap after controls"); eating 61 vs 62 min
+("about the same"); everything else: no insight. Controls = age, sex, self-employment, full time, weekday, industry,
+year.
+
+Data, 3a–3b: `static/atus_demographics_outputs/05_timeline_slots.csv` from `atus_timeline_slots.R` (Final Project). The
+file on the page was produced with the same rules in Python on Nov 28 (sample and groups match
+`01_persons_g1_g2.csv`: 266 people, same G1/G2 and work minutes); re-run the R script to replace it.
+Includes all 266 workdays (84 weekends), per Emily's choice.
+
+Earlier plan for scene 3 (office vacancy and rent) is parked; no data loaded.
 
 ---
 

@@ -99,3 +99,69 @@ const divColor = scaleDiverging([-changeMax, 0, changeMax], interpolatePiYG).cla
 
 Legend: "% decrease" / "% increase" at the ends, a dark tick at 0, numbers −8 / 0 / +8. The legend
 gradient is sampled from the same d3 scale (Lab), so it matches the map exactly.
+
+---
+
+# Color: day grid (scene 3a–3b)
+
+Status: **decided — B. Night** (Emily, Nov 28; `GRID_DEFAULT = 'b'` in `NewYorkerStory.svelte`). The other
+schemes stay in the code for comparison: `?grid=a|b|c|d` in the page URL. Preview of all four: `docs/grid_schemes.png`.
+
+## 1. The variable
+
+| | |
+|---|---|
+| Variable | What a person was doing in a 5-minute slot (activity category) |
+| Data type | **Qualitative** (unordered categories) |
+| Scale family | **Categorical**: one distinct color per category, no order implied |
+| Categories | 9: sleep, work, commute, housework and cooking, caring for others, sports and exercise, relaxing and leisure, eating, everything else ("other travel" shares the everything-else color: ten hues are too many to tell apart, and the dataviz rule is to fold past eight) |
+
+## 2. Rules (same method as the choropleth above)
+
+1. **Every pair is checked, not just neighbours.** In a gutterless grid any two categories can touch, so the
+   worst pair over all 36 pairs is what counts (OKLab ΔE ×100; Machado simulation for colour-blind views).
+2. **Targets.** Normal vision ≥ 15 for every pair (below that, even full-colour readers confuse them).
+   Colour-blind views ≥ 8 is the goal; 6–8 is allowed only with a second cue (legend + hover, which come in a
+   later beat).
+3. **Big neutral fields, small accents.** Sleep and work fill most of the grid, so they get quiet colours that
+   differ by lightness; the smaller activities get the saturated hues, so differences between the two groups
+   (commute, exercise, housework, care) are what the eye finds.
+4. **Contrast.** Several hues are below 3:1 against the page (pink, yellow, light blue). They are fills that
+   touch each other, not text; the legend and hover carry the labels.
+
+## 3. Candidate schemes
+
+| | Sleep | Work | Commute | Housework | Care | Sports | Leisure | Eating | Everything else | Worst pair ΔE: normal / deutan / protan / tritan |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A. Story** | `#cbb6c0` | `#7d7278` | `#e46a9e` | `#f2a600` | `#6a4ce2` | `#0f7a43` | `#2ab0e8` | `#c0392b` | `#f3ecef` | 15.0 / 6.9 / 7.0 / 7.5 |
+| **B. Night** (in use) | `#2f2a4a` | `#c6bcc2` | `#e46a9e` | `#f2a600` | `#8a63f0` | `#1f9d55` | `#2ab0e8` | `#b02a1a` | `#f5eff2` | 15.3 / **9.7** / **9.8** / **10.1** |
+| **C. Okabe–Ito** | `#cbc2c7` | `#0072b2` | `#d55e00` | `#e69f00` | `#cc79a7` | `#009e73` | `#56b4e9` | `#f0e442` | `#faf8f9` | 15.0 / 7.6 / 9.5 / 8.5 |
+| **D. Focus: commute** | `#e9e1e5` | `#b3a7ad` | `#d6246e` | `#ddd4d9` (all other activities) | | | | | | not categorical (one accent) |
+
+- **A. Story**: the page's pink/green family; sleep and work in warm greys. Passes normal vision; the
+  colour-blind worst pairs (sports–eating, work–commute) sit in the 6–8 band, so it needs the legend/hover cue.
+- **B. Night**: sleep in deep indigo, work in light grey, so the day reads as a lit band against the night and
+  the rhythm (when people wake, work, go to bed) is the first thing you see. **Most colour-blind-robust**
+  (every pair ≥ 9.7 in all four views). Strongest visual, but the dark field dominates the page.
+- **C. Okabe–Ito**: the standard colour-blind-safe palette (Okabe & Ito 2008) with neutral sleep. Work becomes a
+  strong blue block, which competes with the accents.
+- **D. Focus: commute**: not a categorical scheme; everything grey except commute, as an example of a
+  narration beat that highlights one category (e.g. "the commute band only exists on non-WFH days").
+
+**Story beats (3c–3g): focus + mute.** One activity in white (`#ffffff`), everything else in a single muted
+color, cross-fading between beats. White on the mute color is far above 10:1 contrast for every option, and
+because only two colors are on screen, colour vision does not matter for these beats. Options (`?mute=a|b|c`,
+preview `docs/grid_mute_options.png`):
+
+| | Mute color | Note |
+|---|---|---|
+| **a. Night indigo** (default) | `#2f2a4a` | the Night scheme's sleep color, so the beats read as "the night closes in" around one activity |
+| b. Plum | `#4a2840` | warmer, ties to the page's pink family |
+| c. Charcoal | `#34313a` | most neutral; white reads as pure light |
+
+**Hover highlight (3h).** Hovering a cell keeps that activity in that group at full colour and dims everything
+else to 16% opacity over a backdrop chosen by the highlighted colour's luminance: a dark backdrop (`#1f1a2e`)
+behind light activities (work, everything else, leisure …), the page colour behind dark ones (sleep), so the
+highlighted cells always stand out.
+
+Checked with the dataviz palette validator's math (`validate_palette.js`, deltaE over all pairs).
