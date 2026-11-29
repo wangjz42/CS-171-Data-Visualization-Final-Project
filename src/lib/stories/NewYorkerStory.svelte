@@ -6,6 +6,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
+
+	// onswitch: the landing page's hand-off to the other story (4b's "urban planner's story" choice)
+	let { onswitch }: { onswitch?: () => void } = $props();
 	// Emily's styles; every element rule is scoped to .ny-story (see app.css) so they don't reach the other story.
 	import '../../app.css';
 	import { csv } from 'd3';
@@ -14,6 +17,9 @@
 	import SceneQuestion from '#lib/components/SceneQuestion.svelte';
 	import TimeGrid, { type GridPerson, type GridCategory, type GridInfo, type GridBlock, type GridBars } from '#lib/components/TimeGrid.svelte';
 	import IsoPeople from '#lib/components/IsoPeople.svelte';
+	import ProfileForm from '#lib/components/ProfileForm.svelte';
+	import ProfileReport from '#lib/components/ProfileReport.svelte';
+	import { buildReport, EMPTY_PROFILE, MIN_N, OPTIONS, rowKey, type Profile, type ReportRow, type ReportTables } from '#lib/report.js';
 
 	// Scene 0 (exposition): the question this story answers, about everyday life in New York.
 	const QUESTION = 'Has remote work made life in New\u00a0York better?'; // no break inside "New York"
@@ -64,6 +70,8 @@
 	const OCC_Q = 8;
 	const OCC_STEPS = [9, 10];
 	const GRID_STEPS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
+	// scene 4: 4a the questionnaire ("Who are you?"), 4b the report (an A4 sheet that scrolls past)
+	const REPORT_STEPS = [25, 26];
 	// A question beat has two halves (progress through its step): first the question alone on the empty background,
 	// then the visualization appears underneath it. The next step removes the question and the explanation begins.
 	// Scene 3's question beat is GRID_STEPS[0] (the grid comes in full bleed under it).
@@ -165,6 +173,62 @@
 	);
 	// 2b is one long step: as it scrolls, ranks 5, 4, 3, 2, 1 join the line-up one at a time.
 	let occProgress = $state(0);
+
+	// ---- Scene 4: "Your NYC Remote Work Report" -------------------------------------------------------------
+	// The viewer's answers (4a) pick rows of the report tables (static/wfh_report/, ACS 2024, NYC; made by
+	// scripts/prepare_report_web.py from wfh_profile_report_data.R) and fill the statements of the sheet (4b).
+	let profile: Profile = $state({ ...EMPTY_PROFILE });
+	let reportTables: ReportTables | null = $state(null);
+	let reportError = $state('');
+	const report = $derived(reportTables ? buildReport(profile, reportTables) : null);
+	// the photo follows the answer to "Sex" (Emily's isotypes)
+	const reportPhoto = $derived(
+		asset((profile.sex === 'Female' ? 'images/women isotype.png' : profile.sex === 'Male' ? 'images/men isotype.png' : 'iso_figure.png') as 'iso_figure.png')
+	);
+	// a remote worker holds the pink laptop: Emily's layer over the figure, in 4a and 4b (Nov 29)
+	const reportOverlay = $derived(profile.remote === 'yes' ? asset('images/remote png.png' as 'iso_figure.png') : null);
+
+	// After the report (Emily, Nov 29): 1) a random profile: random answers to the seven questions. The five
+	// survey answers are drawn among the combinations at least MIN_N people in the survey match exactly (121 of the
+	// 3,900 possible), so the random report is one the survey can describe; borough and remote are drawn freely.
+	// Then back to the top of the sheet. 2) the urban planner's story: back to the landing page's first step with
+	// "Urban Planner" chosen.
+	const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+	const fullProfiles = $derived.by(() => {
+		const t = reportTables as ReportTables | null; // (TS narrows the $state(null) to null here)
+		return t ? [...t.odds.values()].filter((r) => !r.key.includes('Any') && r.n >= MIN_N).map((r) => r.key) : [];
+	});
+	function randomProfile() {
+		const now = [profile.age, profile.sex, profile.household, profile.education, profile.industry].join('|');
+		const keys = fullProfiles.filter((k) => k !== now);
+		const [age, sex, household, education, industry] = keys.length
+			? pick(keys).split('|')
+			: [pick(OPTIONS.age), pick(OPTIONS.sex), pick(OPTIONS.household), pick(OPTIONS.education), pick(OPTIONS.industry)];
+		profile = { age, sex, household, education, industry, borough: pick(OPTIONS.borough), remote: pick(['yes', 'no']) };
+		if (reportStepEl) {
+			const top = window.scrollY + reportStepEl.getBoundingClientRect().top - vh * 0.5 + 2;
+			window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		}
+	}
+	function toPlanner() {
+		if (onswitch) onswitch();
+		else location.href = `${location.pathname}#urban-planner`; // opened on its own: the landing page reads the hash
+	}
+
+	// 4b: the sheet is taller than the screen; scrolling the beat moves it up until its foot is in view
+	let vh = $state(800);
+	let sheetH = $state(0);
+	const SHEET_GAP = 32; // px of page above and below the sheet
+	const sheetOverflow = $derived(Math.max(0, sheetH + 2 * SHEET_GAP - vh));
+	const reportStepH = $derived(vh * 0.5 + sheetOverflow); // one scroll module, plus the sheet's overflow
+	// how far the reader has scrolled into 4b (px), read from the step itself on scroll (its height changes with the
+	// sheet, so Scrollama's cached progress is not used here)
+	let reportStepEl: HTMLDivElement | undefined = $state();
+	let reportScrolled = $state(0);
+	const onReportScroll = () => {
+		if (reportStepEl) reportScrolled = vh * 0.5 - reportStepEl.getBoundingClientRect().top;
+	};
+	const sheetShift = $derived(Math.min(sheetOverflow, Math.max(0, reportScrolled - vh * 0.15)));
 	// 2a builds up as it scrolls: figures only on the way in; rank + title on reaching the step; then laptops,
 	// the remote share and the 2019 line.
 	let occBuild = $state(0);
@@ -481,6 +545,37 @@
 			const mu = new URLSearchParams(location.search).get('mute');
 			if (mu && MUTE_OPTIONS[mu]) gridMute = mu;
 
+			// scene 4 report tables: loaded in the background (about 11 MB), so the story does not wait for them
+			(async () => {
+				try {
+					const NAMES = ['report_wfh_odds', 'report_commute', 'report_borough', 'report_newcomer_share', 'report_newcomer_origin', 'report_home_money'] as const;
+					const [odds, commute, borough, newcomer, origin, money, states] = await Promise.all([
+						...NAMES.map((n) => csv(asset(`wfh_report/${n}.csv` as 'iso_figure.png'))),
+						csv(asset('wfh_report/report_newcomer_states.csv' as 'iso_figure.png'))
+					]);
+					if (cancelled) return;
+					const toMap = (rows: Record<string, string | undefined>[]) =>
+						new Map<string, ReportRow>(
+							rows.map((r) => [
+								rowKey(r.measure!, r.key!),
+								{ measure: r.measure!, key: r.key!, est: +r.est!, moe: +r.moe!, n: +r.n!, n_yes: r.n_yes === 'NA' ? NaN : +r.n_yes! }
+							])
+						);
+					reportTables = {
+						odds: toMap(odds),
+						commute: toMap(commute),
+						borough: toMap(borough),
+						newcomer: toMap(newcomer),
+						origin: toMap(origin),
+						money: toMap(money),
+						states: states.map((r) => ({ place: r.origin_place!, pct: +r.share_of_newcomers_pct! }))
+					};
+				} catch (e) {
+					reportError = 'Could not load the report tables from static/wfh_report/ (run scripts/prepare_report_web.py).';
+					console.error(e);
+				}
+			})();
+
 			// Scrollama is browser-only: import and call it inside onMount.
 			const { default: scrollama } = await import('scrollama');
 			if (cancelled) return;
@@ -515,15 +610,20 @@
 </script>
 
 <!-- Page title and description live on the landing page (src/routes/+page.svelte). -->
+<svelte:window bind:innerHeight={vh} onscroll={onReportScroll} />
 <div class="ny-story">
 
 <!-- Scene 0: Title page ------------------------------------------------------->
 <header class="title-page">
 	<div class="title-inner">
 		<h1>{QUESTION}</h1>
+		<!-- intro (Nov 29): background (the job-ad numbers, scene 1) and the questions scenes 2–3 answer -->
 		<p class="subtitle">
-			In 2019, less than <span class="num">1 in 20</span> New York job ads offered remote or hybrid work; today,
-			about <span class="num">1 in 5</span> do.
+			Before COVID, fewer than <span class="num">1 in 20</span> New York job ads offered remote or hybrid work.
+			Today, about <span class="num">1 in 5</span> do. For many New Yorkers, the workday has quietly moved to the
+			kitchen table and the couch. But who actually gets that option, and what do they do with the hour the commute
+			used to take? From job ads to a single day, minute by minute, here is who works from home, and who comes out
+			ahead.
 		</p>
 	</div>
 	<!-- Title animation: scroll to activate and scroll past. TBD (design later). -->
@@ -660,6 +760,31 @@
 	</div>
 </section>
 
+<!-- Scene 4: your report. 4a: "Who are you?" (the questionnaire, Emily's sketch). 4b: the report, an A4 sheet in the
+     manner of a résumé / fashion one-sheet, slides up over the form and scrolls past. -->
+<section class="scrolly report-scene" aria-label="Your New York remote work report">
+	<div class="graphic">
+		<ProfileForm bind:profile photo={reportPhoto} overlay={reportOverlay} show={step >= REPORT_STEPS[0] - 1 && step < REPORT_STEPS[1]} />
+		<div class="sheet-slot" class:in={step >= REPORT_STEPS[1]} aria-hidden={step < REPORT_STEPS[1]}>
+			<div class="sheet-move" style:transform={`translateY(${-sheetShift}px)`} bind:clientHeight={sheetH}>
+				{#if report}
+					<ProfileReport {report} {profile} photo={reportPhoto} overlay={reportOverlay} />
+					<nav class="next" aria-label="What next">
+						<button type="button" onclick={randomProfile}>See a random profile</button>
+						<button type="button" onclick={toPlanner}>Go to the urban planner's story <span aria-hidden="true">→</span></button>
+					</nav>
+				{:else}
+					<p class="status">{reportError || 'Loading your report…'}</p>
+				{/if}
+			</div>
+		</div>
+	</div>
+	<div class="steps">
+		<div class="step rep-step"></div>
+		<div class="step rep-step" style:height={`${reportStepH}px`} bind:this={reportStepEl}></div>
+	</div>
+</section>
+
 <footer class="sources">
 	<p>
 		Data: share of new job ads explicitly offering hybrid or fully remote work, from Hansen, Lambert, Bloom,
@@ -681,7 +806,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 24px;
-		background: var(--pink-bg); /* step 0: pink */
+		background: #aeb7c0; /* scene 0: the Okabe–Ito work grey (Emily, Nov 29; was the pink) */
 	}
 	.title-inner {
 		width: 100%;
@@ -701,7 +826,7 @@
 		margin-top: 32px;
 		font-size: clamp(1.1rem, 1.8vw, 1.35rem);
 		line-height: 1.5;
-		color: var(--ink-2);
+		color: #3a3236; /* 6.1:1 on the grey */
 	}
 	@media (max-width: 560px) {
 		.subtitle {
@@ -861,7 +986,7 @@
 	}
 	/* scene 0: the two shares in the highlight green */
 	.subtitle .num {
-		color: var(--green);
+		color: #0b5e33; /* a deeper green: 3.9:1 on the grey, bold */
 		font-weight: 700;
 	}
 	/* ---- Scene 2: occupations line-up -------------------------------------- */
@@ -931,6 +1056,70 @@
 		width: calc(100% - 32px);
 		justify-content: center;
 		color: var(--ink-2);
+	}
+
+	/* ---- Scene 4: your report -------------------------------------------------------- */
+	.report-scene .graphic {
+		overflow: hidden;
+	}
+	.report-scene .steps {
+		padding: 50vh 0 50vh; /* scene change: one module held, then the slide (scroll module) */
+	}
+	.step.rep-step {
+		min-height: 0;
+		height: 50vh;
+		padding: 0;
+	}
+	/* the sheet: A4, as wide as fits (at most 760px), slides up over the form */
+	.sheet-slot {
+		position: absolute;
+		left: 50%;
+		top: 32px;
+		width: min(760px, calc(100vw - 32px));
+		translate: -50% 0;
+		transform: translateY(110vh);
+		transition: transform 900ms cubic-bezier(0.3, 0, 0.2, 1);
+		pointer-events: none;
+	}
+	.sheet-slot.in {
+		transform: none;
+		pointer-events: auto;
+	}
+	.sheet-move {
+		will-change: transform;
+	}
+	/* after the sheet: two choices (Emily, Nov 29) */
+	.next {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px 16px;
+		margin-top: 28px;
+	}
+	.next button {
+		font: inherit;
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--ink);
+		background: transparent;
+		border: 1.5px solid var(--ink);
+		border-radius: 999px;
+		padding: 10px 20px;
+		cursor: pointer;
+		transition:
+			background 200ms ease,
+			color 200ms ease;
+	}
+	.next button:hover,
+	.next button:focus-visible {
+		background: var(--ink);
+		color: var(--page);
+		outline: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sheet-slot {
+			transition: none;
+		}
 	}
 
 	/* ---- Scene 3: time use ------------------------------------------------------ */

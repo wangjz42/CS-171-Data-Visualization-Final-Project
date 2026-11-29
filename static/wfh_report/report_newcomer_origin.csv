@@ -1,0 +1,124 @@
+measure,key,est,moe,n,n_yes
+origin: Another state,Any|Any,59.6448,3.4899,1193,726
+origin: Another state,16-24|Any,66.3114,5.9755,294,203
+origin: Another state,25-34|Any,64.2222,4.9364,541,354
+origin: Another state,35-44|Any,57.6941,8.2945,191,105
+origin: Another state,45-54|Any,38.4664,12.7625,102,38
+origin: Another state,55-64|Any,44.3754,17.3005,46,20
+origin: Another state,65+|Any,23.8291,16.6497,19,6
+origin: Another state,Any|Less than high school,44.9584,10.9535,69,35
+origin: Another state,16-24|Less than high school,23.0143,30.5661,8,2
+origin: Another state,25-34|Less than high school,20.7469,17.3749,18,7
+origin: Another state,35-44|Less than high school,77.4194,21.9496,20,14
+origin: Another state,45-54|Less than high school,68.5603,22.1453,15,9
+origin: Another state,55-64|Less than high school,47.4265,44.2078,5,2
+origin: Another state,65+|Less than high school,32.2188,47.4624,3,1
+origin: Another state,Any|High school or GED,38.1774,9.1154,134,63
+origin: Another state,16-24|High school or GED,53.0648,15.2717,44,25
+origin: Another state,25-34|High school or GED,49.3601,15.1306,39,22
+origin: Another state,35-44|High school or GED,30.7960,21.4238,21,9
+origin: Another state,45-54|High school or GED,2.8927,4.9480,16,1
+origin: Another state,55-64|High school or GED,32.1573,26.4219,11,4
+origin: Another state,65+|High school or GED,76.2162,45.2441,3,2
+origin: Another state,Any|Some college or associate,52.3188,9.5469,176,103
+origin: Another state,16-24|Some college or associate,69.8811,13.2110,71,53
+origin: Another state,25-34|Some college or associate,37.5073,15.3256,52,20
+origin: Another state,35-44|Some college or associate,61.7670,20.9770,22,15
+origin: Another state,45-54|Some college or associate,53.9604,19.4026,21,10
+origin: Another state,55-64|Some college or associate,27.4373,29.2984,10,5
+origin: Another state,Any|Bachelor's degree,66.0873,5.1132,517,345
+origin: Another state,16-24|Bachelor's degree,73.5125,6.7171,155,114
+origin: Another state,25-34|Bachelor's degree,67.6733,7.7935,257,184
+origin: Another state,35-44|Bachelor's degree,60.2788,15.6497,62,30
+origin: Another state,45-54|Bachelor's degree,46.7570,22.0439,27,11
+origin: Another state,55-64|Bachelor's degree,40.0700,33.0519,10,3
+origin: Another state,65+|Bachelor's degree,40.0240,42.0475,6,3
+origin: Another state,Any|Graduate degree,62.8480,6.0422,297,180
+origin: Another state,16-24|Graduate degree,49.5300,21.7383,16,9
+origin: Another state,25-34|Graduate degree,73.8900,6.5818,175,121
+origin: Another state,35-44|Graduate degree,55.6115,13.3212,66,37
+origin: Another state,45-54|Graduate degree,31.4689,25.1927,23,7
+origin: Another state,55-64|Graduate degree,70.4799,30.9635,10,6
+origin: Another state,65+|Graduate degree,0.0000,0.0000,7,0
+origin: Abroad,Any|Any,24.3771,3.3152,1193,284
+origin: Abroad,16-24|Any,20.5517,5.1818,294,52
+origin: Abroad,25-34|Any,19.3977,4.3911,541,105
+origin: Abroad,35-44|Any,29.2165,7.6357,191,58
+origin: Abroad,45-54|Any,45.1430,11.9023,102,49
+origin: Abroad,55-64|Any,30.5181,15.1689,46,15
+origin: Abroad,65+|Any,32.4158,20.2257,19,5
+origin: Abroad,Any|Less than high school,37.7693,12.5636,69,25
+origin: Abroad,16-24|Less than high school,67.9566,32.5213,8,4
+origin: Abroad,25-34|Less than high school,48.7782,27.1663,18,9
+origin: Abroad,35-44|Less than high school,8.5456,8.3717,20,4
+origin: Abroad,45-54|Less than high school,31.4397,22.1453,15,6
+origin: Abroad,55-64|Less than high school,20.2206,33.6791,5,1
+origin: Abroad,65+|Less than high school,40.7295,54.0841,3,1
+origin: Abroad,Any|High school or GED,44.3098,8.2516,134,47
+origin: Abroad,16-24|High school or GED,30.5978,14.1422,44,10
+origin: Abroad,25-34|High school or GED,41.2640,16.7742,39,11
+origin: Abroad,35-44|High school or GED,55.8706,22.5374,21,8
+origin: Abroad,45-54|High school or GED,57.8546,26.4993,16,11
+origin: Abroad,55-64|High school or GED,57.0565,29.3000,11,6
+origin: Abroad,65+|High school or GED,23.7838,45.2441,3,1
+origin: Abroad,Any|Some college or associate,36.1756,9.8399,176,53
+origin: Abroad,16-24|Some college or associate,26.7796,12.2116,71,15
+origin: Abroad,25-34|Some college or associate,53.3030,16.5547,52,25
+origin: Abroad,35-44|Some college or associate,38.2330,20.9770,22,7
+origin: Abroad,45-54|Some college or associate,15.8416,16.6863,21,3
+origin: Abroad,55-64|Some college or associate,31.4763,30.3132,10,3
+origin: Abroad,Any|Bachelor's degree,16.1671,4.1259,517,91
+origin: Abroad,16-24|Bachelor's degree,10.0692,4.6697,155,19
+origin: Abroad,25-34|Bachelor's degree,12.9497,5.9391,257,32
+origin: Abroad,35-44|Bachelor's degree,23.8928,13.3659,62,21
+origin: Abroad,45-54|Bachelor's degree,53.2430,22.0439,27,16
+origin: Abroad,55-64|Bachelor's degree,17.4978,19.3543,10,2
+origin: Abroad,65+|Bachelor's degree,11.4183,20.8794,6,1
+origin: Abroad,Any|Graduate degree,22.7137,5.1182,297,68
+origin: Abroad,16-24|Graduate degree,38.7192,25.4832,16,4
+origin: Abroad,25-34|Graduate degree,12.1941,4.7891,175,28
+origin: Abroad,35-44|Graduate degree,30.5129,13.4929,66,18
+origin: Abroad,45-54|Graduate degree,55.3896,25.8238,23,13
+origin: Abroad,55-64|Graduate degree,25.7725,29.4522,10,3
+origin: Abroad,65+|Graduate degree,47.4265,36.8751,7,2
+origin: Elsewhere in New York State,Any|Any,15.9781,2.5961,1193,183
+origin: Elsewhere in New York State,16-24|Any,13.1369,3.7417,294,39
+origin: Elsewhere in New York State,25-34|Any,16.3801,4.0061,541,82
+origin: Elsewhere in New York State,35-44|Any,13.0894,5.5525,191,28
+origin: Elsewhere in New York State,45-54|Any,16.3905,7.9748,102,15
+origin: Elsewhere in New York State,55-64|Any,25.1065,15.2369,46,11
+origin: Elsewhere in New York State,65+|Any,43.7551,22.2174,19,8
+origin: Elsewhere in New York State,Any|Less than high school,17.2724,11.2292,69,9
+origin: Elsewhere in New York State,16-24|Less than high school,9.0292,13.3654,8,2
+origin: Elsewhere in New York State,25-34|Less than high school,30.4749,31.1640,18,2
+origin: Elsewhere in New York State,35-44|Less than high school,14.0351,18.4022,20,2
+origin: Elsewhere in New York State,45-54|Less than high school,0.0000,0.0000,15,0
+origin: Elsewhere in New York State,55-64|Less than high school,32.3529,37.9764,5,2
+origin: Elsewhere in New York State,65+|Less than high school,27.0517,44.0515,3,1
+origin: Elsewhere in New York State,Any|High school or GED,17.5128,6.7382,134,24
+origin: Elsewhere in New York State,16-24|High school or GED,16.3374,9.3188,44,9
+origin: Elsewhere in New York State,25-34|High school or GED,9.3758,7.9684,39,6
+origin: Elsewhere in New York State,35-44|High school or GED,13.3333,12.4192,21,4
+origin: Elsewhere in New York State,45-54|High school or GED,39.2527,26.8926,16,4
+origin: Elsewhere in New York State,55-64|High school or GED,10.7863,18.0615,11,1
+origin: Elsewhere in New York State,65+|High school or GED,0.0000,0.0000,3,0
+origin: Elsewhere in New York State,Any|Some college or associate,11.5056,5.4533,176,20
+origin: Elsewhere in New York State,16-24|Some college or associate,3.3393,3.3507,71,3
+origin: Elsewhere in New York State,25-34|Some college or associate,9.1897,5.8206,52,7
+origin: Elsewhere in New York State,35-44|Some college or associate,0.0000,0.0000,22,0
+origin: Elsewhere in New York State,45-54|Some college or associate,30.1980,19.6241,21,8
+origin: Elsewhere in New York State,55-64|Some college or associate,41.0864,38.0472,10,2
+origin: Elsewhere in New York State,Any|Bachelor's degree,17.7456,3.7651,517,81
+origin: Elsewhere in New York State,16-24|Bachelor's degree,16.4183,6.0392,155,22
+origin: Elsewhere in New York State,25-34|Bachelor's degree,19.3769,6.3348,257,41
+origin: Elsewhere in New York State,35-44|Bachelor's degree,15.8284,11.0515,62,11
+origin: Elsewhere in New York State,45-54|Bachelor's degree,0.0000,0.0000,27,0
+origin: Elsewhere in New York State,55-64|Bachelor's degree,42.4322,30.1845,10,5
+origin: Elsewhere in New York State,65+|Bachelor's degree,48.5577,43.4841,6,2
+origin: Elsewhere in New York State,Any|Graduate degree,14.4383,3.3494,297,49
+origin: Elsewhere in New York State,16-24|Graduate degree,11.7509,11.4370,16,3
+origin: Elsewhere in New York State,25-34|Graduate degree,13.9158,4.7360,175,26
+origin: Elsewhere in New York State,35-44|Graduate degree,13.8757,6.8616,66,11
+origin: Elsewhere in New York State,45-54|Graduate degree,13.1415,12.7676,23,3
+origin: Elsewhere in New York State,55-64|Graduate degree,3.7475,6.4717,10,1
+origin: Elsewhere in New York State,65+|Graduate degree,52.5735,36.8751,7,5

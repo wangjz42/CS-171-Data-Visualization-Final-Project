@@ -51,6 +51,13 @@
 		loading = false;
 	}
 
+	// From the end of the NYC Resident story ("Go to the urban planner's story"): back to step 1 with "Urban Planner"
+	// chosen, its story loading below
+	function switchToPlanner() {
+		window.scrollTo({ top: 0, behavior: 'auto' });
+		choose('urban-planner');
+	}
+
 	async function scrollToStory() {
 		await tick();
 		storyEl?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -131,7 +138,7 @@
 <div bind:this={storyEl} class="story-slot">
 	{#key Story}
 		{#if Story}
-			<Story />
+			<Story onswitch={switchToPlanner} />
 		{/if}
 	{/key}
 </div>

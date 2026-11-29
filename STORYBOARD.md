@@ -33,6 +33,7 @@ the Freytag column is for Emily to annotate)
 | 1 | What happened to working from home? NYC job ads as 100 cutout figures, 2019 → 2026 (isotype) | question, 1a–1g | 2a (2a-i … 2a-vii) | |
 | 2 | Who gets to work remotely? The top 10 occupations as a line-up of figures (US job ads) | question, 2a–2b | 2b (2b-i, 2b-ii) | |
 | 3 | How does remote work change our day? 266 workdays as a day grid (3a–3h); then who benefits: the same people by education, pay and sex (3i–3n) | 3a (question) … 3n | 3 | |
+| 4 | Who are you? The viewer's own report: a questionnaire (4a), then a one-page report in the manner of a résumé / fashion one-sheet (4b) | 4a–4b | new (Nov 29) | resolution (Emily) |
 
 Removed placeholders: the old scene 1 (exposition, no graphic), scene 4 (subway ridership, no data), scenes 6–7
 (falling action, resolution: TBD), and the parked office-market plan. Archived (outside the numbering, see "Archive"
@@ -95,8 +96,16 @@ see "Scroll module"): half the question alone, half with the visualization.
 **Scene 0 (exposition), revised Nov 28 — awaiting review.** No kicker. Title block placed like the City Planner story's
 opening card (centred block, left-aligned text, max 960px; title 26ch, paragraph 34em, same type sizes).
 
+**Revised Nov 29 (Claude, per Emily: an intro paragraph that gives background and draws the reader in). Background:
+grey `#aeb7c0` (the Okabe–Ito work grey) instead of pink.** Status: **DRAFT — awaiting review.**
+
 > **Has remote work made life in New York better?**
-> In 2019, less than **1 in 20** New York job ads offered remote or hybrid work; today, about **1 in 5** do.
+> Before COVID, fewer than **1 in 20** New York job ads offered remote or hybrid work. Today, about **1 in 5** do. For many New Yorkers, the workday has quietly moved to the kitchen table and the couch. But who actually gets that option, and what do they do with the hour the commute used to take? From job ads to a single day, minute by minute, here is who works from home, and who comes out ahead.
+
+Evidence: "fewer than 1 in 20" = every 2019 month ≤ 4.96%; "about 1 in 5" = Aug 2026 20.64% (scene 1); "the hour the
+commute used to take" = commute 1 h 11 min on days away vs 11 min on WFH days (scene 3d). "Who gets that option" and
+"who comes out ahead" point to scene 2 and scene 3i–3n; the kitchen table and couch are imagery, not a measured claim.
+Colors on the grey: text `#3a3236` (6.1:1), numbers bold in a deeper green `#0b5e33` (3.9:1).
 
 ("1 in 20" and "1 in 5" in the highlight green; revised Nov 28 per Emily: one sentence only. Emily's wording said
 "New York jobs"; kept as "job ads" because the data counts job ads.)
@@ -293,6 +302,38 @@ Includes all 266 workdays (84 weekends), per Emily's choice.
 
 
 ---
+
+
+---
+
+## Scene 4: Who are you? Your New York remote work report (resolution)
+
+Notes: `wfh_report_viz_handoff.md` (statement library, data contract, wording rules) and `wfh_profile_report_concept.md`
+(data build) in the repo root. Data: ACS 2024 1-year (IPUMS USA), New York City residents (67,511 people, 32,242
+workers), built by `wfh_profile_report_data.R` (Final Project) → `wfh_report_data/`; web copies in
+`static/wfh_report/` made by `scripts/prepare_report_web.py` (only the `shown_*` columns, 4 decimals; about 11 MB,
+loaded in the background). Statement logic: `src/lib/report.ts`, a port of `make_report()`; checked against
+`report_example_personas.csv` for five personas (Queens new grad, Bronx nurse, Brooklyn media worker, Staten Island
+public servant, Queens restaurant worker): every odds, commute, borough, newcomer and money statement matches.
+
+| Step | Graphic state | Intended claim | What changes |
+|---|---|---|---|
+| 4a | **"Who are you?"** (revised Nov 29): a small isotype figure (a quarter of its earlier size; it follows the answer to Sex: women / men isotype, else the default figure) beside the heading, then one column of questions, each **on its own line above its drop-down**: Age and Sex side by side ("the census records only female and male"), then brief questions: "What is your household like?", "How far did you go in school?", "What industry do you work in?", "Which borough do you live in?", "Do you primarily work from home?" (yes, mostly / no, I mostly go in; only changes the framing sentence). Modern drop-downs: no box, an underline and a down arrow; the underline turns green on focus. Values are those of the report tables; every question may be skipped (—). Type: the site's font. One scroll module. | You can find yourself in the census. | The form fades in after scene 3. |
+| 4b | **The report** (revised Nov 29, twice): an A4 sheet on the page color of scene 1 (`--page`, hairline, soft shadow; margin a quarter of the first version) slides up over the form, then scrolls past (one module plus the sheet's overflow). Photo top-left; title "Your remote work report" in bold black, no highlight; the answers as small labels over pale blocks. Each finding **leads with its number**, highlighted in a saturated box with a small dark label beside it; the insight below is plain text (no highlight) in the finding's dark hue, 2 pt smaller than before. One Okabe–Ito-based pair per finding (work from home blue, commute vermillion, borough green number with Okabe–Ito reddish-purple text `#cc79a7`, newcomers black, arrivals sky / navy, pay amber / green). Type: the site's font (Inter Tight tried and dropped). **Wording** (`src/lib/report.ts`): communicative and interpretive, not didactic or deterministic; no number said twice. Formula: set the viewer's group against the other groups: the city as a whole, and for the one answer that stands out most (top or bottom of its trait, beyond the 90% MOE, extremes ≥ 10% apart; a different answer per finding where possible; never education levels against each other) the other categories of that answer, city-wide, in two short sentences (no run-ons). The odds finding ends "You are among the majority / minority in your group"; the commute gives the city's average trip (means) as its own sentence; the borough finding says where yours sits without the other boroughs' numbers. Borough: set against the other four boroughs; arrivals: the three origins set against each other and against all newcomers; pay and room: remote vs commuting workers like you ("close enough to call it even" when within the MOE). **Exact matches only** (Emily, Nov 29): every number describes people with exactly the viewer's answers; the R script's fallback rows (`shown_*`, which dropped answers when fewer than 50 people matched) are not used (`scripts/prepare_report_web.py` now keeps `estimate`, `moe90`, `n`, `n_yes`). Under 50 people (200 for newcomers), the city comparisons and verdicts are left out and the footer warns in dark vermillion: "There are seriously not enough people like you in the survey: only N out of 32,242 New York workers surveyed are like you. Read these numbers with care…" with the margin of error when it can be measured; no match at all leaves those findings out. The ACS sees only people who live in NYC now, so the report cannot say how many people like you moved out. **Remote figure** (Emily, Nov 29): when "Do you primarily work from home?" is yes, the pink-laptop layer `static/images/remote png.png` (same 242 × 303 frame) is laid over the women / men / default figure, in 4a and 4b. **After the sheet, two choices:** "See a random profile" (random answers: the five survey answers drawn among the 121 combinations at least 50 people match exactly, borough and remote drawn freely; scrolls back to the top of the sheet) and "Go to the urban planner's story" (back to the landing page's first step with Urban Planner chosen, its story loading below). | How people like you fit into the census: your odds of working from home, the commute, your borough, newcomers and where they came from, pay and space. | The sheet slides up; the findings follow the answers. |
+
+Findings (from the handoff's library, cards 1, 2, 4, 5, 6, 7, 9), each led by its number:
+- **29%** [Work from home] "of New York workers like you work mainly from home (about 1 in 3), 2.4 times the city average (13%). You're with the other 71%, who mostly go in." (or "You are one of them.")
+- **36 minutes** [Commute] "is what commuters like you spend getting to work, each way. They leave home around 8:34 am; working from home gives back about 12 days a year." (days = 2 × minutes × 230 ÷ 1,440)
+- **30%** [borough] "of workers like you (matched on industry, education) work from home in Queens. Across the five boroughs it runs from 25% in the Bronx to 31% in Manhattan."
+- **1 in 13** [Newcomers] "New York workers like you moved here in the past year, most often from another state (68% of newcomers like you)."
+- **34%** [Arrivals] "of last year's newcomers to New York City came from abroad. Among the states, New Jersey, California and Florida sent the most."
+- **$107,000** [Pay & space] "is the median pay of remote workers like you, vs $95,000 for commuters like you: about the same, within the margin of error. Rooms per person: 1.7 vs 1.9, about the same. Matched on age, education, industry."
+(Examples: the Queens new grad persona. "Your day" was removed on Nov 29.)
+
+Not in this version (handoff, open decisions): the partner comparison (card 3, needs partner's sex and industry
+questions), newcomers vs long-timers (card 8), rent (card 10), employment (card 11), presets / personas.
+Wording rules: "people like you", groups not causes; the foot always gives "Based on N New Yorkers like you" and,
+when answers were dropped for lack of data, which ones.
 
 ---
 

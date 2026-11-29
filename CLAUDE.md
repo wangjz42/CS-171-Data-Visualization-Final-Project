@@ -76,6 +76,11 @@
   Written by `atus_timeline_slots.R` (Final Project), which also writes `06_who_by_trait.csv` (weighted share of group,
   share doing and mean minutes of sports, housework, care, commute, leisure, housework + care, by group × each trait).
 
+- `wfh_report/*.csv` (scene 4, the viewer's report): ACS 2024 1-year (IPUMS USA) NYC estimates for every combination
+  of the questionnaire's answers, written by `wfh_profile_report_data.R` (Final Project, `wfh_report_data/`); the web
+  copies keep only the `shown_*` columns (`scripts/prepare_report_web.py`). Notes: `wfh_report_viz_handoff.md`,
+  `wfh_profile_report_concept.md`; statement logic in `src/lib/report.ts`.
+
 ## Data story
 Use a Freytag storytelling framework (exposition → rising action → climax → falling action → resolution). The scenes
 built so far, in order (Freytag step per scene: Emily to annotate in STORYBOARD.md "Scene sequence"):
@@ -83,6 +88,7 @@ built so far, in order (Freytag step per scene: Emily to annotate in STORYBOARD.
 - 1 What happened to working from home? [remote job postings, NYC]
 - 2 Who gets to work remotely? [remote share by occupation, US]
 - 3 How does remote work change our day? Then who benefits [ATUS time use]
+- 4 Who are you? The viewer's own report [ACS 2024 microdata estimates] (resolution)
 Placeholders removed Nov 29 (exposition card, subway ridership, office market, falling action, resolution); the
 population map + rents scene is archived (Archive D, Nov 29). Add new
 scenes here when they have a claim and data.
