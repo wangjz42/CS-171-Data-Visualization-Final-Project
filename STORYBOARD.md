@@ -41,6 +41,18 @@ Follows `CLAUDE.md` (audience, pacing, claims and evidence). Story structure: Fr
 
 ## Scene 0: Title page
 
+**Scene 0 (exposition), revised Nov 28 — awaiting review.** No kicker. Title block placed like the City Planner story's
+opening card (centred block, left-aligned text, max 960px; title 26ch, paragraph 34em, same type sizes).
+
+> **Has remote work made life in New York better?**
+> In 2019, less than **1 in 20** New York job ads offered remote or hybrid work; today, about **1 in 5** do.
+
+("1 in 20" and "1 in 5" in the highlight green; revised Nov 28 per Emily: one sentence only. Emily's wording said
+"New York jobs"; kept as "job ads" because the data counts job ads.)
+
+Evidence (`top10_remote_cities_2019_2026.csv`, New York, NY): every 2019 month ≤ 4.96% (less than 1 in 20); Aug 2026
+20.64% (about 1 in 5).
+
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
 | 0 | Full-screen title page on a pink background. Title = our question, framed by the exposition: "How can the flexible work economy improve our lives and cities?" Smaller, more legible title type. Scroll cue. Reference/precedent: Dropbox *State of Work* (stateofwork.dropbox.com). | None. Poses the question. | Animation that the reader scrolls to activate and scrolls past: **TBD (design later)**. |
@@ -73,33 +85,79 @@ Follows `CLAUDE.md` (audience, pacing, claims and evidence). Story structure: Fr
 
 Data: `static/top10_remote_cities_2019_2026.csv`, loaded with `d3.csv` in `onMount`.
 Measure for both steps: `Percent` (monthly share of new job ads that explicitly offer hybrid or fully
-remote work). 2a: New York, NY only. 2b: all 10 cities in the CSV, ranked for one month.
+remote work). 2a: New York, NY only. 2c: all 10 cities in the CSV, ranked for one month.
+Step 2b uses a second dataset: `static/top25_remote_occupations_2019_2026_summary.csv` (**US-wide**, not NYC).
 
-Layout: three columns. Step 2b bars (narrow, left) | NYC line chart (centered on screen) | step text (right).
+Layout 2a (new style, see CLAUDE.md "Visual storytelling style"): isotype fills the screen with an empty space in
+the middle; narrative (dark text, no box; key phrase underlined in green) rests above the centre; data label (% and month)
+centred under it, with a gap. Layout 2b: full-screen pink wall of horizontal rule lines (one per percentage point, labelled every 5% on the right;
+the top line is 25% in 2b-i, 30% in 2b-ii), cutout figures standing on the 0% line, narration (two short lines, no list, the same for the whole scene)
+at the top, right above the top line. Layout 2c–2d: three columns, step 2c bars (narrow, left) | NYC line chart
+(centered on screen) | step text (right).
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
-| 2a | NYC line chart (green line), years on x, % on y. No title above the chart; in-chart label: "Percentage of job ads offering hybrid or remote work in NYC". Starts with only the Jan 2019 point. A thin pink marker (same width as the grey cursor line) labeled "March 2020" (label in the x-axis label color and size) appears when the line reaches March 2020. Value + month label only on hover. | On average, the share of NYC job ads offering remote work stayed high long after COVID. | Scrolling moves time from 2019 to 2026 and draws the line (progress-driven). First step, so it also establishes the graphic. |
-| 2b | Same line chart (fully drawn), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
-| 2c | Same graphic as 2b. The 2b text stays; the 2c text appears just below it (2b and 2c share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2b. |
+| 2a-i … 2a-vii | **Isotype** (`IsoPeople.svelte`): 100 copies of one cutout-figure image (`static/iso_figure.png`) = 100 NYC job ads, in even, complete rows around a centred empty space (desktop e.g. 15 × 9 minus a 7 × 5 hole; phones: rows above and below a full-width band). Figures with a pink laptop in front = remote or hybrid = monthly `Percent`, rounded **down** to whole figures, in a fixed shuffled order. Data label (centre, under the narrative): "16.6%" / "Jan 2024". Key (bottom): "1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid". | One beat per step (narration below). | Each step scrolls through its own months (progress-driven); longer stretches get taller steps. 2a-i establishes the graphic. |
+| 2b-i | **Occupation line-up** (`OccLineup.svelte`): ranks 6–10 of the top 10 US occupations by `Remote_Share_Pct`, one white cutout per occupation (`static/images/`), large. Each figure stands on the 0% line and its height = its remote share, so the top of the cutout lands on its % on the rule lines behind. Reading above each head in black, same size as the titles. Under the feet, in a fixed-width slot (same for every occupation): the rank and the occupation title in bold, the full SOC minor-group name from the data (`Occupation` column), not abbreviated; below it, "**9.3%** in **2019** · ranked **4th** of **95**" (2019 share and rank by 2019 share among all ranked occupations; numbers bold, words medium, like the outfit credits in the reference photo). Each figure holds a pink laptop (lid only, white dot), rotated/skewed into perspective per figure (first six measured from Emily's mockup; social scientists, financial specialists, sales reps and legal support are a judgement call). The wall runs 0–25% and fills the screen. Key: "Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)". | Across the US, the occupations ranked 6th to 10th offered remote or hybrid work in 17–21% of job ads. | Establishes the line-up. |
+| 2b-ii | One long step (progress-driven, ~330vh). On entering, the scale shrinks to 0–30% (the 30% line takes the place of the 25% line); then ranks 5, 4, 3, 2, 1 swipe in from the left **one at a time** (about every 50vh), each pushing the figures already standing to the right. The row is wider than the screen, so the last figures are cut off at the right edge (like the reference photo); neighbours overlap slightly. | Lawyers and judges lead (28.1%); the top five range from 24.1% to 28.1%. | Adds ranks 1–5 (animated). |
+| 2c | NYC line chart (fully drawn from the start; March 2020 marker), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
+| 2d | Same graphic as 2c. The 2c text stays; the 2d text appears just below it (2c and 2d share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2c. |
 
 Text style: plain text on the page (no box), regular weight; the key phrase is underlined in green.
 History: the original step 2a ("What this line measures") was removed on Nov 7; the line step is now
 2a and the new rank step is 2b, per Emily's markup.
 
-**Narration, step 2a.** Status: **REVISED per Emily's markup — awaiting review**
+**Narration, steps 2a-i to 2a-vii (isotype).** Status: **REVISED (Nov 28, Emily's outline) — awaiting review**
 
-> On average, the share of job ads offering remote work <u>stayed high</u> long after COVID.
+| Step | Months | Narration | Evidence (NYC monthly `Percent`) |
+|---|---|---|---|
+| 2a-i | 2019 | For every 100 NYC job posts, fewer than 5 offered remote or hybrid work. | 2019 max 4.96% (Feb) |
+| 2a-ii | Jan–Jun 2020 | In spring 2020, that number more than doubled in two months. | Feb 4.38% → Apr 11.05% (2.5×) |
+| 2a-iii | Jul 2020–Mar 2022 | For the next two years, it held at about **15**. | 13.97–16.76% throughout |
+| 2a-iv | Apr 2022–Apr 2023 | In April 2022, as offices reopened on hybrid schedules, it jumped to nearly **20**. | Mar 16.76% → Apr 19.46%; stays 17.6–20.3% to Apr 2023 |
+| 2a-v | May 2023–Apr 2024 | A year later, big employers began ordering staff back to the office. By April 2024 it had slipped to **15**. | Apr 2023 20.33% (peak of that run) → Apr 2024 15.28% |
+| 2a-vi | May–Jul 2024 | But within three months, every **1 in 5** jobs had at least a remote option. | Apr 15.28% → Jul 2024 20.19% |
+| 2a-vii | Aug 2024–Aug 2026 | Today, not far from its all-time high: the job market provides **20** hybrid or remote jobs out of every 100. | 18.95–21.26% since Aug 2024; all-time high 21.26% (Jan 2025); Aug 2026 20.64% |
 
-Emily's markup said "the share of remote work stayed high way past COVID." Edited for precision: the
-data measures **job ads offering** remote work, not remote work itself; "long after" replaces "way past."
+Context in 2a-iv and 2a-v is **timing, not a measured cause** (the job-ad data cannot show why): spring 2022 offices
+reopened with hybrid schedules (e.g., Google April 4, Apple April 11, 2022) while U.S. job openings and quits hit
+records in March 2022; in 2023 large employers tightened return-to-office rules (e.g., Amazon three days a week from
+May 2023, Google and Meta later in 2023). Sources: CNBC (Mar 2, 2022), Fortune (Mar 4, 2022), CNBC (May 3, 2022),
+Bloomberg (Feb 17, 2023), Washington Times (Sep 6, 2023).
+Emily's outline said "reached 20%" in April 2022 and "rose back to 20%"; the data says 19.5% (nearly 20) and 20.2%
+(above 20). "All-time high" is softened to "near its all-time high" (latest month 20.6% vs peak 21.3%).
 
-**Narration, step 2b.** Status: **REVISED per Emily's markup — awaiting review**
+**Narration, steps 2b-i and 2b-ii (occupation line-up).** Status: **NEW (Nov 28) — awaiting review**
+
+> Who gets to work remotely?
+> These occupations <u>rank highest</u> for the share of remote and hybrid jobs.
+
+(One narration for 2b-i and 2b-ii, Emily's Nov 28 edit. Emily wrote "for the number of remote and hybrid jobs"; the
+data is a **share** (% of each occupation's job ads), not a count, so the text says "share". "US" is in the key.)
+
+The occupations and their shares are no longer listed in the narration (Emily's Nov 28 mockup): they are on the
+graphic: the share above each head, the rank and title under the feet (1 Lawyers, Judges, and Related Workers 28.1% ·
+2 Mathematical Science Occupations 27.6% · 3 Media and Communication Workers 25.0% · 4 Computer Occupations 24.3% ·
+5 Advertising, Marketing, Promotions, Public Relations, and Sales Managers 24.1% · 6 Business Operations Specialists
+21.2% · 7 Social Scientists and Related Workers 20.6% · 8 Financial Specialists 20.4% · 9 Sales Representatives,
+Wholesale and Manufacturing 18.5% · 10 Legal Support Workers 17.4%).
+
+Evidence: `top25_remote_occupations_2019_2026_summary.csv`, `Remote_Share_Pct` = posting-weighted share of **US** job
+ads offering remote or hybrid work, Jan 2019–Aug 2026, SOC 3-digit minor groups with ≥ 10,000 postings
+(`top25_remote_occupations.R`). Values on the graphic are read from the CSV, rounded to 1 decimal.
+Caveat: the data is national, not NYC-specific; the key says "US".
+2019 line: `Share_2019_Pct` (posting-weighted 2019 share) and `Rank_2019` of `Occupations_Ranked` (= 95: every SOC minor group
+with ≥ 10,000 postings 2019–2026, ranked by 2019 share, 1 = highest). Columns added to `top25_remote_occupations.R` on
+Nov 28 and written into the summary CSV (computed from the same source sheet; re-run the R script to refresh the xlsx).
+Top 10 in 2019: Lawyers 4th, Math science 8th, Media 2nd, Computer 11th, Advertising 5th, Business operations 6th,
+Social scientists 7th, Financial specialists 18th, Wholesale sales reps 3rd, Legal support 32nd.
+
+**Narration, step 2c.** Status: **REVISED per Emily's markup — awaiting review**
 
 > Among major US cities, NYC ranks <u>4th</u> for the share of job ads offering remote work, behind Boston,
 > Washington and San Francisco.
 
-**Narration, step 2c.** Status: **NEW (Nov 8) — awaiting review**
+**Narration, step 2d.** Status: **NEW (Nov 8) — awaiting review**
 
 > Move along the line to pick a month and watch the ranking. NYC was <u>last</u> in most months of 2019 and
 > 2022; since 2025 it has mostly ranked 4th or 5th.

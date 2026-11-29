@@ -1,26 +1,26 @@
-Rank,SOC_Code,Occupation,Remote_Share_Pct,Share_2019_Pct,Share_2026_Jan_Aug_Pct,Total_Postings,Months_of_Data
-1,23-1000,"Lawyers, Judges, and Related Workers",28.1,9.32,34.93,1265616,92
-2,15-2000,Mathematical Science Occupations,27.64,7.03,33.73,2801856,92
-3,27-3000,Media and Communication Workers,24.95,9.55,26.94,1498655,92
-4,15-1200,Computer Occupations,24.32,6.21,28.18,20264612,92
-5,11-2000,"Advertising, Marketing, Promotions, Public Relations, and Sales Managers",24.12,8.26,29.58,5475640,92
-6,13-1000,Business Operations Specialists,21.15,7.67,24.05,15001993,92
-7,19-3000,Social Scientists and Related Workers,20.56,7.54,21.53,1041096,92
-8,13-2000,Financial Specialists,20.4,4.68,23.32,7176508,92
-9,41-4000,"Sales Representatives, Wholesale and Manufacturing",18.51,9.53,23.67,6102366,92
-10,23-2000,Legal Support Workers,17.41,3.13,25.41,825200,92
-11,43-9000,Other Office and Administrative Support Workers,17.37,6.32,21.25,1028852,92
-12,41-3000,"Sales Representatives, Services",17.21,9.6,16.55,5282996,92
-13,17-2000,Engineers,14.35,2.6,17.69,5201985,92
-14,19-2000,Physical Scientists,14.32,5.31,16.47,740780,92
-15,11-3000,Operations Specialties Managers,13.88,3.07,17.5,7098796,92
-16,21-1000,"Counselors, Social Workers, and Other Community and Social Service Specialists",13.69,4.78,15.73,4762236,92
-17,17-1000,"Architects, Surveyors, and Cartographers",13.32,5.72,15.4,324286,92
-18,41-9000,Other Sales and Related Workers,12.41,6.56,13.09,2754109,92
-19,19-1000,Life Scientists,11.41,5.15,13.39,1093600,92
-20,43-1000,Supervisors of Office and Administrative Support Workers,11.16,3.67,15.12,2735665,92
-21,11-1000,Top Executives,11.07,3.24,15.04,3583520,92
-22,43-4000,Information and Record Clerks,10.27,3.37,11.36,10445027,92
-23,19-4000,"Life, Physical, and Social Science Technicians",10.14,3.83,10.54,921976,92
-24,43-3000,Financial Clerks,9.66,1.4,13.41,3572406,92
-25,11-9000,Other Management Occupations,9.48,4.22,11.94,14095933,92
+Rank,SOC_Code,Occupation,Remote_Share_Pct,Share_2019_Pct,Rank_2019,Occupations_Ranked,Share_2026_Jan_Aug_Pct,Total_Postings,Months_of_Data
+1,23-1000,"Lawyers, Judges, and Related Workers",28.1,9.32,4,95,34.93,1265616,92
+2,15-2000,Mathematical Science Occupations,27.64,7.03,8,95,33.73,2801856,92
+3,27-3000,Media and Communication Workers,24.95,9.55,2,95,26.94,1498655,92
+4,15-1200,Computer Occupations,24.32,6.21,11,95,28.18,20264612,92
+5,11-2000,"Advertising, Marketing, Promotions, Public Relations, and Sales Managers",24.12,8.26,5,95,29.58,5475640,92
+6,13-1000,Business Operations Specialists,21.15,7.67,6,95,24.05,15001993,92
+7,19-3000,Social Scientists and Related Workers,20.56,7.54,7,95,21.53,1041096,92
+8,13-2000,Financial Specialists,20.4,4.68,18,95,23.32,7176508,92
+9,41-4000,"Sales Representatives, Wholesale and Manufacturing",18.51,9.53,3,95,23.67,6102366,92
+10,23-2000,Legal Support Workers,17.41,3.13,32,95,25.41,825200,92
+11,43-9000,Other Office and Administrative Support Workers,17.37,6.32,10,95,21.25,1028852,92
+12,41-3000,"Sales Representatives, Services",17.21,9.6,1,95,16.55,5282996,92
+13,17-2000,Engineers,14.35,2.6,36,95,17.69,5201985,92
+14,19-2000,Physical Scientists,14.32,5.31,14,95,16.47,740780,92
+15,11-3000,Operations Specialties Managers,13.88,3.07,33,95,17.5,7098796,92
+16,21-1000,"Counselors, Social Workers, and Other Community and Social Service Specialists",13.69,4.78,17,95,15.73,4762236,92
+17,17-1000,"Architects, Surveyors, and Cartographers",13.32,5.72,13,95,15.4,324286,92
+18,41-9000,Other Sales and Related Workers,12.41,6.56,9,95,13.09,2754109,92
+19,19-1000,Life Scientists,11.41,5.15,16,95,13.39,1093600,92
+20,43-1000,Supervisors of Office and Administrative Support Workers,11.16,3.67,24,95,15.12,2735665,92
+21,11-1000,Top Executives,11.07,3.24,29,95,15.04,3583520,92
+22,43-4000,Information and Record Clerks,10.27,3.37,28,95,11.36,10445027,92
+23,19-4000,"Life, Physical, and Social Science Technicians",10.14,3.83,22,95,10.54,921976,92
+24,43-3000,Financial Clerks,9.66,1.4,55,95,13.41,3572406,92
+25,11-9000,Other Management Occupations,9.48,4.22,19,95,11.94,14095933,92

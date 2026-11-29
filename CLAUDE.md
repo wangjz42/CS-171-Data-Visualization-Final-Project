@@ -24,6 +24,27 @@
   separate progress value; navigation controls scroll to a step rather than setting `step`.
 - Layout: a `.graphic` div with `position: sticky; top: 0; height: 100vh`, and a
   `.steps` column of `<div class="step">` blocks (~90vh each), one per scene.
+- The New Yorker story lives in `src/lib/stories/NewYorkerStory.svelte` (the landing page in
+  `src/routes/+page.svelte` loads it); "the page" above means that component.
+
+## Visual storytelling style (reference: NYT, "Extreme Heat Will Change Us", 2022)
+- Three layers per scene:
+  1. **Visualization** fills the screen as the background layer (sticky, full-bleed).
+  2. **Narrative**: short insight sentences, centre-aligned, dark text straight on the page (no box). It
+     scrolls in and rests above the centre of the screen. One idea per step; one or two short sentences.
+     Highlight the key phrase with a green underline (`<span class="hl">`), not coloured text.
+  3. **Data label** centred under the narrative, with a clear gap between them: the current value (large, green) and the date
+     shown. A one-line key sits at the bottom of the screen.
+- Keep the middle of the screen clear for layers 2 and 3: the visualization leaves an empty space there
+  (e.g. the isotype grid is built from even, complete rows around a centred hole) so text never covers marks.
+- The audience is New Yorkers, not analysts: make the visualization entertaining and easy to grasp at a
+  glance (pictograms / isotypes, people, everyday objects) rather than chart-reading tasks. Isotype figures
+  are one image repeated (`static/iso_figure.png`: a white cutout person on a photo); the highlighted state
+  adds a green object in front (e.g. a laptop). Keep precise
+  values in the data label and on hover.
+- Scenes converted so far: 2a (isotype of job ads), 2b (occupation line-up: white cutouts whose height = remote
+  share, standing against horizontal rule lines marked in %). Others still use the older layout (chart centred,
+  text column on the right) until they are redesigned.
 
 ## Pacing
 - The first step establishes the graphic. Each later step changes ONE thing:

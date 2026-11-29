@@ -14,11 +14,14 @@
 	import type { Feature, Geometry } from 'geojson';
 	import LineChart, { type Row } from '#lib/components/LineChart.svelte';
 	import BarRank, { type RankRow } from '#lib/components/BarRank.svelte';
+	import OccLineup, { type OccFigure } from '#lib/components/OccLineup.svelte';
 	import CsaMap from '#lib/components/CsaMap.svelte';
 	import RegionShapes from '#lib/components/RegionShapes.svelte';
 	import YearRange from '#lib/components/YearRange.svelte';
+	import IsoPeople from '#lib/components/IsoPeople.svelte';
 
-	const QUESTION = 'How can the flexible work economy improve our lives and cities?';
+	// Scene 0 (exposition): the question this story answers, about everyday life in New York.
+	const QUESTION = 'Has remote work made life in New\u00a0York better?'; // no break inside "New York"
 	const CITY = 'New York, NY';
 
 	// ---- Data (loaded in the browser with d3.csv) ------------------------------
@@ -35,7 +38,7 @@
 	// Scene 5 data: Census Population Estimates, Vintage 2025 (csa-est2025-alldata.csv) + county shapes.
 	type County = Feature<Geometry, { csa: string; name: string }>;
 	const NY_CSA = '408';
-	// Benchmarks for step 5b: the regions (CSAs) of the same 10 cities ranked in step 2b.
+	// Benchmarks for step 5b: the regions (CSAs) of the same 10 cities ranked in step 2c.
 	// Austin, TX belongs to no CSA, so the CSA file has no row for it (csa: null).
 	const BENCH: { csa: string | null; label: string }[] = [
 		{ csa: '148', label: 'Boston' },
@@ -78,39 +81,117 @@
 	// ---- Scene state -----------------------------------------------------------
 	// One owner: only Scrollama's onStepEnter sets `step`.
 	let step = $state(0);
-	// Separate progress value (0..1) through the drawing step, from onStepProgress.
-	let progress = $state(0);
+	// Progress (0..1) through each isotype step, from onStepProgress; it moves the month shown.
+	let isoProgress = $state([0, 0, 0, 0, 0, 0, 0]);
 
-	// Step plan (mirrors STORYBOARD.md scene 2). Each later step changes ONE thing.
-	//   step 0 = 2a: scrolling draws the NYC line 2019 → 2026 (establishes the graphic)
-	//   step 1 = 2b: adds the ranked bar chart of cities
-	//   step 2 = 2c: same graphic; text invites the reader to move along the line and watch the ranking
-	//   step 3 = 5a: NY region county map; scrolling moves the year 2020 → 2025
-	//   step 4 = 5b: adds the benchmark regions on the left (same 10 cities as step 2b); year range resets to 2020–2025
-	//   step 5 = 5c: same graphic; text invites the reader to drag the year range
-	//   step 6 = 5d: adds house arrows for the change in asking rent (CoStar) on the map and in the city list, which
+	// Step plan (mirrors STORYBOARD.md). Each later step changes ONE thing.
+	//   steps 0–6 = 2a-i … 2a-vii: isotype, 100 figures = 100 NYC job ads; marked = ads offering remote or hybrid
+	//               work. Each step scrolls through its own months (ISO_BEATS below).
+	//   step 7 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US)
+	//   step 8 = 2b-ii (long, progress-driven): the scale shrinks to 0–30 %, then ranks 5, 4, 3, 2, 1 swipe in from
+	//                the left one at a time, each pushing the figures already standing to the right
+	//   step 9 = 2c: line chart (fully drawn) + ranked bar chart of cities
+	//   step 10 = 2d: same graphic; text invites the reader to move along the line and watch the ranking
+	//   step 11 = 5a: NY region county map; scrolling moves the year 2020 → 2025
+	//   step 12 = 5b: adds the benchmark regions on the left (same 10 cities as step 2c); year range resets to 2020–2025
+	//   step 13 = 5c: same graphic; text invites the reader to drag the year range
+	//   step 14 = 5d: adds $ signs for the change in asking rent (CoStar) on the map and in the city list, which
 	//                is re-ranked by rent change; year range resets to 2020–2025
-	const DRAW_STEP = 0;
-	const RANK_STEP = 1;
-	const EXPLORE_STEP = 2;
-	const MAP_STEP = 3;
-	const BENCH_STEP = 4;
-	const EXPLORE_MAP_STEP = 5;
-	const RENT_STEP = 6;
+	const ISO_STEPS = [0, 1, 2, 3, 4, 5, 6];
+	const OCC_STEPS = [7, 8];
+	const RANK_STEP = 9;
+	const EXPLORE_STEP = 10;
+	const MAP_STEP = 11;
+	const BENCH_STEP = 12;
+	const EXPLORE_MAP_STEP = 13;
+	const RENT_STEP = 14;
 	// Separate progress value for the map's year animation.
 	let mapProgress = $state(0);
 	// Step 5b selection (UI state): the reader picks the years compared with the range slider.
 	let rangeStart = $state(2020);
 	let rangeEnd = $state(2025);
 
-	// Everything the charts show is derived from `step` (and `progress` for the drawing step).
-	// Per-step settings (index = step).
-	const MEASURE_BY_STEP = ['Percent', 'Percent', 'Percent'];
-	const HIGHLIGHT_BY_STEP: (number | null)[] = [null, null, null];
+	// Everything the charts show is derived from `step` (and isoProgress for the isotype steps).
+	// Line chart (2c–2d): shown fully drawn, with the March 2020 marker.
 	const MARCH_2020 = { date: new Date(Date.UTC(2020, 2, 1)), label: 'March 2020' };
-	// Annotations: each appears once the drawing reaches its date.
-	const MARKERS_BY_STEP: { date: Date; label: string }[][] = [[MARCH_2020], [MARCH_2020], [MARCH_2020]];
+	const markers = [MARCH_2020];
+	const measure = 'Percent';
+	const highlightedYear: number | null = null;
+	const drawProgress = 1;
 	const showRank = $derived(step >= RANK_STEP);
+
+	// Isotype (2a): narration and the months each step scrolls through ('YYYY-MM', inclusive; null = latest month).
+	// Every number is checked in STORYBOARD.md (scene 2, evidence).
+	const ISO_BEATS: { from: string; to: string | null; html: string }[] = [
+		{ from: '2019-01', to: '2019-12', html: 'For every 100 NYC job posts, <span class="hl">fewer than 5</span> offered remote or hybrid work.' },
+		{ from: '2020-01', to: '2020-06', html: 'In spring 2020, that number <span class="hl">more than doubled</span> in two months.' },
+		{ from: '2020-07', to: '2022-03', html: 'For the next two years, it held at <span class="hl">about 15</span>.' },
+		{ from: '2022-04', to: '2023-04', html: 'In April 2022, as offices reopened on hybrid schedules, it jumped to <span class="hl">nearly 20</span>.' },
+		{ from: '2023-05', to: '2024-04', html: 'A year later, big employers began ordering staff back to the office. By April 2024 it had <span class="hl">slipped to 15</span>.' },
+		{ from: '2024-05', to: '2024-07', html: 'But within three months, every <span class="hl">1 in 5</span> jobs had at least a remote option.' },
+		{ from: '2024-08', to: null, html: 'Today, not far from its all-time high: the job market provides <span class="hl">20</span> hybrid or remote jobs out of every 100.' }
+	];
+	const monthIndex = (ym: string) => data.findIndex((d) => (d.date as Date).toISOString().slice(0, 7) === ym);
+	const isoRanges = $derived(
+		data.length ? ISO_BEATS.map((b) => [monthIndex(b.from), b.to ? monthIndex(b.to) : data.length - 1]) : []
+	);
+	// Taller steps for longer stretches of time, so the months move at a similar pace.
+	const beatHeight = (b: (typeof ISO_BEATS)[number]) => {
+		const [y1, m1] = b.from.split('-').map(Number);
+		const [y2, m2] = (b.to ?? '2026-08').split('-').map(Number);
+		const months = (y2 - y1) * 12 + (m2 - m1) + 1;
+		return Math.max(90, Math.min(170, 70 + months * 4));
+	};
+	const isoMonth = $derived.by(() => {
+		if (!isoRanges.length) return null;
+		const k = Math.min(ISO_STEPS.length - 1, Math.max(0, step));
+		const [lo, hi] = step > ISO_STEPS[ISO_STEPS.length - 1] ? [data.length - 1, data.length - 1] : isoRanges[k];
+		const p = step > k ? 1 : Math.min(1, isoProgress[k] / 0.85); // land on the step's last month before the text leaves
+		return data[lo + Math.round(p * (hi - lo))];
+	});
+	const isoPct = $derived(isoMonth ? Number(isoMonth.Percent) : 0);
+	const isoDate = $derived(isoMonth ? (isoMonth.date as Date) : null);
+	// Occupations line-up (2b). Data: top25_remote_occupations_2019_2026_summary.csv (R script
+	// top25_remote_occupations.R): US job ads, Jan 2019–Aug 2026, posting-weighted share offering remote or hybrid
+	// work, ranked by Remote_Share_Pct. Images: static/images/ (white cutouts, trimmed to the figure).
+	// Titles are the occupation names in the data (SOC 2018 minor groups), not abbreviated. w × h = image size (px).
+	// Laptops: centre (share of the figure's width/height) and the lid's two edges (units of figure height).
+	// The first six follow Emily's mockup (measured from it); the other four are a judgement call.
+	type Laptop = { cx: number; cy: number; u: [number, number]; v: [number, number] };
+	const OCC_IMG: Record<string, { src: string; w: number; h: number; laptop: Laptop }> = {
+		'23-1000': { src: asset('images/judge.png'), w: 168, h: 310, laptop: { cx: 0.537, cy: 0.334, u: [0.127, 0.007], v: [-0.007, 0.08] } },
+		'15-2000': { src: asset('images/mathematical science.png'), w: 200, h: 561, laptop: { cx: 0.837, cy: 0.231, u: [0.128, 0.001], v: [-0.004, 0.085] } },
+		'27-3000': { src: asset('images/media professionals.png'), w: 641, h: 1116, laptop: { cx: 0.295, cy: 0.408, u: [0.139, -0.003], v: [0.049, 0.095] } },
+		'15-1200': { src: asset('images/software engineer.png'), w: 250, h: 575, laptop: { cx: 0.326, cy: 0.393, u: [0.043, 0.144], v: [-0.087, 0.027] } },
+		'11-2000': { src: asset('images/advertising marketing.png'), w: 312, h: 554, laptop: { cx: 0.203, cy: 0.572, u: [0.119, -0.094], v: [0.056, 0.073] } },
+		'13-1000': { src: asset('images/business operations.png'), w: 204, h: 334, laptop: { cx: 0.835, cy: 0.39, u: [0.126, 0.075], v: [-0.045, 0.078] } },
+		// held in front of the waist, lid tipped back a little (shorter)
+		'19-3000': { src: asset('images/social scientist.png'), w: 147, h: 338, laptop: { cx: 0.5, cy: 0.42, u: [0.13, -0.008], v: [0.006, 0.072] } },
+		// held up in front of the chest, slightly turned
+		'13-2000': { src: asset('images/financial specialists.png'), w: 275, h: 593, laptop: { cx: 0.44, cy: 0.37, u: [0.124, 0.016], v: [-0.01, 0.082] } },
+		// hugged against the chest under the crossed arms
+		'41-4000': { src: asset('images/sales representative.png'), w: 149, h: 480, laptop: { cx: 0.5, cy: 0.3, u: [0.122, -0.018], v: [0.012, 0.08] } },
+		// on the folder she holds out to the side, tilted with it
+		'23-2000': { src: asset('images/legal support worker.png'), w: 864, h: 1651, laptop: { cx: 0.17, cy: 0.26, u: [0.128, -0.03], v: [0.034, 0.08] } }
+	};
+	let occRows: { rank: number; soc: string; title: string; pct: number; share2019: number; rank2019: number; of2019: number }[] =
+		$state([]);
+	let occError = $state('');
+	const occFigures: OccFigure[] = $derived(
+		occRows
+			.filter((r) => r.rank <= 10 && OCC_IMG[r.soc])
+			.map((r) => {
+				const m = OCC_IMG[r.soc];
+				return { ...r, src: m.src, aspect: m.w / m.h, laptop: m.laptop };
+			})
+	);
+	// 2b-ii is one long step: as it scrolls, ranks 5, 4, 3, 2, 1 join the line-up one at a time.
+	let occProgress = $state(0);
+	const occAdded = $derived(
+		step < OCC_STEPS[1] ? 0 : step > OCC_STEPS[1] ? 5 : Math.min(5, 1 + Math.floor(occProgress / 0.15))
+	);
+	const fmtPct1 = (p: number) => (Math.round(p * 10 + 1e-6) / 10).toFixed(1);
+	const fmtMonth = (d: Date | null) => !d ? '' : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 	// Ranking of cities by share of job ads offering hybrid/remote work, for the selected month.
 	const byMonth = $derived(group(cityRows, (d) => d.date.getTime()));
@@ -187,15 +268,8 @@
 		`linear-gradient(to right, ${Array.from({ length: 11 }, (_, i) => divColor(-changeMax + (2 * changeMax * i) / 10)).join(', ')})`
 	);
 
-	const markers = $derived(MARKERS_BY_STEP[step] ?? []);
-	const measure = $derived(MEASURE_BY_STEP[step] ?? 'Percent');
 	const xDomain = $derived<[Date, Date]>(
 		data.length ? [data[0].date, data[data.length - 1].date] : [new Date(Date.UTC(2019, 0, 1)), new Date(Date.UTC(2026, 7, 1))]
-	);
-	const highlightedYear = $derived(HIGHLIGHT_BY_STEP[step] ?? null);
-	// Finish drawing at 80% of the step so the full line is visible before the text leaves.
-	const drawProgress = $derived(
-		step < DRAW_STEP ? 0 : step > DRAW_STEP ? 1 : Math.min(1, progress / 0.8)
 	);
 
 	onMount(() => {
@@ -275,6 +349,23 @@
 			}
 
 			try {
+				const occ = await csv(asset('top25_remote_occupations_2019_2026_summary.csv'), (d) => ({
+					rank: +d.Rank!,
+					soc: d.SOC_Code!,
+					title: d.Occupation!,
+					pct: +d.Remote_Share_Pct!,
+					share2019: +d.Share_2019_Pct!,
+					rank2019: +d.Rank_2019!,
+					of2019: +d.Occupations_Ranked!
+				}));
+				if (cancelled) return;
+				occRows = occ;
+			} catch (e) {
+				occError = 'Could not load top25_remote_occupations_2019_2026_summary.csv from static/.';
+				console.error(e);
+			}
+
+			try {
 				const all = await csv(asset('top10_remote_cities_2019_2026.csv'), (d) => ({
 					city: d.City!,
 					label: d.City_Label!,
@@ -308,13 +399,15 @@
 					if (index === BENCH_STEP || index === RENT_STEP) [rangeStart, rangeEnd] = [2020, 2025];
 				})
 				.onStepProgress(({ index, progress: p }: { index: number; progress: number }) => {
-					if (index === DRAW_STEP) progress = p;
+					if (ISO_STEPS.includes(index)) isoProgress[index] = p;
 					if (index === MAP_STEP) mapProgress = p;
+					if (index === OCC_STEPS[1]) occProgress = p;
 				})
 				.onStepExit(({ index, direction }: { index: number; direction: 'up' | 'down' }) => {
 					// Snap progress animations to their end state if the reader scrolls quickly past.
-					if (index === DRAW_STEP) progress = direction === 'down' ? 1 : 0;
+					if (ISO_STEPS.includes(index)) isoProgress[index] = direction === 'down' ? 1 : 0;
 					if (index === MAP_STEP) mapProgress = direction === 'down' ? 1 : 0;
+					if (index === OCC_STEPS[1]) occProgress = direction === 'down' ? 1 : 0;
 				});
 			window.addEventListener('resize', onResize);
 		})();
@@ -333,17 +426,89 @@
 <!-- Scene 0: Title page ------------------------------------------------------->
 <header class="title-page">
 	<div class="title-inner">
-		<p class="kicker">A data story about New York City</p>
 		<h1>{QUESTION}</h1>
 		<p class="subtitle">
-			Remote work is part of everyday life in New York. How does it change our lives and our city?
+			In 2019, less than <span class="num">1 in 20</span> New York job ads offered remote or hybrid work; today,
+			about <span class="num">1 in 5</span> do.
 		</p>
 	</div>
 	<!-- Title animation: scroll to activate and scroll past. TBD (design later). -->
 	<div class="title-animation" aria-hidden="true"></div>
 </header>
 
-<!-- Scene 2: Rising action: remote work stayed after COVID --------------------->
+<!-- Scene 2a: isotype. Layers: 100 cutout figures (background, around an empty middle), the number + month
+     (fixed in the middle), and the narration, which scrolls in and rests just above the number. -->
+<section class="scrolly iso-scene" aria-label="Remote and hybrid job ads in New York City, shown as 100 people, 2019 to 2026">
+	<div class="graphic">
+		<div class="iso-bg">
+			{#if isoMonth}
+				<IsoPeople
+					count={Math.floor(isoPct)}
+					holeW={560}
+					holeH={330}
+					src={asset('iso_figure.png')}
+					label={`${Math.floor(isoPct)} of 100 figures marked remote or hybrid: ${isoPct.toFixed(1)}% of New York job ads offered remote or hybrid work in ${fmtMonth(isoDate)}`}
+				/>
+			{:else if loadError}
+				<p class="status">{loadError}</p>
+			{/if}
+		</div>
+		{#if isoMonth}
+			<!-- data label: the share and the month, in the middle, under the narration -->
+			<div class="data-label" aria-live="polite">
+				<span class="dl-value">{isoPct.toFixed(1)}%</span>
+				<span class="dl-sub">{fmtMonth(isoDate)}</span>
+			</div>
+			<p class="dl-key"><i class="key-laptop"></i>1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid</p>
+		{/if}
+	</div>
+
+	<div class="steps">
+		<!-- 2a-i … 2a-vii: one short narration per stretch of months; 2a-i establishes the graphic -->
+		{#each ISO_BEATS as beat, k (beat.from)}
+			<div class="step overlay" class:active={step === k} style:min-height={`${beatHeight(beat)}vh`}>
+				<p class="narrative">{@html beat.html}</p>
+			</div>
+		{/each}
+	</div>
+</section>
+
+<!-- Scene 2b: occupations line-up. Layers: the rule-line wall (0–30 %) and the cutout figures (background), the
+     narration at the top. Figure height = share of US job ads offering remote or hybrid work. -->
+<section class="scrolly occ-scene" aria-label="Occupations with the largest share of US job ads offering remote or hybrid work, 2019 to 2026">
+	<div class="graphic">
+		<div class="occ-bg">
+			{#if occFigures.length}
+				<OccLineup
+					figures={occFigures}
+					added={occAdded}
+					label={`Cutout figures whose heights show the share of US job ads offering remote or hybrid work, by occupation: ${occFigures
+						.filter((f) => f.rank > 5 - occAdded)
+						.map((f) => `${f.rank}. ${f.title} ${fmtPct1(f.pct)}% (2019: ${fmtPct1(f.share2019)}%, ranked ${f.rank2019} of ${f.of2019})`)
+						.join('; ')}`}
+				/>
+			{:else if occError}
+				<p class="status">{occError}</p>
+			{/if}
+		</div>
+		{#if occFigures.length}
+			<div class="occ-narr">
+				<p class="occ-lead">Who gets to work remotely?</p>
+				<p class="occ-lead">These occupations <span class="hl">rank highest</span> for the share of remote and hybrid jobs.</p>
+			</div>
+			<p class="dl-key occ-key">Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)</p>
+		{/if}
+	</div>
+
+	<div class="steps">
+		<!-- 2b-i: ranks 6–10. 2b-ii (long): the scale shrinks, then ranks 5 → 1 swipe in one at a time.
+		     Empty scroll triggers. -->
+		<div class="step occ-step"></div>
+		<div class="step occ-step add"></div>
+	</div>
+</section>
+
+<!-- Scene 2c–2d: line chart + city ranking ------------------------------------>
 <section class="scrolly" aria-label="Remote and hybrid job ads in New York City, 2019 to 2026">
 	<div class="graphic">
 		<div class="graphic-inner">
@@ -366,7 +531,7 @@
 					<p class="status">Loading data…</p>
 				{/if}
 			</div>
-			<!-- Step 2b graphic: ranked bars, narrow column left of the line chart -->
+			<!-- Step 2c graphic: ranked bars, narrow column left of the line chart -->
 			<div class="graphic-rank" aria-hidden={!showRank}>
 				{#if rank.length && selDate}
 					<BarRank
@@ -383,17 +548,7 @@
 	</div>
 
 	<div class="steps">
-		<!-- Step 2a: scrolling draws 2019 → 2026 (establishes the graphic) -->
-		<div class="step" class:active={step === 0}>
-			<div class="step-text">
-				<p class="card-text">
-					On average, the share of job ads offering remote work <span class="hl">stayed high</span> long after
-					COVID.
-				</p>
-			</div>
-		</div>
-
-		<!-- Steps 2b + 2c share one text column, so the 2b text stays up while 2c appears below it.
+		<!-- Steps 2c + 2d share one text column, so the 2c text stays up while 2d appears below it.
 		     The two .step divs are empty scroll triggers; data-offset 0.1: each starts near the top. -->
 		<div class="step-group">
 			<div class="group-text">
@@ -407,9 +562,9 @@
 				</p>
 			</div>
 			<div class="group-steps">
-				<!-- Step 2b: adds the ranked bar chart -->
+				<!-- Step 2c: adds the ranked bar chart -->
 				<div class="step trigger" data-offset="0.1"></div>
-				<!-- Step 2c: same graphic; long, so readers have time to explore -->
+				<!-- Step 2d: same graphic; long, so readers have time to explore -->
 				<div class="step trigger explore" data-offset="0.1"></div>
 			</div>
 		</div>
@@ -557,41 +712,42 @@
 
 <style>
 	/* ---- Title page (precedent: Dropbox "State of Work") ---------------------- */
+	/* Same position and type sizes as the City Planner story's opening card: a block centred on screen,
+	   left-aligned text, max 960px wide (title 26ch, paragraph 34em). */
 	.title-page {
 		position: relative;
 		min-height: 100vh;
 		min-height: 100svh;
-		display: grid;
-		align-content: center;
-		padding: 72px 24px 96px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 24px;
 		background: var(--pink-bg); /* step 0: pink */
 	}
 	.title-inner {
-		max-width: 1080px;
-		margin: 0 auto;
 		width: 100%;
-	}
-	.kicker {
-		color: var(--green);
-		font-weight: 600;
-		font-size: 0.9rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		margin-bottom: 20px;
+		max-width: 960px;
 	}
 	h1 {
-		font-size: clamp(2rem, 4.8vw, 3.75rem);
+		max-width: 26ch;
+		font-size: clamp(1.9rem, 4vw, 3.3rem);
 		font-weight: 700;
-		line-height: 1.1;
-		letter-spacing: -0.015em;
-		max-width: 20ch;
+		line-height: 1.08;
+		letter-spacing: -0.01em;
 		color: var(--ink);
+		text-wrap: pretty;
 	}
 	.subtitle {
-		margin-top: 28px;
-		max-width: 52ch;
-		font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+		max-width: 34em;
+		margin-top: 32px;
+		font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+		line-height: 1.5;
 		color: var(--ink-2);
+	}
+	@media (max-width: 560px) {
+		.subtitle {
+			margin-top: 20px;
+		}
 	}
 	.title-animation {
 		/* placeholder for the scroll-activated title animation (TBD) */
@@ -780,6 +936,161 @@
 		}
 		.group-text .hint {
 			margin-top: 8px;
+		}
+	}
+
+	/* ---- Scene 2a: isotype (layers: figures behind, narrative + number in the empty middle) */
+	.iso-bg {
+		position: absolute;
+		inset: 0;
+		padding: 16px 16px 40px;
+	}
+	/* the number sits just below the middle of the screen; the narration rests right above it */
+	.data-label {
+		position: absolute;
+		left: 50%;
+		top: calc(50% + 32px);
+		transform: translateX(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+	.dl-value {
+		font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+		font-weight: 700;
+		line-height: 1.05;
+		color: var(--green);
+	}
+	.dl-sub {
+		font-size: 14px;
+		color: var(--ink-2);
+	}
+	.dl-key {
+		position: absolute;
+		left: 50%;
+		bottom: 14px;
+		transform: translateX(-50%);
+		margin: 0;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		white-space: nowrap;
+		font-size: 12px;
+		color: var(--ink-muted);
+	}
+	.key-laptop {
+		display: inline-block;
+		width: 12px;
+		height: 8px;
+		border-radius: 1px;
+		background: var(--pink);
+	}
+	.iso-scene .step.overlay {
+		justify-content: center;
+		align-items: flex-start;
+		padding: 0 16px;
+	}
+	.narrative {
+		position: sticky;
+		top: 50vh;
+		transform: translateY(calc(-100% - 24px)); /* rests above the number, with a gap */
+		max-width: 24ch;
+		margin: 0;
+		padding: 0;
+		color: var(--ink);
+		text-align: center;
+		font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+		font-weight: 400;
+		line-height: 1.3;
+		/* no box: a halo in the page colour keeps the text legible while it scrolls over the figures */
+		text-shadow:
+			0 0 6px var(--page),
+			0 0 12px var(--page),
+			0 0 18px var(--page);
+		pointer-events: auto;
+		opacity: 0;
+		transition: opacity 300ms ease;
+	}
+	.step.active .narrative {
+		opacity: 1;
+	}
+	/* key phrase: a green underline (not coloured text) */
+	.narrative :global(.hl) {
+		text-decoration-line: underline;
+		text-decoration-color: var(--green);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.2em;
+		text-decoration-skip-ink: none;
+	}
+	/* scene 0: the two shares in the highlight green */
+	.subtitle .num {
+		color: var(--green);
+		font-weight: 700;
+	}
+	/* ---- Scene 2b: occupations line-up -------------------------------------- */
+	.occ-scene .graphic {
+		background: var(--pink-bg);
+	}
+	.occ-bg {
+		position: absolute;
+		inset: 0;
+	}
+	.occ-scene .steps {
+		padding: 40vh 0 40vh;
+	}
+	.step.occ-step {
+		min-height: 0;
+		height: 110vh;
+		padding: 0;
+	}
+	/* one figure joins about every 50vh of scrolling */
+	.step.occ-step.add {
+		height: 330vh;
+	}
+	.occ-narr {
+		position: absolute;
+		top: 4vh;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(920px, calc(100% - 32px));
+		text-align: center;
+		/* a halo in the wall colour keeps the text legible over the rule lines */
+		text-shadow:
+			0 0 4px var(--pink-bg),
+			0 0 10px var(--pink-bg);
+	}
+	.occ-lead {
+		margin: 0;
+		font-size: clamp(1.2rem, 2vw, 1.6rem);
+		line-height: 1.3;
+		color: var(--ink);
+	}
+	.occ-key {
+		bottom: 10px;
+		white-space: normal;
+		text-align: center;
+		width: calc(100% - 32px);
+		justify-content: center;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 760px) {
+		.iso-bg {
+			padding: 12px 8px 36px;
+		}
+		.occ-lead {
+			font-size: 1.05rem;
+		}
+
+		.narrative {
+			font-size: 1.2rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.narrative {
+			transition: none;
 		}
 	}
 
