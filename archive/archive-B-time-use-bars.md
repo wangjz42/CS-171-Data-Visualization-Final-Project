@@ -1,4 +1,6 @@
-# Archived: scene 3i (time use on a workday, stacked bars)
+# Archive B: time use on a workday, stacked bars (was scene 3i)
+
+Renamed Nov 29: "3i" is now the people view of the day grid; this file keeps the old stacked bars.
 
 Removed from `src/lib/stories/NewYorkerStory.svelte` on Nov 29, 2026 (Emily: "eliminate 3i", replaced by the "who took
 advantage" beats on the day grid). The component stays in the repo, unused: `src/lib/components/TimeUseBars.svelte`.

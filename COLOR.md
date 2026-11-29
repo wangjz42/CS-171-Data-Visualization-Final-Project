@@ -1,4 +1,4 @@
-# Color: population change choropleth (steps 5a and 5b)
+# Color: population change choropleth (Archive D, steps 4a and 4b)
 
 Status: **decided — ColorBrewer PiYG** (`d3.interpolatePiYG`), applied Nov 7 to the population-change map
 scale only. Earlier in the day option E (orchid + olive) was used; Emily switched to PiYG (option B below).
@@ -8,7 +8,7 @@ Preview of the options: `docs/color_candidates.png`.
 
 | | |
 |---|---|
-| Variable | % change in July 1 population between two years (county in 5a, whole region in 5b) |
+| Variable | % change in July 1 population between two years (county in 4a, whole region in 4b) |
 | Data type | **Quantitative** (a signed ratio, e.g. −3.8% … +7.2%) |
 | Scale family | **Diverging**: two sequential ramps that meet at a neutral zero |
 | Meaningful midpoint | 0% = no change |
@@ -39,7 +39,7 @@ diverging:
 5. **Legend.** A continuous bar with a tick mark at 0. Words at both ends a reader understands:
    **"% decrease"** on the left, **"% increase"** on the right. Number ticks **−8, 0, +8** under the bar.
 6. **Never color alone.** Hovering a county shows its name and value; the NYC boroughs are called out; the
-   5b ranking prints every value; the step text states the claim in words.
+   4b ranking prints every value; the step text states the claim in words.
 
 ## 3. Candidate color pairs
 

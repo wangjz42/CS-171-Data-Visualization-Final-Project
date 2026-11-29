@@ -6,7 +6,7 @@
   parent can make the grid full bleed (labels off) or inset (labels on) and animate between the two.
   `interactive`: hovering a cell highlights every cell of the same activity in the same group (WFH or non-WFH);
   everything else dims. A label names the activity, says what it covers, gives the group's daily average and a
-  plain comparison with the other group (`info`). Groups can be shown as icons (the scene 2a figure; the WFH
+  plain comparison with the other group (`info`). Groups can be shown as icons (the scene 1 figure; the WFH
   one gets a pink laptop that swipes in from the left). `legend` adds the legend below the box. When `show` turns true the columns
   sweep in from left to right.
   People mode (`blocks`): the same columns fly into small multiples about people. One block per trait level (e.g.
@@ -19,7 +19,7 @@
 	export type GridPerson = { group: string; day_type: string; wfh_type: string; slots: string; [trait: string]: string };
 	export type GridCategory = { code: string; label: string; color: string; legend?: boolean };
 	// icon: a figure image shown above the group (instead of a text label); laptop: a pink laptop swipes in from the
-	// left edge of the screen to that figure once the labels are on (as in scene 2a); compare: the group's name in
+	// left edge of the screen to that figure once the labels are on (as in scene 1); compare: the group's name in
 	// the hover comparison ("… than non-WFH days")
 	export type GridGroup = { key: string; label: string; compare: string; icon?: string; laptop?: boolean };
 	// per activity (keyed by its color: codes that share a color share one entry, e.g. other travel + everything else)
@@ -31,6 +31,7 @@
 		key: string;
 		label: string;
 		icon: string;
+		note?: string; // the block's secondary insight, under its label (HTML)
 		rows: { group: string; members: number[]; value: string }[];
 	};
 	// people-mode bars: 'grid' = mini grids only; 'outline' = mini grids framed, so their length reads first;
@@ -58,6 +59,7 @@
 		lift = 0,
 		bars = 'grid',
 		doerFill = null,
+		frame = 'var(--ink)',
 		focusColor = '#ffffff',
 		mute = '#2f2a4a',
 		label = ''
@@ -76,6 +78,7 @@
 		blocks?: GridBlock[] | null; // people mode (see above); null = the full grid
 		bars?: GridBars; // people mode only (see GridBars)
 		doerFill?: string | null; // 'hollow': fill behind the people who did the focus activity (null = none)
+		frame?: string; // outline color of 'outline' / 'hollow' bars
 		lift?: number; // px the people-mode layout may use above the box (the canvas extends that far up)
 		focusColor?: string;
 		mute?: string;
@@ -121,11 +124,13 @@
 		const barsBottom = rowY[1] + hMini + (PM.under ? 20 : 0);
 		// the icon starts a gap below the bars; as tall as two thirds of a column allows, never past the box
 		const iconTop = barsBottom + Math.max(24, (gh + lift) * 0.09);
-		const iconH = Math.max(40, Math.min(gh * 0.97 - PM.labelH - 4 - iconTop, ((colW * 0.65) * 303) / 242));
+		// the caption under each icon: the label (bold), then the block's note, if any (about 4 lines)
+		const capH = blocks.some((b) => b.note) ? PM.labelH + (PM.under ? 84 : 76) : blocks.some((b) => b.label) ? PM.labelH : 0;
+		const iconH = Math.max(40, Math.min(gh * 0.97 - capH - 6 - iconTop, ((colW * 0.65) * 303) / 242));
 		const iconW = (iconH * 242) / 303;
-		const bottom = iconTop + iconH + 4 + PM.labelH; // under the label
+		const iconBottom = iconTop + iconH;
 		const rowOf = (g: string) => Math.max(0, groups.findIndex((x) => x.key === g));
-		return { hMini, rowY, colW, pw, iconH, iconW, bottom, rowOf };
+		return { hMini, rowY, colW, pw, iconTop, iconH, iconW, iconBottom, rowOf };
 	});
 
 	// each person's target rectangle [x, y, w, h]: a full-height column in the grid, or a slot in a people block
@@ -146,6 +151,16 @@
 		}
 		return r;
 	});
+	// the people-mode overlay (icons, captions, values, frames) shows a settled beat only: it fades out the moment
+	// the people start to move and comes back, rebuilt for the new beat, once they have landed (no flash of the next
+	// beat's labels over the old layout)
+	type Settled = { blocks: GridBlock[]; pm: NonNullable<typeof pm>; bars: GridBars; frame: string };
+	let ov = $state<Settled | null>(null);
+	let ovOn = $state(false);
+	const settle = () => {
+		ov = blocks && pm ? { blocks, pm, bars, frame } : null;
+		ovOn = !!ov;
+	};
 	let rectFrom = new Float64Array(0);
 	let rectTo = $state(new Float64Array(0));
 	let posMix = $state(1);
@@ -168,13 +183,16 @@
 			if (first || resized || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 				resized = false;
 				posMix = 1;
+				settle();
 				return;
 			}
 			posMix = 0;
+			ovOn = false;
 			const start = performance.now();
 			const tick = (now: number) => {
 				posMix = Math.min(1, (now - start) / 1000);
 				if (posMix < 1) posRaf = requestAnimationFrame(tick);
+				else settle();
 			};
 			posRaf = requestAnimationFrame(tick);
 		});
@@ -383,11 +401,11 @@
 			{/if}
 		{/each}
 		<!-- people mode: block icons + labels, row icons, a value right of each bar -->
-		{#if pm && blocks}
-			<div class="pmode" class:on={posMix >= 1}>
+		{#if ov}
+			<div class="pmode" class:on={ovOn}>
 				<!-- row marks: the pink laptop on the WFH row only (Emily, Nov 29) -->
 				{#each groups as g, gi (g.key)}
-					<span class="rowicon" style:top={`${pm.rowY[gi] + pm.hMini / 2}px`}>
+					<span class="rowicon" style:top={`${ov.pm.rowY[gi] + ov.pm.hMini / 2}px`}>
 						{#if g.laptop}
 							<svg class="rowlap" viewBox="-27 10 54 32" aria-hidden="true">
 								<rect x="-19" y="12" width="38" height="24" rx="3" />
@@ -398,28 +416,35 @@
 						<span class="sr-only">{g.label}</span>
 					</span>
 				{/each}
-				{#each blocks as b, bi (b.key)}
-					{@const x0 = PM.left + bi * pm.colW + 8}
-					<span class="bicon" style:left={`${x0}px`} style:height={`${pm.iconH}px`} style:top={`${pm.bottom - PM.labelH - 4 - pm.iconH}px`}>
+				{#each ov.blocks as b, bi (b.key)}
+					{@const x0 = PM.left + bi * ov.pm.colW + 8}
+					<span class="bicon" style:left={`${x0}px`} style:height={`${ov.pm.iconH}px`} style:top={`${ov.pm.iconTop}px`}>
 						<img src={b.icon} alt="" />
 					</span>
-					<span class="blabel" style:left={`${x0 + pm.iconW / 2}px`} style:width={`${pm.colW - 4}px`} style:top={`${pm.bottom - PM.labelH + 2}px`}>{b.label}</span>
+					<!-- caption: left-aligned with the icon; label bold, the note justified (last line left) -->
+					{#if b.label || b.note}
+						<div class="bcap" style:left={`${x0}px`} style:width={`${PM.under ? ov.pm.colW - 12 : Math.min(ov.pm.colW - 24, Math.max(ov.pm.iconW, 230))}px`} style:top={`${ov.pm.iconBottom + 6}px`}>
+							{#if b.label}<b>{b.label}</b>{/if}
+							{#if b.note}<p>{@html b.note}</p>{/if}
+						</div>
+					{/if}
 					{#each b.rows as row (row.group)}
-						{#if bars !== 'grid' && row.members.length}
+						{#if ov.bars !== 'grid' && row.members.length}
 							<i
 								class="bframe"
-								style:left={`${x0 - 2}px`}
-								style:top={`${pm.rowY[pm.rowOf(row.group)] - 2}px`}
-								style:width={`${row.members.length * pm.pw + 4}px`}
-								style:height={`${pm.hMini + 4}px`}
+								style:left={`${x0 - 1}px`}
+								style:top={`${ov.pm.rowY[ov.pm.rowOf(row.group)] - 1}px`}
+								style:width={`${row.members.length * ov.pm.pw + 2}px`}
+								style:height={`${ov.pm.hMini + 2}px`}
+								style:--frame={ov.frame}
 							></i>
 						{/if}
 						{#if row.value}
 							<b
 								class="bval"
 								class:under={PM.under}
-								style:left={`${x0 + (PM.under ? 0 : row.members.length * pm.pw + (bars === 'grid' ? 8 : 12))}px`}
-								style:top={`${pm.rowY[pm.rowOf(row.group)] + (PM.under ? pm.hMini + 3 : pm.hMini / 2)}px`}>{row.value}</b
+								style:left={`${x0 + (PM.under ? 0 : row.members.length * ov.pm.pw + (ov.bars === 'grid' ? 8 : 12))}px`}
+								style:top={`${ov.pm.rowY[ov.pm.rowOf(row.group)] + (PM.under ? ov.pm.hMini + 3 : ov.pm.hMini / 2)}px`}>{row.value}</b
 							>
 						{/if}
 					{/each}
@@ -449,7 +474,7 @@
 						<span class="figbox">
 							<img src={g.icon} alt="" />
 							{#if g.laptop}
-								<!-- the scene 2a laptop, drawn in the figure's own coordinates (figure = 88 units tall) -->
+								<!-- the scene 1 laptop, drawn in the figure's own coordinates (figure = 88 units tall) -->
 								<svg class="lap" class:in={labels} viewBox="-35.15 -44 70.3 88" aria-hidden="true">
 									<rect x="-19" y="12" width="38" height="24" rx="3" />
 									<circle cx="0" cy="24" r="2.6" />
@@ -479,7 +504,7 @@
 			style:top={`${Math.min(hover!.y + 16, gh - 150)}px`}
 			role="status"
 		>
-			<!-- hierarchy as the scene 2b labels: a large bold title, then two styles only: numbers bold ink, words medium grey -->
+			<!-- hierarchy as the scene 2 labels: a large bold title, then two styles only: numbers bold ink, words medium grey -->
 			<span class="tact"><i style:background={color.get(hl.key)}></i>{it.label}</span>
 			<span class="tline">{typeof it.desc === 'string' ? it.desc : (it.desc[hl.group] ?? '')}</span>
 			<span class="tline"><b>{fmtHM(it.avg[hl.group])}</b> average</span>
@@ -560,7 +585,7 @@
 	.bframe {
 		position: absolute;
 		box-sizing: border-box;
-		border: 2px solid var(--ink);
+		border: 1px solid var(--frame);
 	}
 	.bval.under {
 		translate: 0 0;
@@ -573,9 +598,8 @@
 		.rowlap {
 			width: 30px;
 		}
-		.blabel {
+		.bcap {
 			font-size: 12px;
-			white-space: normal;
 		}
 	}
 	/* the demographic icon (placeholder figure for now; to be replaced by images per level) */
@@ -589,13 +613,19 @@
 		height: 100%;
 		filter: drop-shadow(0 1px 1.5px rgba(31, 26, 29, 0.16));
 	}
-	.blabel {
+	.bcap {
 		position: absolute;
-		translate: -50% 0;
-		text-align: center;
-		line-height: 1.15;
-		font-size: 16px;
-		font-weight: 500;
+		font-size: 14px;
+		line-height: 1.3;
+		color: var(--ink);
+	}
+	.bcap b {
+		display: block;
+		font-size: 1.1em;
+		font-weight: 700;
+	}
+	.bcap p {
+		margin: 2px 0 0;
 		color: var(--ink-2);
 	}
 	.bval {
@@ -617,7 +647,7 @@
 		color: var(--ink);
 		white-space: nowrap;
 	}
-	/* group icon: the scene 2a cutout figure */
+	/* group icon: the scene 1 cutout figure */
 	.figbox {
 		position: relative;
 		display: block;
@@ -697,7 +727,7 @@
 		background: var(--page);
 		opacity: 0.7;
 	}
-	/* under the grid, as the 2b labels: words medium grey, number bold ink */
+	/* under the grid, as the scene 2 labels: words medium grey, number bold ink */
 	.seglabel {
 		position: absolute;
 		top: calc(100% + 5px);

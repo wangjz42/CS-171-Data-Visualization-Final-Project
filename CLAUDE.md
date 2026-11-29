@@ -42,9 +42,10 @@
   are one image repeated (`static/iso_figure.png`: a white cutout person on a photo); the highlighted state
   adds a green object in front (e.g. a laptop). Keep precise
   values in the data label and on hover.
-- Scenes converted so far: 2a (isotype of job ads), 2b (occupation line-up: white cutouts whose height = remote
-  share, standing against horizontal rule lines marked in %). Others still use the older layout (chart centred,
-  text column on the right) until they are redesigned.
+- Scene sequence (renumbered Nov 29; STORYBOARD.md "Scene sequence"): 0 title, 1 isotype of job ads, 2 occupation
+  line-up (white cutouts whose height = remote share, against horizontal rule lines marked in %), 3 day grid and who
+  benefits. Archived work (A city ranking, B time-use bars, C figure props, D population map and rents) sits outside
+  the numbering.
 
 ## Pacing
 - The first step establishes the graphic. Each later step changes ONE thing:
@@ -65,7 +66,7 @@
 - The .xlsx files are the source of truth (written by the R scripts in Final Project); the .csv files are copies the R scripts write alongside them.
 - `top10_remote_cities_2019_2026.csv`: cities, year, month, percent. Starts in 2019.
 - `top25_remote_occupations_2019_2026_summary.csv` / `_monthly.csv`: US occupations by share of remote/hybrid job ads
-  (scene 2b uses the summary).
+  (scene 2 uses the summary).
 - `atus_demographics_outputs/02_group_summary.csv` (scene 3): American Time Use Survey (IPUMS), five boroughs 2020–2025,
   weighted group means; G1 = worked at home on the diary day, G2 = worked, none at home. Written by
   `atus_demographics_g1_g2.R` (Final Project). Only this summary is committed; person-level outputs and the ATUS
@@ -76,14 +77,15 @@
   share doing and mean minutes of sports, housework, care, commute, leisure, housework + care, by group × each trait).
 
 ## Data story
-Use a Freytag storytelling framework:
-- Exposition: how has remote work changed our quality of life and the urban landscape
-- Rising action: how has remote work stayed after COVID [remote job posting dataset]
-- Rising action: time use on work-from-home days vs workdays away [ATUS] (scene 3; office vacancy idea parked)
-- Rising action: subway ridership
-- Climax: map of population and housing rent chart [ACS census data and CoStar unit prices]
-- Falling action: TBD
-- Resolution: TBD
+Use a Freytag storytelling framework (exposition → rising action → climax → falling action → resolution). The scenes
+built so far, in order (Freytag step per scene: Emily to annotate in STORYBOARD.md "Scene sequence"):
+- 0 Title: has remote work made life in New York better?
+- 1 What happened to working from home? [remote job postings, NYC]
+- 2 Who gets to work remotely? [remote share by occupation, US]
+- 3 How does remote work change our day? Then who benefits [ATUS time use]
+Placeholders removed Nov 29 (exposition card, subway ridership, office market, falling action, resolution); the
+population map + rents scene is archived (Archive D, Nov 29). Add new
+scenes here when they have a claim and data.
 
 ## Git workflow
 - After checking a working feature, remind me to `git add -A && git commit`.

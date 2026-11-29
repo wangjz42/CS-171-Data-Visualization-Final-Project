@@ -1,16 +1,16 @@
 <!--
-  OccLineup: occupations as a line-up of white cutout figures (scene 2b). Each figure's HEIGHT is its share of
+  OccLineup: occupations as a line-up of white cutout figures (scene 2). Each figure's HEIGHT is its share of
   job ads offering remote or hybrid work: the figure stands on the 0% line and the top of the cutout lands on
   its own percentage on the horizontal rule lines behind it (like a line-up height chart).
-  `added` 0 (2b-i): ranks 6–10, the wall runs 0–25 % and fills the screen.
-  `added` 1–5 (2b-ii): the wall scales down to 0–30 % and ranks 5, 4, … 1 swipe in from the left one at a time,
+  `added` 0 (2a): ranks 6–10, the wall runs 0–25 % and fills the screen.
+  `added` 1–5 (2b): the wall scales down to 0–30 % and ranks 5, 4, … 1 swipe in from the left one at a time,
   each pushing the figures already standing to the right; the row grows wider than the screen, so the last
   figures are cut off at the edge (like a photo).
   The % reading sits above each head; under the feet (fixed-width slot): rank + occupation title, then the 2019
   share, and on a new line the change in rank since 2019 (↑ up / ↓ down, among all ranked occupations). Each figure holds a pink laptop: a flat lid drawn in a
   57 × 37 box and mapped onto the figure by an affine transform (centre + two edge vectors), so it can be
   rotated and skewed into perspective per figure.
-  `stage` builds 2b-i up in steps: 0 = figures only; 1 = rank + title flash up like flashcards, one after the
+  `stage` builds 2a up in steps: 0 = figures only; 1 = rank + title flash up like flashcards, one after the
   other; 2 = laptops swipe in from the left edge, the remote share (green) and the 2019 line flash up.
   Fills its container; renders exactly the props it is given (CLAUDE.md).
 -->
@@ -65,7 +65,7 @@
 		const rowWidth = (list: OccFigure[], k: number, fit: number) =>
 			list.reduce((s, f) => s + Math.max(k * f.pct * f.aspect * fit, minW), 0) + gap * (list.length - 1);
 
-		// 2b-i: 0–25 % fills the wall; shrink only if the five figures don't fit the width (phones)
+		// 2a: 0–25 % fills the wall; shrink only if the five figures don't fit the width (phones)
 		const low = figures.filter((f) => f.rank > 5);
 		let kLow = plotH / 25;
 		for (let i = 0; i < 200 && rowWidth(low, kLow, 1) > avail; i++) {
@@ -73,7 +73,7 @@
 			if (rowWidth(low, kLow * 0.98, 1) >= rowWidth(low, kLow, 1)) break;
 			kLow *= 0.98;
 		}
-		// 2b-ii: 0–30 % fills the wall (never larger than 2b-i); neighbours overlap a little and the row runs off
+		// 2b: 0–30 % fills the wall (never larger than 2a); neighbours overlap a little and the row runs off
 		// the right edge of the screen
 		const kTop = Math.min(plotH / 30, kLow);
 		const fitTop = 0.86;
@@ -116,7 +116,7 @@
 	}
 
 	const rules = Array.from({ length: RULE_MAX + 1 }, (_, p) => p);
-	// stagger for the 2b-i build-up, left to right (none once figures start joining, so laptops keep up with them)
+	// stagger for the 2a build-up, left to right (none once figures start joining, so laptops keep up with them)
 	const delay = (f: OccFigure) => (added === 0 && f.rank > 5 ? `${(f.rank - 6) * 110}ms` : '0ms');
 </script>
 
@@ -251,7 +251,7 @@
 			height var(--move),
 			opacity 500ms ease;
 	}
-	/* the reading, same size as the titles, in the highlight green (as the % in step 2a) */
+	/* the reading, same size as the titles, in the highlight green (as the % in scene 1) */
 	.val {
 		position: absolute;
 		translate: -50% calc(-100% - 6px);

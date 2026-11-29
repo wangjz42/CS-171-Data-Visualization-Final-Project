@@ -1,4 +1,5 @@
 <!--
+  Archive C (Nov 29): not used; replaced by Emily's isotypes in static/images/.
   FigureProps: props drawn over the cutout figure (static/iso_figure.png, 242 × 303) so a block in the scene 3 people
   view says who it is without reading: a wig (women), one or two books (bachelor's / graduate degree), a calculator
   showing the pay band, a question mark (pay not reported). Pink like the scene 2 laptops, with white details.

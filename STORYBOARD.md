@@ -24,18 +24,21 @@ Follows `CLAUDE.md` (audience, pacing, claims and evidence). Story structure: Fr
 - Minimal text (CLAUDE.md, Writing): one short sentence per step where possible. Step text is plain text
   (no box), regular weight, with the key phrase underlined in green. Chart value labels show on hover.
 
-**Build status**
+**Scene sequence** (renumbered Nov 29, Emily: placeholders removed, archived scenes moved out of the numbering;
+the Freytag column is for Emily to annotate)
 
-| Scene | Built in `src/routes/+page.svelte`? |
-|---|---|
-| 0 Title | Yes (static title; animation TBD) |
-| 1 Exposition | No |
-| 2 Rising action: remote job postings | Yes (2a line, 2b city ranking by share with hover selection) |
-| 3 Rising action: office market | No (data not loaded) |
-| 4 Rising action: subway ridership | No (data not chosen) |
-| 5 Climax: population map + housing rent | Yes: 5a map, 5b benchmark maps (10 cities from 2b), 5c explore the year range, 5d rent rise as proportional circles |
-| 6 Falling action | TBD |
-| 7 Resolution | TBD |
+| Scene | Question / content | Beats | Was | Freytag (Emily) |
+|---|---|---|---|---|
+| 0 | Title page: "Has remote work made life in New York better?" | 0 | 0 | |
+| 1 | What happened to working from home? NYC job ads as 100 cutout figures, 2019 → 2026 (isotype) | question, 1a–1g | 2a (2a-i … 2a-vii) | |
+| 2 | Who gets to work remotely? The top 10 occupations as a line-up of figures (US job ads) | question, 2a–2b | 2b (2b-i, 2b-ii) | |
+| 3 | How does remote work change our day? 266 workdays as a day grid (3a–3h); then who benefits: the same people by education, pay and sex (3i–3n) | 3a (question) … 3n | 3 | |
+
+Removed placeholders: the old scene 1 (exposition, no graphic), scene 4 (subway ridership, no data), scenes 6–7
+(falling action, resolution: TBD), and the parked office-market plan. Archived (outside the numbering, see "Archive"
+at the end): **A** NYC line chart + city ranking (was 2c–2d), **B** time-use stacked bars (was 3i, before the day
+grid's people view), **C** drawn figure props (Nov 29), **D** population map + asking rents (was scene 4, archived
+Nov 29; the story now ends with scene 3).
 
 ---
 
@@ -49,13 +52,30 @@ Follows `CLAUDE.md` (audience, pacing, claims and evidence). Story structure: Fr
   finding"), never with jargon.
 - Descriptions and comparisons only, no causal claims (CLAUDE.md).
 
+## Scroll module (Emily, Nov 29)
+
+From beat 2b on, scrolling has one rhythm: **one beat = one module = 50vh**, the pace at which the occupations
+join in 2b (Emily: "the speed at which I am scrolling past the 6th occupation to the 5th is good"). Use it for all
+later scenes unless a scene says otherwise.
+
+| Moment | Scroll | Why |
+|---|---|---|
+| a beat (one change) | 1 module (50vh) | the base unit |
+| a sub-beat inside a long step (an occupation joining, a map year) | 1 module each | 2b: ranks 5 → 1, one per module, the last held one more (Archive D used it for its map years: 2020 → 2025, one per module) |
+| a question beat | 2 modules | the question alone, then the visualization underneath |
+| a change of scene | 3 modules | the last beat held for one, then the 100vh slide until the next scene's graphic is pinned (the next scene's question arrives exactly then) |
+
+Measured from step activation to step activation (desktop and phone): 2b → 3a question 350vh (4 figure
+modules + slide), 3a → 3b 100, 3b → 3n 50 each; a scene change after 3n would be 150 (the story currently ends there; Archive D,
+the old scene 4, followed the same rules).
+
 ## Question beats (Emily, Nov 29; revised the same day)
 
 **Rule: text appears one beat ahead of the visualization, always.** Every scene opens with a **question beat** in
 three moments: (1) the question alone, large in the middle of the empty scene background; (2) halfway through the
 beat, the visualization fades in underneath it; (3) the next step removes the question (same motion as its entrance,
-reversed) and the explanation begins. Style (as Emily liked in 2a): black title, no shadow or glow, on a text box in the
-scene's solid background color (page color; pale pink in 2b), so it reads the same over the empty page and over the
+reversed) and the explanation begins. Style (as Emily liked in scene 1): black title, no shadow or glow, on a text box in the
+scene's solid background color (page color; pale pink in scene 2), so it reads the same over the empty page and over the
 visualization (`SceneQuestion.svelte`). **Narrow box (all scenes):** sized to the words, at most 13 characters per line
 at the title size (and never wider than 80% of the screen), with tight padding, and placed in an empty part of the
 visualization wherever there is one (see the table). The scene's own labels and explanation text stay hidden until the question
@@ -63,13 +83,12 @@ has gone.
 
 | Scene | Question | Shown over |
 |---|---|---|
-| 2a | What happened to working from home? | the isotype (2019), box inside the empty middle of the figure grid; the % / month label waits for 2a-i |
-| 2b | Who gets to work remotely? | revised Nov 29 (Emily): the question alone in the middle of the pale pink page; in the second half the line-up (rule lines + figures, on an opaque pink panel) **slides in from the left** and covers it; the top narration starts with "These occupations rank highest…" |
+| 1 | What happened to working from home? | the isotype (2019), box inside the empty middle of the figure grid; the % / month label waits for 1a |
+| 2 | Who gets to work remotely? | revised Nov 29 (Emily): the question alone in the middle of the pale pink page; in the second half the line-up (rule lines + figures, on an opaque pink panel) **slides in from the left** and covers it; the top narration starts with "These occupations rank highest…" |
 | 3 | How does remote work change our day? (shortened from "…the way we spend our time?" so the narrow box is 3 lines, not 5) | the full-bleed day grid, which sweeps in during the second half (beat 3a); revised Nov 29 (Emily): the question sits **beneath** the grid, so the sweep covers it; the old title over 3b is gone |
-| 5 | Did New Yorkers leave the city? | the county map (2020, all neutral); box in the empty space left of the map (centred on phones) |
 
-Each question beat is one empty scroll step (150vh: half question alone, half with the visualization), except scene 3,
-where it is the full-bleed beat (160vh).
+Each question beat is one empty scroll step: 150vh in scenes 1 and 2; from scene 3 on, two scroll modules (100vh,
+see "Scroll module"): half the question alone, half with the visualization.
 
 ## Scene 0: Title page
 
@@ -97,61 +116,34 @@ Evidence (`top10_remote_cities_2019_2026.csv`, New York, NY): every 2019 month �
 
 ---
 
-## Scene 1: Exposition
+## Scene 1: What happened to working from home? (isotype)
+
+Data: `static/top10_remote_cities_2019_2026.csv` (New York, NY), loaded with `d3.csv` in `onMount`. Measure:
+`Percent` (monthly share of new job ads that explicitly offer hybrid or fully remote work).
+
+Layout (see CLAUDE.md "Visual storytelling style"): isotype fills the screen with an empty space in the middle;
+narrative (dark text, no box; key phrase underlined in green) rests above the centre; data label (% and month) centred
+under it, with a gap.
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
-| 1 | **TBD** (not yet specified) | Frames the question: how has remote work changed our quality of life and the urban landscape? | **TBD** |
-
-**Draft narration.** Status: **DRAFT — awaiting Emily's review**
-
-> You may notice remote work in your own week: in where you work, how often you commute, and what your
-> block looks like on a weekday. Those are personal experiences. The question here is bigger: how has
-> remote work changed New Yorkers' quality of life and the shape of the city itself?
-
-**Evidence:** none (framing only, no factual claim). Phrased as possibilities ("may notice"), not facts.
-
----
-
-## Scene 2: Rising action: remote work stayed after COVID
-
-Data: `static/top10_remote_cities_2019_2026.csv`, loaded with `d3.csv` in `onMount`.
-Measure for both steps: `Percent` (monthly share of new job ads that explicitly offer hybrid or fully
-remote work). 2a: New York, NY only. 2c: all 10 cities in the CSV, ranked for one month.
-Step 2b uses a second dataset: `static/top25_remote_occupations_2019_2026_summary.csv` (**US-wide**, not NYC).
-
-Layout 2a (new style, see CLAUDE.md "Visual storytelling style"): isotype fills the screen with an empty space in
-the middle; narrative (dark text, no box; key phrase underlined in green) rests above the centre; data label (% and month)
-centred under it, with a gap. Layout 2b: full-screen pink wall of horizontal rule lines (one per percentage point, labelled every 5% on the right;
-the top line is 25% in 2b-i, 30% in 2b-ii), cutout figures standing on the 0% line, narration (two short lines, no list, the same for the whole scene)
-at the top, right above the top line. Layout 2c–2d (**archived Nov 28**, code in `archive/scene-2c-2d-city-rank.md`): three columns, step 2c bars (narrow, left) | NYC line chart
-(centered on screen) | step text (right).
-
-| Step | Graphic state | Intended claim | What changes |
-|---|---|---|---|
-| 2a-i … 2a-vii | **Isotype** (`IsoPeople.svelte`): 100 copies of one cutout-figure image (`static/iso_figure.png`) = 100 NYC job ads, in even, complete rows around a centred empty space (desktop e.g. 15 × 9 minus a 7 × 5 hole; phones: rows above and below a full-width band). Figures with a pink laptop in front = remote or hybrid = monthly `Percent`, rounded **down** to whole figures, in a fixed shuffled order. Data label (centre, under the narrative): "16.6%" / "Jan 2024". Key (bottom): "1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid". | One beat per step (narration below). | Each step scrolls through its own months (progress-driven); longer stretches get taller steps. 2a-i establishes the graphic. |
-| 2b-i | **Occupation line-up** (`OccLineup.svelte`): ranks 6–10 of the top 10 US occupations by `Remote_Share_Pct`, one white cutout per occupation (`static/images/`), large. Each figure stands on the 0% line and its height = its remote share, so the top of the cutout lands on its % on the rule lines behind. Reading above each head in green (`--green`, as the % in 2a), same size as the titles. Under the feet, in a fixed-width slot (same for every occupation): the rank (medium, grey, like "in"/"since") and the occupation title in bold, the full SOC minor-group name from the data (`Occupation` column), not abbreviated; below it, on two lines, "**9.3%** in **2019**" and "**↑ 3** since **2019**" (2019 share; change in rank = 2019 rank − rank, ↑ up / ↓ down / "– same rank as 2019"; numbers bold, words medium, like the outfit credits in the reference photo). Note: the current rank is for the whole period (Jan 2019–Aug 2026 average), which includes 2019; the 2019 rank (of 95) shows on hover. Each figure holds a pink laptop (lid only, white dot), rotated/skewed into perspective per figure (all ten measured from Emily's two mockups). The wall runs 0–25% and fills the screen. Key: "Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)". | Across the US, the occupations ranked 6th to 10th offered remote or hybrid work in 17–21% of job ads. | Establishes the line-up (narration line 2, "These occupations rank highest…", appears as the laptops land), built up as it scrolls (150vh step, starting ~75vh after the wall pins): on the way in, figures only; on reaching the step, rank + title flip up like flashcards, left to right; ~45vh later, the laptops swipe in from the left edge to their places, and the remote share (green, as the % in 2a) and the 2019 line flash up. Scrolling back reverses it. |
-| 2b-ii | One long step (progress-driven, ~330vh). On entering, the scale shrinks to 0–30% (the 30% line takes the place of the 25% line); then ranks 5, 4, 3, 2, 1 swipe in from the left **one at a time** (about every 50vh), each pushing the figures already standing to the right. The row is wider than the screen, so the last figures are cut off at the right edge (like the reference photo); neighbours overlap slightly. | Lawyers and judges lead (28.1%); the top five range from 24.1% to 28.1%. | Adds ranks 1–5 (animated). |
-| ~~2c~~ (archived) | NYC line chart (fully drawn from the start; March 2020 marker), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
-| ~~2d~~ (archived) | Same graphic as 2c. The 2c text stays; the 2d text appears just below it (2c and 2d share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2c. |
+| 1a … 1g | **Isotype** (`IsoPeople.svelte`): 100 copies of one cutout-figure image (`static/iso_figure.png`) = 100 NYC job ads, in even, complete rows around a centred empty space (desktop e.g. 15 × 9 minus a 7 × 5 hole; phones: rows above and below a full-width band). Figures with a pink laptop in front = remote or hybrid = monthly `Percent`, rounded **down** to whole figures, in a fixed shuffled order. Data label (centre, under the narrative): "16.6%" / "Jan 2024". Key (bottom): "1 figure = 1 in 100 NYC job ads; laptop = remote or hybrid". | One beat per step (narration below). | Each step scrolls through its own months (progress-driven); longer stretches get taller steps. 2a-i establishes the graphic. |
 
 Text style: plain text on the page (no box), regular weight; the key phrase is underlined in green.
-History: the original step 2a ("What this line measures") was removed on Nov 7; the line step is now
-2a and the new rank step is 2b, per Emily's markup.
 
-**Narration, steps 2a-i to 2a-vii (isotype).** Status: **REVISED (Nov 28, Emily's outline) — awaiting review**
+**Narration, beats 1a to 1g (isotype).** Status: **REVISED (Nov 28, Emily's outline) — awaiting review**
 
 | Step | Months | Narration | Evidence (NYC monthly `Percent`) |
 |---|---|---|---|
-| 2a-i | 2019 | For every 100 NYC job posts, fewer than 5 offered remote or hybrid work. | 2019 max 4.96% (Feb) |
-| 2a-ii | Jan–Jun 2020 | In spring 2020, that number more than doubled in two months. | Feb 4.38% → Apr 11.05% (2.5×) |
-| 2a-iii | Jul 2020–Mar 2022 | For the next two years, it held at about **15**. | 13.97–16.76% throughout |
-| 2a-iv | Apr 2022–Apr 2023 | In April 2022, as offices reopened on hybrid schedules, it jumped to nearly **20**. | Mar 16.76% → Apr 19.46%; stays 17.6–20.3% to Apr 2023 |
-| 2a-v | May 2023–Apr 2024 | A year later, big employers began ordering staff back to the office. By April 2024 it had slipped to **15**. | Apr 2023 20.33% (peak of that run) → Apr 2024 15.28% |
-| 2a-vi | May–Jul 2024 | But within three months, every **1 in 5** jobs had at least a remote option. | Apr 15.28% → Jul 2024 20.19% |
-| 2a-vii | Aug 2024–Aug 2026 | Today, not far from its all-time high: the job market provides **20** hybrid or remote jobs out of every 100. | 18.95–21.26% since Aug 2024; all-time high 21.26% (Jan 2025); Aug 2026 20.64% |
+| 1a | 2019 |Prior to COVID, fewer than **5 in 100** jobs offered remote or hybrid work. | 2019 max 4.96% (Feb) |
+| 1b | Jan–Jun 2020 | In spring 2020, that number more than doubled in two months. | Feb 4.38% → Apr 11.05% (2.5×) |
+| 1c | Jul 2020–Mar 2022 | For two years, it remained at about **15**. | 13.97–16.76% throughout |
+| 1d | Apr 2022–Apr 2023 | Nearing April 2022, as offices reopened on hybrid schedules, it jumped to nearly **20**. | Mar 16.76% → Apr 19.46%; stays 17.6–20.3% to Apr 2023 |
+| 1e | May 2023–Apr 2024 | Eventually, big employers began ordering staff **back to the office**. By April 2024 this percentage slipped down to **15**. | Apr 2023 20.33% (peak of that run) → Apr 2024 15.28% |
+| 1f | May–Jul 2024 | But within three months, remote work options were back in **20%** of the job pool. (Emily's line, Nov 29, grammar only: "remote work option added to 20% of job pool" could read as "added 20 points".) | Apr 15.28% → Jul 2024 20.19% |
+| 1g | Aug 2024–Aug 2026 | Not far from its all-time high — today, the job market offers **20** hybrid or remote jobs out of every **100**. | 18.95–21.26% since Aug 2024; all-time high 21.26% (Jan 2025); Aug 2026 20.64% |
 
-Context in 2a-iv and 2a-v is **timing, not a measured cause** (the job-ad data cannot show why): spring 2022 offices
+Context in 1d and 1e is **timing, not a measured cause** (the job-ad data cannot show why): spring 2022 offices
 reopened with hybrid schedules (e.g., Google April 4, Apple April 11, 2022) while U.S. job openings and quits hit
 records in March 2022; in 2023 large employers tightened return-to-office rules (e.g., Amazon three days a week from
 May 2023, Google and Meta later in 2023). Sources: CNBC (Mar 2, 2022), Fortune (Mar 4, 2022), CNBC (May 3, 2022),
@@ -159,12 +151,27 @@ Bloomberg (Feb 17, 2023), Washington Times (Sep 6, 2023).
 Emily's outline said "reached 20%" in April 2022 and "rose back to 20%"; the data says 19.5% (nearly 20) and 20.2%
 (above 20). "All-time high" is softened to "near its all-time high" (latest month 20.6% vs peak 21.3%).
 
-**Narration, steps 2b-i and 2b-ii (occupation line-up).** Status: **NEW (Nov 28) — awaiting review**
+---
+
+## Scene 2: Who gets to work remotely? (occupation line-up)
+
+Data: `static/top25_remote_occupations_2019_2026_summary.csv` (**US-wide**, not NYC).
+
+Layout: full-screen pink wall of horizontal rule lines (one per percentage point, labelled every 5% on the right; the
+top line is 25% in 2a, 30% in 2b), cutout figures standing on the 0% line, narration (two short lines, no list, the
+same for the whole scene) at the top, right above the top line.
+
+| Step | Graphic state | Intended claim | What changes |
+|---|---|---|---|
+| 2a | **Occupation line-up** (`OccLineup.svelte`): ranks 6–10 of the top 10 US occupations by `Remote_Share_Pct`, one white cutout per occupation (`static/images/`), large. Each figure stands on the 0% line and its height = its remote share, so the top of the cutout lands on its % on the rule lines behind. Reading above each head in green (`--green`, as the % in 2a), same size as the titles. Under the feet, in a fixed-width slot (same for every occupation): the rank (medium, grey, like "in"/"since") and the occupation title in bold, the full SOC minor-group name from the data (`Occupation` column), not abbreviated; below it, on two lines, "**9.3%** in **2019**" and "**↑ 3** since **2019**" (2019 share; change in rank = 2019 rank − rank, ↑ up / ↓ down / "– same rank as 2019"; numbers bold, words medium, like the outfit credits in the reference photo). Note: the current rank is for the whole period (Jan 2019–Aug 2026 average), which includes 2019; the 2019 rank (of 95) shows on hover. Each figure holds a pink laptop (lid only, white dot), rotated/skewed into perspective per figure (all ten measured from Emily's two mockups). The wall runs 0–25% and fills the screen. Key: "Figure height = share of US job ads offering remote or hybrid work, Jan 2019–Aug 2026. Source: WFH Map (Hansen et al.)". | Across the US, the occupations ranked 6th to 10th offered remote or hybrid work in 17–21% of job ads. | Establishes the line-up (narration line 2, "These occupations rank highest…", appears as the laptops land), built up as it scrolls (150vh step, starting ~75vh after the wall pins): on the way in, figures only; on reaching the step, rank + title flip up like flashcards, left to right; ~45vh later, the laptops swipe in from the left edge to their places, and the remote share (green, as the % in 2a) and the 2019 line flash up. Scrolling back reverses it. |
+| 2b | One long step (progress-driven, 250vh: one scroll module per figure). On entering, the scale shrinks to 0–30% (the 30% line takes the place of the 25% line); then ranks 5, 4, 3, 2, 1 swipe in from the left **one at a time** (about every 50vh), each pushing the figures already standing to the right. The row is wider than the screen, so the last figures are cut off at the right edge (like the reference photo); neighbours overlap slightly. | Lawyers and judges lead (28.1%); the top five range from 24.1% to 28.1%. | Adds ranks 1–5 (animated). |
+
+**Narration, beats 2a and 2b (occupation line-up).** Status: **NEW (Nov 28) — awaiting review**
 
 > Who gets to work remotely?
-> These occupations <u>rank highest</u> for the share of remote and hybrid jobs.
+> These occupations <u>rank highest</u> for the share of remote and hybrid positions out of all their positions.
 
-(One narration for 2b-i and 2b-ii, Emily's Nov 28 edit. Emily wrote "for the number of remote and hybrid jobs"; the
+(Nov 29: "all their positions", so it reads as each occupation's own ads, not all US jobs. One narration for 2a and 2b, Emily's Nov 28 edit. Emily wrote "for the number of remote and hybrid jobs"; the
 data is a **share** (% of each occupation's job ads), not a count, so the text says "share". "US" is in the key.)
 
 The occupations and their shares are no longer listed in the narration (Emily's Nov 28 mockup): they are on the
@@ -184,43 +191,9 @@ Nov 28 and written into the summary CSV (computed from the same source sheet; re
 Top 10 in 2019: Lawyers 4th, Math science 8th, Media 2nd, Computer 11th, Advertising 5th, Business operations 6th,
 Social scientists 7th, Financial specialists 18th, Wholesale sales reps 3rd, Legal support 32nd.
 
-**Narration, step 2c.** Status: **ARCHIVED (Nov 28)**
-
-> Among major US cities, NYC ranks <u>4th</u> for the share of job ads offering remote work, behind Boston,
-> Washington and San Francisco.
-
-**Narration, step 2d.** Status: **ARCHIVED (Nov 28)**
-
-> Move along the line to pick a month and watch the ranking. NYC was <u>last</u> in most months of 2019 and
-> 2022; since 2025 it has mostly ranked 4th or 5th.
-
-Emily's markup: "Among other major cities, NYC offers the most remote jobs just below Boston, Washington,
-San Francisco." Edited for accuracy: "the most … just below" mixes a count claim with a rank by share
-(the bars show share), and Boston is 5.3 points ahead, not "just" above. An alternative that uses both
-count and share:
-"NYC posts the most remote-friendly job ads of any major US city, but by share it ranks 4th."
-
-**Evidence** (checked against the CSV):
-
-| Claim / label | CSV value |
-|---|---|
-| 2a "On average … stayed high" (NYC yearly means of monthly `Percent`) | 2019: 4.3%. 2021: 15.1%, 2022: 18.2%, 2023: 18.5%, 2024: 18.6%, 2025: 20.1%, 2026 (Jan–Aug): 20.3% |
-| 2a "long after COVID" | Every month Jan 2021 – Aug 2026 ≥ 13.97% (Jun 2021), at least 2.8× the 2019 max (4.96%) |
-| 2a March 2020 marker | Marks the start of COVID (March 2020). Data: 2020-03-01: 5.53%; the jump shows in April (2020-04-01: 11.05%; Feb 2020: 4.38%) |
-| 2b "Among major US cities … 4th" | Holds among the 25 US cities with the most job ads (full `city_by_month` sheet), not only the 10 in the CSV: 4th in Aug 2026 and 4th for 2025 overall (posting-weighted). |
-| 2b robustness | NYC is 4th in 7 of 8 months of 2026 (5th in Apr 2026); 4th on the 2025 and 2026 (Jan–Aug) averages. Top three are Boston, Washington, San Francisco in all of these. |
-| Count vs share (for the alternative sentence) | 2025 estimated hybrid/remote job ads: NYC 112,841 = 1st of the 25 largest cities (Chicago 2nd, 67,869) |
-| 2b Aug 2026 ranking (`Percent`, 2026-08-01) | 1 Boston 25.91 · 2 Washington 24.17 · 3 San Francisco 21.82 · **4 New York 20.64** · 5 Atlanta 19.66 · 6 Chicago 18.79 · 7 Denver 18.76 · 8 Phoenix 18.51 · 9 Austin 17.82 · 10 Seattle 15.52 |
-| 2b "In 2019, it was 9th or 10th" | NYC monthly rank in 2019: best 9th, worst 10th (10th in 10 of 12 months) |
-| 2c "last in most months of 2019 and 2022" | NYC rank among the 10 cities, by month: 2019: 10th in 10 of 12 months (9th in 2). 2022: 10th in 7 of 12 (9th in 3, 8th in 2) |
-| 2c "since 2025 mostly 4th or 5th" | Jan 2025 – Aug 2026 (20 months): 4th in 13, 5th in 6, 7th in 1 |
-| 2b bar scale | Fixed 0–35% (highest monthly share of any city: San Francisco, Oct 2022, 32.57%) so months are comparable |
-
-Wording checks: "after COVID" is timing only (after 2020), not a cause. Step 2b compares rates (shares), not counts.
-
 ---
 
-## Scene 3: Rising action: a work-from-home day, minute by minute
+## Scene 3: How does remote work change our day? (day grid, then who benefits)
 
 Data: `static/atus_demographics_outputs/02_group_summary.csv` (American Time Use Survey via IPUMS; five boroughs,
 2020–2025; weighted means; script `atus_demographics_g1_g2.R`; notes `atus_remote_work_time_use_notes.md`).
@@ -231,7 +204,7 @@ records where people worked on one day.
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
 | 3a | **Day grid, full bleed** (`TimeGrid.svelte`, canvas): 266 columns, one per person, no gutter, filling the whole screen; WFH days (130) on the left, non-WFH days (136) on the right, a hairline between them; each group sorted by work start time. 288 rows = 5-minute slots, **4 am at the bottom**, rising to 4 am the next day at the top; each cell = the activity that filled most of those 5 minutes. **No text, no legend.** | (visual hook) | Columns sweep in from left to right. |
-| 3b | Same grid shrinks to the centre (about 80% of the screen: 17vh top, 7vh bottom, 10vw each side) over 1.8 s (half the earlier speed). The question and a two-sentence explanation of the survey appear above; the groups are shown as the scene 2a cutout figure (no text label; screen readers get "WFH days (130)" / "Non-WFH days (136)"), and a pink laptop swipes in from the left edge of the screen to the WFH figure; hour labels (4 am … 4 am, bottom to top) fade in after the shrink. Colours: **Night** scheme (COLOR.md "Day grid"). **Hover (from 3h on):** every cell of the hovered activity in the hovered group (WFH or non-WFH only) stays in colour; everything else dims. A short label gives the activity, what it covers, the group's weighted daily average ("2 h 43 min average") and a plain comparison ("About 20 minutes more than non-WFH days": raw difference, rounded to 5 min, or to 15 min above an hour; "About the same" under 5 min). No legend yet (later beat). | How does remote work change your time spending? | The grid shrinks; labels fade in. |
+| 3b | Same grid shrinks to the centre (about 80% of the screen: 17vh top, 7vh bottom, 10vw each side) over 1.8 s (half the earlier speed). The question and a two-sentence explanation of the survey appear above; the groups are shown as the scene 1 cutout figure (no text label; screen readers get "WFH days (130)" / "Non-WFH days (136)"), and a pink laptop swipes in from the left edge of the screen to the WFH figure; hour labels (4 am … 4 am, bottom to top) fade in after the shrink. Colours: **Night** scheme (COLOR.md "Day grid"). **Hover (from 3h on):** every cell of the hovered activity in the hovered group (WFH or non-WFH only) stays in colour; everything else dims. A short label gives the activity, what it covers, the group's weighted daily average ("2 h 43 min average") and a plain comparison ("About 20 minutes more than non-WFH days": raw difference, rounded to 5 min, or to 15 min above an hour; "About the same" under 5 min). No legend yet (later beat). | How does remote work change your time spending? | The grid shrinks; labels fade in. |
 | 3c | Same grid; **work in white**, every other activity in one muted color (`mute`, default deep indigo `#2f2a4a`; options in COLOR.md). Colors cross-fade between beats (0.6 s). No hover. | Both groups start around 8:30 am on weekdays, but WFH days run later (to about 6 pm vs 5 pm), with a little less work overall (7 h 15 min vs 7 h 45 min). | Work turns white, the rest turns indigo. |
 | 3d | **Commute** in white (biggest change). | Commute: 1 h 11 min on non-WFH days vs 11 min on WFH days, about an hour back every day. | Highlight moves to commute. |
 | 3e | **Housework and cooking** in white. | About half an hour more on WFH days: 1 h 17 min vs 47 min. | Highlight moves. |
@@ -240,17 +213,7 @@ records where people worked on one day.
 | 3h | Full colors again; **hover is live**. | Hover over the grid to compare any activity. | Colors return; hover on. |
 | 3i | **People view** (Emily, Nov 29): the same columns fly (1 s) out of the full grid into small multiples about people. Layout per Emily's screenshot: two stacked rows of mini grids at the top, just under the narration (about 7% of the screen tall each; the canvas reaches 70px above the grid's box for this), WFH days on the upper row (row icon: figure + pink laptop), non-WFH days on the lower row (figure); the block's large cutout figure below the bars, left-aligned with them, its label under it. One block, "All workers". Every person keeps the same column width, so bar width = head count. Full colors, **no numbers**. No hover. | From here on, the scene is about people, not time. | The grid breaks into two rows of people. |
 | 3j–3n | **Who gets a WFH day, and who took advantage?** People view, one **block (column) per trait level**, ordered **most to least** (Emily, Nov 29): Graduate, Bachelor's, No degree; $1,500+, Under $1,500, Not reported; Women, then Men. WFH bar over non-WFH bar, so a level's two groups compare straight down; the value (bold) right of each bar (under it on phones); the level's icon + name under the bars (icons: see the graphic standard row). Same column width for every person in a beat; doers of the highlighted activity first. Colors and bar styles: see the graphic standard row below. No hover. Cut Nov 29 (Emily): care by age, couples (housework + care), commute split, leisure by sex, leisure by age. | See narration below. | Highlight moves and the people regroup. |
-| 3j–3n graphic standard | Emily, Nov 29 (revised the same day). **Row marks:** the pink laptop on the WFH row only; nothing on the non-WFH row. **3j–3k (education, pay):** solid mini grids, no outline: work in its own category color (Night `#c6bcc2`), everything else in the mute color. **3l–3n (exercise, care, housework):** hollow bars (2px ink outline, empty inside); the people who did the activity filled in the dark Night color `#2f2a4a`, the activity in its own category color (exercise green 3.9:1, care purple 3.3:1, housework orange 6.6:1 on that dark). **Block icons** (Emily, Nov 29): her isotypes in `static/images/`: women (hair), bachelor's (books), graduate (more books), under $1,500 ("mid income"), $1,500+ ("high income"); the default cutout figure for men, no degree and pay not reported (`LEVEL_ICON` in `NewYorkerStory.svelte`). The drawn pink props tried earlier are archived (`archive/FigureProps.svelte`). | | |
-
-**Archived 3i (stacked bars), narration for reference.** Status: **ARCHIVED Nov 29** (`archive/scene-3i-time-use-bars.md`)
-
-> On days they worked from home, New York workers commuted <u>about an hour less</u> and exercised <u>about 16 minutes more</u>.
-
-Evidence (minutes per day, G1 vs G2): commute 10.9 vs 70.8 (−59.8 raw; about −50 after controls, holds); sports and
-exercise 20.0 vs 4.0 (+16.0 raw; about +18 after controls, holds; 32% vs 8% exercised). Other segments are shown
-but not claimed: housework 77 vs 47 and leisure 163 vs 142 are borderline after controls, care 36 vs 15 not
-significant, work 435 vs 465 and sleep 487 vs 513 no difference after controls (notes, "Earlier preliminary
-findings"). Note: the leisure figure in the CSV (163 vs 142) is newer than the 142 vs 125 in the reference table.
+| 3j–3n graphic standard | Emily, Nov 29 (revised the same day). **Row marks:** the pink laptop on the WFH row only; nothing on the non-WFH row. **3j–3k (education, pay):** solid mini grids, no outline: work in its own category color (Night `#c6bcc2`), everything else in the mute color. **3l–3n (exercise, care, housework):** hollow bars (1px outline in the dark Night color `#2f2a4a`, empty inside); the people who did the activity filled in the dark Night color `#2f2a4a`, the activity in its own category color (exercise green 3.9:1, care purple 3.3:1, housework orange 6.6:1 on that dark). **Block icons** (Emily, Nov 29): her isotypes in `static/images/`: women (hair), bachelor's (books), graduate (more books), under $1,500 ("mid income"), $1,500+ ("high income"); the default cutout figure for men, no degree and pay not reported (`LEVEL_ICON` in `NewYorkerStory.svelte`). The drawn pink props tried earlier are archived (Archive C, `archive/archive-C-FigureProps.svelte`). **Captions** (Emily, Nov 29): under each icon, left-aligned with it: the level in bold, then the beat's secondary insight in regular type, left-aligned (Emily, Nov 29: no justification). The captions, values and frames appear only once the people have landed (they fade out as soon as a beat change starts), so the next beat's labels never flash over the old layout. 3i: no label under its one icon. | | |
 
 **Narration, 3a–3b.** Status: **DRAFT (Nov 29)** — 3a: no text. 3b: the question "How does remote work change your time
 spending?" shows while the grid shrinks; when the pink laptop lands on the WFH figure (about 3 s in), the survey note
@@ -258,7 +221,7 @@ replaces it in the same spot, and the title stays off for the rest of the scene.
 worker's day, recorded between 2020 and 2025." (Emily, Nov 29; checked: all 266 diaries are from 2020–2025, one per
 person — 2020: 42, 2021: 55, 2022: 59, 2023: 44, 2024: 28, 2025: 38; none from mid-March to early May 2020, when the
 survey paused. ATUS: Census Bureau phone interview for BLS, one person per household, about the previous day from 4 am.)
-Hover label typography follows the 2b labels: large bold activity name; the rest one size, two styles (numbers bold
+Hover label typography follows the scene 2 labels: large bold activity name; the rest one size, two styles (numbers bold
 ink, words medium grey). Next: beats that highlight categorical differences (e.g. the commute band just below Group 2's work block),
 then a beat that adds the legend. Group labels: Emily's mockup had "WFH days" twice; the right group is
 "Non-WFH days" (worked that day, none of it at home).
@@ -269,8 +232,8 @@ line if a beat is added: leisure +21 and sports +16 (sports is one of only two g
 commute). Work timing: medians of weekday diaries in `05_timeline_slots.csv` (unweighted): first work slot 8:30 vs
 8:24 am, last work slot 6:00 vs 5:00 pm (notes, weighted: start ~8:45 for both, end 6:41 vs 5:16 pm).
 Revised Nov 29 (Emily's script; bold = activity, <u>underline</u> = the key difference, in green on the page):
-> 3b: The American Time Use Survey asks participants to recount how they spent one day, minute by minute. Each column is one New Yorker's workday, recorded between 2020 and 2025.
-> 3c: New Yorkers love to **work**: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. When they work on weekends, WFH is mostly a short session. TL;DR: <u>30 minutes less work</u> on WFH days (7 h 15 min vs 7 h 45 min).
+> 3b: The American Time Use Survey records how participants spent one day, minute by minute. Every column is one New Yorker's workday, recorded between 2020 and 2025.
+> 3c: New Yorkers love to **work**: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. Overall, <u>30 minutes less work</u> on WFH days (7 h 15 min vs 7 h 45 min).
 > 3d: The biggest change: the **commute**. Days away from home cost <u>1 h 11 min</u> of travel; on WFH days, just 11 minutes. That's about an hour back, every day.
 > 3e: WFH days also allow <u>half an hour more</u> **housework and cooking**: 1 h 17 min vs 47 min.
 > 3f: **Sleep** barely differs (8 h 7 min vs 8 h 33 min), and WFH workers don't sleep in: on weekdays both wake around 7 am. They <u>go to bed later</u>, though: about 11:10 pm vs 10:30 pm.
@@ -295,18 +258,18 @@ activity changes 15.0 vs 13.6 per day (mean); weekend workdays: 75% of WFH ones 
 
 **Narration, 3j–3n ("who gets a WFH day / who took advantage").** Status: **DRAFT (Nov 29) — awaiting review.** Weighted, from
 `06_who_by_trait.csv` (WFH vs non-WFH days, women / men; n = 76 / 54 WFH, 68 / 68 non-WFH):
-> 3j: <u>9 in 10</u> WFH workers have a college **degree**, vs about 4 in 10 of those who don't work from home. (Bachelor's or more: 89.6% vs 42.8% of each group, weighted. Emily wrote "of those who don't"; "work from home" added so it can't read as "don't have a degree".)
-> 3k: And they're **paid** more: <u>6 in 10</u> earn $1,500 or more a week, vs 2 in 10 of those who worked away. Typical weekly pay: $1,923 vs $808. (59.4% vs 20.5%; medians from 02_group_summary.csv, reported earnings only, capped at $2,884.61; 12% of each group not reported, incl. all self-employed.)
-> 3l: Who took advantage? On WFH days, <u>far more men</u> **exercised**, twice the share of women. For commuters, fewer than 1 in 10 men and women did. (45.6% vs 22.7%; non-WFH days 7.3% / 8.6%. "Commuters" = those who worked away from home that day; 95% of them traveled to work.)
-> 3m: Women spent more time **caring**, most of it for children: on WFH days, <u>more than triple</u> their time on commute days. Men's barely changes. (Women 53.7 vs 15.9 min; men 10.2 vs 13.7. Checked Nov 29, `atus_00009.csv`, weighted: of women's 53.6 care minutes on WFH days, 43.4 are caring for household children (codes 0301–0303), 3.7 household adults, 6.5 people outside the household.)
-> 3n: However, men <u>doubled</u> their time on **housework and cooking** on WFH days. Women still do more. (Men 60.3 vs 28.5 min; women 88.8 vs 68.8.)
+> 3j: <u>9 in 10</u> WFH workers have a college **degree**, vs about 4 in 10 of those who don't work from home. (Bachelor's or more: 89.6% vs 42.8% of each group, weighted.) Under the icons — Graduate: Work about an hour less on WFH days: 7 h 17 min vs 8 h 19 min on commute days, the longest workday of any group. Bachelor's: Work half an hour less on WFH days: 7 h 7 min vs 7 h 39 min. No degree: Work about the same either way (7 h 43 min vs 7 h 38 min). Only 14 had a WFH day. (Checked Nov 29, `atus_00009.csv`, weighted mean minutes of work, 0501xx: graduate 437 vs 499 (n = 60 / 30), bachelor's 427 vs 459 (56 / 37), no degree 463 vs 458 (14 / 69). Descriptive only; WFH days include more weekend days, which are shorter.)
+> 3k: And they're **paid** more: <u>6 in 10</u> earn $1,500 or more a week, vs 2 in 10 of those who worked away. Under the icons — $1,500+: Typical pay of a WFH worker: $1,923 a week. Under $1,500: Typical pay of those who worked away: $808 a week. (59.4% vs 20.5%; medians of reported weekly earnings, 02_group_summary.csv: $1,923.07 vs $807.69; each median falls inside the band it is printed under. Moved from the top narration, Emily, Nov 29.)
+> 3l: Who took advantage? On WFH days, <u>far more men</u> **exercised**, twice the share of women. (45.6% vs 22.7%.) Under the icons — Women: 23% exercised on WFH days; on commute days, fewer than 1 in 10 (9%). Men: 46% exercised on WFH days; on commute days, fewer than 1 in 10 (7%). ("Commute days" = worked away from home; 95% of those days include travel to work.)
+> 3m: Women spent <u>more time</u> **caring**, most of it for children. Under the icons — Women: On WFH days, more than triple their time on commute days: 54 min vs 16. Men: Barely changes: 10 min on WFH days, 14 on commute days. (Women 53.7 vs 15.9 min; men 10.2 vs 13.7. Checked Nov 29, `atus_00009.csv`, weighted: of women's 53.6 care minutes on WFH days, 43.4 are caring for household children (codes 0301–0303), 3.7 household adults, 6.5 people outside the household.)
+> 3n: However, men <u>doubled</u> their time on **housework and cooking** on WFH days. Under the icons — Women: Still do more: 1 h 29 min on WFH days, 1 h 9 min on commute days. Men: 1 h on WFH days, 29 min on commute days. (Men 60.3 vs 28.5 min; women 88.8 vs 68.8.)
 
-**Cut beats (Emily, Nov 29), narration kept for reference** (old letters):
-> (cut) 3n: It peaks in midlife, the sandwich years: on WFH days, <u>half of 45-to-64-year-olds</u> **cared** for someone, vs 8% on days away. (50.3% vs 8.2%; n = 33 vs 62. Care participation × age 45+ interaction p = 0.002.)
-> (cut) 3p: In couples where both work, WFH days hold <u>2 h 45 min</u> of **housework and care**, more than double the 1 h 11 min on days away. (164.7 vs 71.1 min; n = 41 vs 38. Housework × partnered interaction +33 min, p = 0.052, borderline.)
-> (cut) 3q: The **commute** left on WFH days belongs to split days: <u>82%</u> of those who worked partly at home still traveled to work, vs 5% of those fully at home. (82.2 vs 4.9%; n = 20 partly, 110 fully: small.)
-> (cut) 3r: And the extra **free time** went mostly to men: <u>3 h 41 min</u> of leisure on WFH days, an hour more than men on days away. Women's stays at about 2 hours either way. (220.9 vs 157.1 min; women 122.6 vs 122.9. No significance test yet.)
-> (cut) 3s: The most **free time** of all: workers 65 and over relax <u>4 h 47 min</u> on WFH days, vs 2 h 35 min on days away. Only 16 of them were surveyed, so take it as a hint. (287.4 vs 155.3 min; n = 16 vs 19.)
+**Cut beats (Emily, Nov 29), narration kept for reference**:
+> (cut) Care by age: It peaks in midlife, the sandwich years: on WFH days, <u>half of 45-to-64-year-olds</u> **cared** for someone, vs 8% on days away. (50.3% vs 8.2%; n = 33 vs 62. Care participation × age 45+ interaction p = 0.002.)
+> (cut) Couples, housework + care: In couples where both work, WFH days hold <u>2 h 45 min</u> of **housework and care**, more than double the 1 h 11 min on days away. (164.7 vs 71.1 min; n = 41 vs 38. Housework × partnered interaction +33 min, p = 0.052, borderline.)
+> (cut) Commute, fully vs partly at home: The **commute** left on WFH days belongs to split days: <u>82%</u> of those who worked partly at home still traveled to work, vs 5% of those fully at home. (82.2 vs 4.9%; n = 20 partly, 110 fully: small.)
+> (cut) Leisure by sex: And the extra **free time** went mostly to men: <u>3 h 41 min</u> of leisure on WFH days, an hour more than men on days away. Women's stays at about 2 hours either way. (220.9 vs 157.1 min; women 122.6 vs 122.9. No significance test yet.)
+> (cut) Leisure by age: The most **free time** of all: workers 65 and over relax <u>4 h 47 min</u> on WFH days, vs 2 h 35 min on days away. Only 16 of them were surveyed, so take it as a hint. (287.4 vs 155.3 min; n = 16 vs 19.)
 
 Traits (atus_timeline_slots.R, same definitions as atus_demographics_g1_g2.R): education from EDUC (40 bachelor's,
 41–43 graduate, else no degree); household from SPOUSEPRES / SPEMPNOT (no partner / partner employed = both work /
@@ -328,30 +291,85 @@ file on the page was produced with the same rules in Python on Nov 28 (sample an
 `01_persons_g1_g2.csv`: 266 people, same G1/G2 and work minutes); re-run the R script to replace it.
 Includes all 266 workdays (84 weekends), per Emily's choice.
 
-Earlier plan for scene 3 (office vacancy and rent) is parked; no data loaded.
 
 ---
 
-## Scene 4: Rising action: subway ridership
+---
+
+## Archive
+
+Outside the scene numbering; kept for reference.
+
+### A. NYC line chart + city ranking (was 2c–2d; archived Nov 28)
+
+Code: `archive/archive-A-city-rank.md`. Layout: three columns: ranking bars (narrow, left) | NYC line chart (centered
+on screen) | step text (right). Data: `static/top10_remote_cities_2019_2026.csv`, all 10 cities, ranked for one month.
+History: the original step 2a ("What this line measures") was removed on Nov 7; the line step is now
+2a and the new rank step is 2b, per Emily's markup.
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
-| 4 | **TBD** | **TBD** (topic: subway ridership; direction of the claim not yet specified) | **TBD** |
+| A-i | NYC line chart (fully drawn from the start; March 2020 marker), plus a narrow ordered bar chart left of it, top-aligned with the line chart. Title: "Rank by share of hybrid/remote job ads, major US cities". City codes (BOS, DC, SF, NYC, …), no rank numbers, values at bar tips, tight spacing. NYC bar green, others pink. Default = latest month (Aug 2026). **Selection:** hovering the line chart selects that month (d3 bisector on the date domain) and the bars re-rank for it. Step starts when its text reaches the top of the screen (`data-offset="0.1"`). | Among major US cities, NYC ranks 4th for the share of job ads offering remote work, behind Boston, Washington and San Francisco. | Adds the ranked bar chart (bars grow in). |
+| A-ii | Same graphic as A-i. The A-i text stays; the A-ii text appears just below it (A-i and A-ii share one sticky text column). Step is long (110vh) so readers can hover. | Invitation to explore: move along the line and watch NYC's rank change; NYC was last in most months of 2019 and 2022 and has mostly ranked 4th or 5th since 2025. | Adds only the text (no graphic change). Added Nov 8 to fill the long scroll after 2c. |
 
-Data: **TBD** (source not chosen).
+**Narration, A-i (was 2c).** Status: **ARCHIVED (Nov 28)**
 
-**Draft narration.** Status: **DRAFT — placeholder until a claim and data are chosen**
+> Among major US cities, NYC ranks <u>4th</u> for the share of job ads offering remote work, behind Boston,
+> Washington and San Francisco.
 
-> [Placeholder] This scene looks at subway ridership. Wording will be written once the claim and the
-> ridership data are chosen and checked.
+**Narration, A-ii (was 2d).** Status: **ARCHIVED (Nov 28)**
 
-**Evidence:** none yet.
+> Move along the line to pick a month and watch the ranking. NYC was <u>last</u> in most months of 2019 and
+> 2022; since 2025 it has mostly ranked 4th or 5th.
 
----
+Emily's markup: "Among other major cities, NYC offers the most remote jobs just below Boston, Washington,
+San Francisco." Edited for accuracy: "the most … just below" mixes a count claim with a rank by share
+(the bars show share), and Boston is 5.3 points ahead, not "just" above. An alternative that uses both
+count and share:
+"NYC posts the most remote-friendly job ads of any major US city, but by share it ranks 4th."
 
-## Scene 5: Climax: population map and housing rent chart
+**Evidence** (checked against the CSV; row labels use the numbering of the time: "2a" = the old NYC line chart, "2b"/"2c" = the city ranking, "2d" = its explore step):
 
-Order for now: scene 5 follows step 2b (scenes 3 and 4 are skipped until later).
+| Claim / label | CSV value |
+|---|---|
+| 2a "On average … stayed high" (NYC yearly means of monthly `Percent`) | 2019: 4.3%. 2021: 15.1%, 2022: 18.2%, 2023: 18.5%, 2024: 18.6%, 2025: 20.1%, 2026 (Jan–Aug): 20.3% |
+| 2a "long after COVID" | Every month Jan 2021 – Aug 2026 ≥ 13.97% (Jun 2021), at least 2.8× the 2019 max (4.96%) |
+| 2a March 2020 marker | Marks the start of COVID (March 2020). Data: 2020-03-01: 5.53%; the jump shows in April (2020-04-01: 11.05%; Feb 2020: 4.38%) |
+| 2b "Among major US cities … 4th" | Holds among the 25 US cities with the most job ads (full `city_by_month` sheet), not only the 10 in the CSV: 4th in Aug 2026 and 4th for 2025 overall (posting-weighted). |
+| 2b robustness | NYC is 4th in 7 of 8 months of 2026 (5th in Apr 2026); 4th on the 2025 and 2026 (Jan–Aug) averages. Top three are Boston, Washington, San Francisco in all of these. |
+| Count vs share (for the alternative sentence) | 2025 estimated hybrid/remote job ads: NYC 112,841 = 1st of the 25 largest cities (Chicago 2nd, 67,869) |
+| 2b Aug 2026 ranking (`Percent`, 2026-08-01) | 1 Boston 25.91 · 2 Washington 24.17 · 3 San Francisco 21.82 · **4 New York 20.64** · 5 Atlanta 19.66 · 6 Chicago 18.79 · 7 Denver 18.76 · 8 Phoenix 18.51 · 9 Austin 17.82 · 10 Seattle 15.52 |
+| 2b "In 2019, it was 9th or 10th" | NYC monthly rank in 2019: best 9th, worst 10th (10th in 10 of 12 months) |
+| 2c "last in most months of 2019 and 2022" | NYC rank among the 10 cities, by month: 2019: 10th in 10 of 12 months (9th in 2). 2022: 10th in 7 of 12 (9th in 3, 8th in 2) |
+| 2c "since 2025 mostly 4th or 5th" | Jan 2025 – Aug 2026 (20 months): 4th in 13, 5th in 6, 7th in 1 |
+| 2b bar scale | Fixed 0–35% (highest monthly share of any city: San Francisco, Oct 2022, 32.57%) so months are comparable |
+
+Wording checks: "after COVID" is timing only (after 2020), not a cause. Step 2b compares rates (shares), not counts.
+
+### B. Time-use stacked bars (was 3i; archived Nov 29)
+
+Code: `archive/archive-B-time-use-bars.md`. Replaced by the day grid's people view (3i–3n).
+
+**Narration, for reference.**
+
+> On days they worked from home, New York workers commuted <u>about an hour less</u> and exercised <u>about 16 minutes more</u>.
+
+Evidence (minutes per day, G1 vs G2): commute 10.9 vs 70.8 (−59.8 raw; about −50 after controls, holds); sports and
+exercise 20.0 vs 4.0 (+16.0 raw; about +18 after controls, holds; 32% vs 8% exercised). Other segments are shown
+but not claimed: housework 77 vs 47 and leisure 163 vs 142 are borderline after controls, care 36 vs 15 not
+significant, work 435 vs 465 and sleep 487 vs 513 no difference after controls (notes, "Earlier preliminary
+findings"). Note: the leisure figure in the CSV (163 vs 142) is newer than the 142 vs 125 in the reference table.
+
+### C. Drawn figure props (Nov 29)
+
+Code: `archive/archive-C-FigureProps.svelte`. Pink wig, books, calculator and question mark drawn over the cutout
+figure in scene 3's people view; replaced the same day by Emily's isotypes in `static/images/`.
+
+### D. Population map + asking rents (was scene 4, earlier scene 5; archived Nov 29)
+
+Code: `archive/archive-D-population-map-rents.md`. Question beat: "Did New Yorkers leave the city?" Beat labels below
+(4a–4d) are the ones it had as scene 4.
+
 Reference: Emily's sketches (Nov 7): choropleth of the NY CSA in the center, other-city benchmarks on the
 left (last step), insight text on the right; time axis 2020–2025.
 
@@ -366,46 +384,46 @@ neutral at 0, green = increase.
 
 | Step | Graphic state | Intended claim | What changes |
 |---|---|---|---|
-| 5a | Choropleth of the 30 counties in the New York-Newark CSA, centered, with legend and a **vertical** 2020–2025 year range at the top right of the map (2020 at the top; selected years in bold; placed there so it is easy to reach and touch); "New York City (5 boroughs)" callout: the five boroughs merged into one **grey** contour (`--ink-muted`), and the grey leader line starts on that contour; county name + value on hover. Starts all neutral (2020). | Between July 2020 and July 2025, four of NYC's five boroughs lost residents, while every other county in the region grew. | Scrolling moves the year 2020 → 2025 (progress-driven); counties recolor each year. |
-| 5b | Same map at 2025, plus small CSA maps on the left for the **same 10 cities as step 2b** (Boston, Washington, San Francisco, New York, Atlanta, Chicago, Denver, Phoenix, Austin, Seattle), each region filled with its July 2020–2025 % change on the same continuous pink–green scale, sorted by change, values labeled, New York highlighted, "not to scale". Austin is listed as "no data" (its metro is not part of any CSA, so the CSA file has no row). Starts when its text reaches the top. Entering 5b resets the year range to 2020–2025 (the text describes that range). | From 2020 to 2025 the NY region ranks 7th of 9; only Chicago and San Francisco did worse, and both lost residents. | Adds the benchmark maps. (The top-10-by-growth ranking tried on Nov 7 was reverted.) |
-| 5c | Same graphic as 5b. The 5b text stays; the 5c text appears below it (shared sticky text column, like 2b/2c). Year range is draggable (mouse, touch, arrow keys). Long step (110vh). | Invitation to explore: drag the years; 2022–2025 puts the NY region 5th, ahead of Washington, Boston, Chicago and San Francisco. | Adds only the text. Split from 5b on Nov 8. |
-| 5d | Same map (population fill, year range, city list) plus **dollar signs** for the change in CoStar multifamily asking rent between the selected years (Q2 of each year), on the map (county centroids) and in the city list (own left-aligned column, re-ranked by rent change). **Count = 10-point band** ($ under 10%, $$ 10–20%, $$$ 20%+; pink "−$" = fall). **Width = size of the change** (Roboto Flex variable font, wdth axis): the total width grows with the value across all bands (band totals 0.34–0.70 / 0.70–1.20 / 1.20–2.21 em), so $$ at 19% is narrower than $$$ at 21%. Shared code: `src/lib/dollars.ts`; `DOLLAR_WIDTH` in `+page.svelte` switches width off. Exact % only on hover (map) / printed (list). Entering 5d resets the years to 2020–2025. | Apartment asking rents rose in all 30 counties; 2020–2025 about 10% in the five boroughs and 19% in the rest of the region. | Adds the dollar signs. |
+| 4a | Choropleth of the 30 counties in the New York-Newark CSA, centered, with legend and a **vertical** 2020–2025 year range at the top right of the map (2020 at the top; selected years in bold; placed there so it is easy to reach and touch); "New York City (5 boroughs)" callout: the five boroughs merged into one **grey** contour (`--ink-muted`), and the grey leader line starts on that contour; county name + value on hover. Starts all neutral (2020). | Between July 2020 and July 2025, four of NYC's five boroughs lost residents, while every other county in the region grew. | Scrolling moves the year 2020 → 2025 (progress-driven); counties recolor each year. |
+| 4b | Same map at 2025, plus small CSA maps on the left for the **same 10 cities as the archived city ranking (Archive A)** (Boston, Washington, San Francisco, New York, Atlanta, Chicago, Denver, Phoenix, Austin, Seattle), each region filled with its July 2020–2025 % change on the same continuous pink–green scale, sorted by change, values labeled, New York highlighted, "not to scale". Austin is listed as "no data" (its metro is not part of any CSA, so the CSA file has no row). Starts when its text reaches the top. Entering 4b resets the year range to 2020–2025 (the text describes that range). | From 2020 to 2025 the NY region ranks 7th of 9; only Chicago and San Francisco did worse, and both lost residents. | Adds the benchmark maps. (The top-10-by-growth ranking tried on Nov 7 was reverted.) |
+| 4c | Same graphic as 4b. The 4b text stays; the 4c text appears below it (shared sticky text column). Year range is draggable (mouse, touch, arrow keys). Long step (110vh). | Invitation to explore: drag the years; 2022–2025 puts the NY region 5th, ahead of Washington, Boston, Chicago and San Francisco. | Adds only the text. Split from 4b on Nov 8. |
+| 4d | Same map (population fill, year range, city list) plus **dollar signs** for the change in CoStar multifamily asking rent between the selected years (Q2 of each year), on the map (county centroids) and in the city list (own left-aligned column, re-ranked by rent change). **Count = 10-point band** ($ under 10%, $$ 10–20%, $$$ 20%+; pink "−$" = fall). **Width = size of the change** (Roboto Flex variable font, wdth axis): the total width grows with the value across all bands (band totals 0.34–0.70 / 0.70–1.20 / 1.20–2.21 em), so $$ at 19% is narrower than $$$ at 21%. Shared code: `src/lib/dollars.ts`; `DOLLAR_WIDTH` in `+page.svelte` switches width off. Exact % only on hover (map) / printed (list). Entering 4d resets the years to 2020–2025. | Apartment asking rents rose in all 30 counties; 2020–2025 about 10% in the five boroughs and 19% in the rest of the region. | Adds the dollar signs. |
 
-**Narration, step 5a.** Status: **REVISED (Nov 7, "better insights") — awaiting review**
+**Narration, step 4a.** Status: **REVISED (Nov 7, "better insights") — awaiting review**
 
 > New York City lost <u>4.4%</u> of its residents by 2022, then regained more than half of that loss by
 > 2025. The rest of the region grew every year.
 
-**Narration, step 5b.** Status: **REVISED (Nov 8, split into 5b + 5c) — awaiting review**
+**Narration, step 4b.** Status: **REVISED (Nov 8, split into 4b + 4c) — awaiting review**
 
 > From 2020 to 2025 the New York region ranks <u>7th</u> of 9. Only Chicago and San Francisco did worse;
 > both lost residents.
 
-**Narration, step 5c.** Status: **NEW (Nov 8) — awaiting review**
+**Narration, step 4c.** Status: **NEW (Nov 8) — awaiting review**
 
 > Drag the year handles to compare other years. From 2022 to 2025 the region rises to <u>5th</u>, ahead of
 > Washington, Boston, Chicago and San Francisco.
 
 (Emily's draft line "Move both ends to see changes in different time period." is covered by the first
-sentence of 5c.)
+sentence of 4c.)
 
-The 5c text invites the reader to use the year-range slider; both texts are static (it no longer changes with the
-slider). Map title: "since July 2020" during 5a, "July {start}–July {end}" during 5b–5c; the
+The 4c text invites the reader to use the year-range slider; both texts are static (it no longer changes with the
+slider). Map title: "since July 2020" during 4a, "July {start}–July {end}" during 4b–4c; the
 "(30 counties in NY, NJ, CT and PA)" note was removed.
 
-**Narration, step 5d.** Status: **NEW (Nov 9) — awaiting review**
+**Narration, step 4d.** Status: **NEW (Nov 9) — awaiting review**
 
 > Apartment asking rents rose in all 30 counties. From 2020 to 2025 they rose about 10% in the five boroughs
 > and <u>19%</u> in the rest of the region.
 
-**Evidence, step 5d city list** (CoStar multifamily asking rent per unit, Q2 → Q2; checked from the xlsx files, final values come from `costar_rent_regions.R`):
+**Evidence, step 4d city list** (CoStar multifamily asking rent per unit, Q2 → Q2; checked from the xlsx files, final values come from `costar_rent_regions.R`):
 
 | Range | Ranking by asking-rent change |
 |---|---|
 | 2020–2025 | Chicago +21.0 · Boston +19.5 · Atlanta +18.6 · Washington +17.5 · Phoenix +17.4 · Seattle +16.4 · Denver +15.1 · **New York (5 boroughs) +10.4 (8th)** · San Francisco +9.2 |
 | 2022–2025 | Chicago +10.3 · Boston +7.9 · Washington +6.8 · **New York +5.7 (4th)** · San Francisco +5.5 · Seattle +4.4 · Denver +0.4 · Atlanta −1.8 · Phoenix −3.1 (the two fastest-growing regions saw rents fall) |
 
-**Evidence, step 5d** (CoStar multifamily, `rent_change_ny_counties_2020_2025.csv` and
+**Evidence, step 4d** (CoStar multifamily, `rent_change_ny_counties_2020_2025.csv` and
 `costar_rent_ny_counties_2019_2026.csv`, both written by `Final Project/costar_rent_counties.R`; Q2 2020 → Q2 2025):
 
 | Claim | Value |
@@ -424,16 +442,16 @@ out did not necessarily raise rents).
 
 | Claim | CSV value |
 |---|---|
-| 5a "NYC lost 4.4% by 2022" | Five boroughs, July population: 2020 8,751,188 → 2022 8,362,665 (−388,523, −4.44%; the low point) |
-| 5a "regained more than half by 2025" | 2025 8,584,629: +221,964 since 2022 = 57% of the loss; still −1.9% vs 2020 |
-| 5a "rest of the region grew every year" | Other 25 counties combined, yearly change 2021–2025: +21,881 · +20,695 · +104,830 · +153,922 · +55,081 (+2.6% total) |
-| 5a background (not in text) | NYC 2021–2025: net domestic moves −870,847 every year negative; international +544,094 (peak 2024: +219,578); births − deaths +172,163 |
-| 5b "both lost residents" | July 2020 → July 2025: Chicago-Naperville −0.08%, San Jose-San Francisco-Oakland −0.87% |
-| 5b ranks | 2020–2025: NY +0.85%, 7th of 9. 2022–2025: Phoenix 4.0 · Atlanta 3.9 · Denver 3.4 · Seattle 2.9 · **New York 2.4** · Washington 2.3 · Boston 1.9 · Chicago 1.3 · San Francisco 1.2. 2020–2022: NY −1.55%, 8th of 9 |
+| 4a "NYC lost 4.4% by 2022" | Five boroughs, July population: 2020 8,751,188 → 2022 8,362,665 (−388,523, −4.44%; the low point) |
+| 4a "regained more than half by 2025" | 2025 8,584,629: +221,964 since 2022 = 57% of the loss; still −1.9% vs 2020 |
+| 4a "rest of the region grew every year" | Other 25 counties combined, yearly change 2021–2025: +21,881 · +20,695 · +104,830 · +153,922 · +55,081 (+2.6% total) |
+| 4a background (not in text) | NYC 2021–2025: net domestic moves −870,847 every year negative; international +544,094 (peak 2024: +219,578); births − deaths +172,163 |
+| 4b "both lost residents" | July 2020 → July 2025: Chicago-Naperville −0.08%, San Jose-San Francisco-Oakland −0.87% |
+| 4b ranks | 2020–2025: NY +0.85%, 7th of 9. 2022–2025: Phoenix 4.0 · Atlanta 3.9 · Denver 3.4 · Seattle 2.9 · **New York 2.4** · Washington 2.3 · Boston 1.9 · Chicago 1.3 · San Francisco 1.2. 2020–2022: NY −1.55%, 8th of 9 |
 | Boroughs that lost residents | Bronx −3.8% · Brooklyn (Kings) −2.5% · Manhattan (New York Co.) −1.3% · Queens −1.1% |
 | The fifth borough grew | Staten Island (Richmond) +1.2% |
 | Every other county grew | the other 25 counties: +0.6% (Nassau) to +7.2% (Pike, PA) |
-| 5b regions (July 2020 → July 2025) | Phoenix-Mesa +7.2% · Atlanta +6.2% · Denver-Aurora-Greeley +4.6% · Seattle-Tacoma +3.3% · Washington-Baltimore-Arlington +2.6% · Boston-Worcester-Providence +2.4% · **New York-Newark +0.85%** (22,345,167 → 22,535,017) · Chicago-Naperville −0.08% · San Jose-San Francisco-Oakland −0.9%. Austin: no CSA row. |
+| 4b regions (July 2020 → July 2025) | Phoenix-Mesa +7.2% · Atlanta +6.2% · Denver-Aurora-Greeley +4.6% · Seattle-Tacoma +3.3% · Washington-Baltimore-Arlington +2.6% · Boston-Worcester-Providence +2.4% · **New York-Newark +0.85%** (22,345,167 → 22,535,017) · Chicago-Naperville −0.08% · San Jose-San Francisco-Oakland −0.9%. Austin: no CSA row. |
 | Path over time (not in the text) | Manhattan was −7.0% by July 2021 and recovered to −1.3% by 2025; several NJ counties dipped below 0 in 2021–22 before growing |
 
 Wording checks: the map describes and compares; it does not say remote work caused these changes
@@ -442,11 +460,3 @@ more specific claim (e.g. the region lost about 1.24 million people to domestic 
 gaining about 1.07 million from abroad) — not used yet.
 
 ---
-
-## Scene 6: Falling action
-
-**TBD.** No graphic, claim, or narration until you supply them.
-
-## Scene 7: Resolution
-
-**TBD.** No graphic, claim, or narration until you supply them.

@@ -1,6 +1,6 @@
 <!--
   YearRange: a vertical year axis (2020 at the top) that is either a read-only progress indicator
-  (step 5a, driven by scroll) or a two-handle range the reader can drag (steps 5b–5c). The page owns
+  (Archive D step 4a, driven by scroll) or a two-handle range the reader can drag (Archive D steps 4b–4c). The page owns
   the values: in range mode it binds `start` / `end`; this component only reports the reader's choice.
   Positions come from a d3 point scale. Handles use pointer events (mouse, pen and touch) and are
   keyboard accessible (role="slider", arrow keys).

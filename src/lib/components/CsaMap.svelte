@@ -25,7 +25,7 @@
 		year: number; // change is measured to July of this year…
 		from?: number; // …from July of this year
 		callout?: { outline: Geometry; text: string } | null; // e.g. the five NYC boroughs, merged into one outline
-		// Dollar signs on top of the fill (step 5d: rent change), one per 10-point band of the change:
+		// Dollar signs on top of the fill (Archive D step 4d: rent change), one per 10-point band of the change:
 		// $ = under 10%, $$ = 10–20%, $$$ = 20% or more. Green = rise, pink with a minus = fall.
 		// The exact % shows only in the hover tooltip. With `widthByValue`, the width of the signs (a variable
 		// font's wdth axis) also shows where the value sits inside its band, on a linear scale: narrow = start of

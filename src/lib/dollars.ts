@@ -1,4 +1,4 @@
-// Dollar-sign symbols for rent change (step 5d), shared by the county map and the city list.
+// Dollar-sign symbols for rent change (Archive D step 4d), shared by the county map and the city list.
 //
 // Count = the 10-point band of |% change|: $ under 10%, $$ 10–20%, $$$ 20% or more (− in front for a fall).
 // Width (optional, Roboto Flex's wdth axis): the TOTAL width of the signs grows with |%| across all bands, so a

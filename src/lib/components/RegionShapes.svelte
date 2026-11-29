@@ -1,7 +1,7 @@
 <!--
   RegionShapes: small maps of whole regions (CSAs), each filled with one value on the page's
   continuous color scale. Each shape is drawn at its own scale (not to scale with each other).
-  Step 5d: with `rent`, each row shows dollar signs in their own column after the city name (same symbols as
+  Archive D step 4d: with `rent`, each row shows dollar signs in their own column after the city name (same symbols as
   the map: count = 10-point band, width = size of the change), all left-aligned on one edge so widths compare
   like bars, then the rent %.
   Population is shown by the shape's color only. Renders exactly the props it is given (see CLAUDE.md).
@@ -21,14 +21,14 @@
 		title = '',
 		rent = null
 	}: {
-		// in display (rank) order; `rent` = rent % change (step 5d)
+		// in display (rank) order; `rent` = rent % change (Archive D step 4d)
 		regions: { key: string; label: string; feature: Feature<Geometry>; value: number; rent?: number | null }[];
 		color: (v: number) => string;
 		highlight?: string | null; // key of the region to emphasize
 		missing?: string[]; // labels with no data in the source file
 		visible?: boolean;
 		title?: string;
-		// Step 5d: dollar signs for rent (same encoding as the map), plus a note on the rent geography
+		// Archive D step 4d: dollar signs for rent (same encoding as the map), plus a note on the rent geography
 		rent?: { note: string; widthByValue?: boolean } | null;
 	} = $props();
 
@@ -166,7 +166,7 @@
 		color: var(--ink);
 		font-weight: 700;
 	}
-	/* 5d: rank | shape (population color) | city | $ column | rent % */
+	/* Archive D 4d: rank | shape (population color) | city | $ column | rent % */
 	.with-rent li {
 		grid-template-columns: 16px 44px 1fr auto 48px;
 	}

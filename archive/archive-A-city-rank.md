@@ -1,4 +1,6 @@
-# Archived: scenes 2c–2d (NYC line chart + city ranking)
+# Archive A: NYC line chart + city ranking (was scenes 2c–2d)
+
+Renamed Nov 29 when the scenes were renumbered; references below to "2a"–"2d" use the numbering of the time.
 
 Removed from `src/lib/stories/NewYorkerStory.svelte` on Nov 28, 2026 (Emily: "we don't need it any more").
 The components it used stay in the repo, unused: `src/lib/components/LineChart.svelte`, `BarRank.svelte`.
