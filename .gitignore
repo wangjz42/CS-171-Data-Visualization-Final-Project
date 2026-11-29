@@ -46,3 +46,5 @@ static/atus_demographics_outputs/*
 # scene 3b grid: one row per person (no CASEID, no demographics), 5-minute activity letters; decide before
 # making the site public whether this is fine under the IPUMS terms
 !static/atus_demographics_outputs/05_timeline_slots.csv
+# scene 3 "who" beats: weighted shares/minutes by group x sex / WFH type (aggregates only)
+!static/atus_demographics_outputs/06_who_by_trait.csv

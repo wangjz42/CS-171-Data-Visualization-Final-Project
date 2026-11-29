@@ -3,7 +3,8 @@
   in the scene's solid background color (no shadow, no glow), sized to the words and kept as small as possible so it
   covers as little of the visualization as it can. `at` places its centre vertically (default: the middle of the
   screen) and `x` its centre horizontally; scenes move it into an empty part of their visualization. It enters (fade + rise) when `show` turns true
-  and leaves with the same motion reversed.
+  and leaves with the same motion reversed. `z` sets its layer: 0 puts it beneath a visualization that sweeps or
+  slides in over it (scenes 2b and 3a).
   Width rule (all scenes): at most 13 characters per line at the title size, and never more than 80% of the screen.
 -->
 <script lang="ts">
@@ -12,11 +13,12 @@
 		show,
 		bg = 'var(--page)',
 		at = '50%',
-		x = '50%'
-	}: { text: string; show: boolean; bg?: string; at?: string; x?: string } = $props();
+		x = '50%',
+		z = 5
+	}: { text: string; show: boolean; bg?: string; at?: string; x?: string; z?: number } = $props();
 </script>
 
-<div class="q" class:show aria-hidden={!show}>
+<div class="q" class:show aria-hidden={!show} style:z-index={z}>
 	<h2 style:background={bg} style:top={at} style:--x={x}>{text}</h2>
 </div>
 

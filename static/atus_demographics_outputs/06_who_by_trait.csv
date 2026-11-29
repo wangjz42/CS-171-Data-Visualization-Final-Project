@@ -1,0 +1,193 @@
+activity,group,trait,level,n,share_of_group,pct_doing,mean_min
+sports,G1,sex,Female,76,59.4,22.7,16.1
+sports,G1,sex,Male,54,40.6,45.6,25.8
+sports,G2,sex,Female,68,45.2,8.6,3.9
+sports,G2,sex,Male,68,54.8,7.3,4.0
+sports,G1,wfh_type,fully at home,110,79.8,35.3,23.2
+sports,G1,wfh_type,partly at home,20,20.2,19.0,7.5
+sports,G1,age_grp,15-29,20,23.9,30.3,18.0
+sports,G1,age_grp,30-44,61,43.7,38.9,28.0
+sports,G1,age_grp,45-64,33,24.2,24.7,11.4
+sports,G1,age_grp,65+,16,8.3,21.9,9.0
+sports,G2,age_grp,15-29,25,31.3,14.2,8.0
+sports,G2,age_grp,30-44,30,20.8,3.4,1.0
+sports,G2,age_grp,45-64,62,41.1,6.3,2.6
+sports,G2,age_grp,65+,19,6.8,2.3,3.0
+sports,G1,education,Bachelor's,56,48.6,31.8,16.8
+sports,G1,education,Graduate,60,41.0,37.4,27.7
+sports,G1,education,No degree,14,10.4,11.7,4.7
+sports,G2,education,Bachelor's,37,26.3,16.5,6.9
+sports,G2,education,Graduate,30,16.5,11.0,4.3
+sports,G2,education,No degree,69,57.2,3.1,2.6
+sports,G1,household,Both work,41,34.5,26.0,13.5
+sports,G1,household,No partner,75,52.6,36.8,24.7
+sports,G1,household,One earner,14,12.9,28.3,18.4
+sports,G2,household,Both work,38,33.0,7.4,4.8
+sports,G2,household,No partner,73,48.7,8.2,4.0
+sports,G2,household,One earner,25,18.3,8.0,2.4
+sports,G1,pay,"$1,500+",72,59.4,35.3,23.5
+sports,G1,pay,Not reported,16,12.2,33.2,13.4
+sports,G1,pay,"Under $1,500",42,28.4,24.6,15.6
+sports,G2,pay,"$1,500+",35,20.5,19.6,8.5
+sports,G2,pay,Not reported,18,12.5,6.7,2.5
+sports,G2,pay,"Under $1,500",83,66.9,4.5,2.9
+housework,G1,sex,Female,76,59.4,88.5,88.8
+housework,G1,sex,Male,54,40.6,65.1,60.3
+housework,G2,sex,Female,68,45.2,78.8,68.8
+housework,G2,sex,Male,68,54.8,55.8,28.5
+housework,G1,wfh_type,fully at home,110,79.8,77.9,78.3
+housework,G1,wfh_type,partly at home,20,20.2,83.3,72.9
+housework,G1,age_grp,15-29,20,23.9,71.1,50.1
+housework,G1,age_grp,30-44,61,43.7,83.1,78.3
+housework,G1,age_grp,45-64,33,24.2,78.7,93.2
+housework,G1,age_grp,65+,16,8.3,81.3,102.8
+housework,G2,age_grp,15-29,25,31.3,64.5,41.2
+housework,G2,age_grp,30-44,30,20.8,68.9,30.2
+housework,G2,age_grp,45-64,62,41.1,66.8,55.2
+housework,G2,age_grp,65+,19,6.8,62.3,71.3
+housework,G1,education,Bachelor's,56,48.6,77.2,73.5
+housework,G1,education,Graduate,60,41.0,81.7,87.6
+housework,G1,education,No degree,14,10.4,76.6,53.6
+housework,G2,education,Bachelor's,37,26.3,81.6,67.2
+housework,G2,education,Graduate,30,16.5,76.8,50.6
+housework,G2,education,No degree,69,57.2,56.1,36.2
+housework,G1,household,Both work,41,34.5,90.5,103.1
+housework,G1,household,No partner,75,52.6,70.7,64.3
+housework,G1,household,One earner,14,12.9,82.0,60.7
+housework,G2,household,Both work,38,33.0,78.5,51.8
+housework,G2,household,No partner,73,48.7,61.9,50.3
+housework,G2,household,One earner,25,18.3,55.4,27.8
+housework,G1,pay,"$1,500+",72,59.4,75.8,72.0
+housework,G1,pay,Not reported,16,12.2,80.0,83.4
+housework,G1,pay,"Under $1,500",42,28.4,85.2,85.6
+housework,G2,pay,"$1,500+",35,20.5,84.6,49.5
+housework,G2,pay,Not reported,18,12.5,20.7,19.6
+housework,G2,pay,"Under $1,500",83,66.9,69.1,50.9
+care,G1,sex,Female,76,59.4,39.4,53.7
+care,G1,sex,Male,54,40.6,10.7,10.2
+care,G2,sex,Female,68,45.2,22.8,15.9
+care,G2,sex,Male,68,54.8,11.1,13.7
+care,G1,wfh_type,fully at home,110,79.8,29.1,39.9
+care,G1,wfh_type,partly at home,20,20.2,22.2,20.5
+care,G1,age_grp,15-29,20,23.9,0.0,0.0
+care,G1,age_grp,30-44,61,43.7,33.0,55.6
+care,G1,age_grp,45-64,33,24.2,50.3,40.8
+care,G1,age_grp,65+,16,8.3,14.6,22.5
+care,G2,age_grp,15-29,25,31.3,14.5,9.9
+care,G2,age_grp,30-44,30,20.8,37.4,38.8
+care,G2,age_grp,45-64,62,41.1,8.2,5.9
+care,G2,age_grp,65+,19,6.8,9.6,15.8
+care,G1,education,Bachelor's,56,48.6,31.3,45.9
+care,G1,education,Graduate,60,41.0,25.5,27.7
+care,G1,education,No degree,14,10.4,20.1,22.3
+care,G2,education,Bachelor's,37,26.3,12.2,12.2
+care,G2,education,Graduate,30,16.5,20.6,21.8
+care,G2,education,No degree,69,57.2,17.1,13.7
+care,G1,household,Both work,41,34.5,40.8,61.6
+care,G1,household,No partner,75,52.6,16.8,19.2
+care,G1,household,One earner,14,12.9,37.6,36.3
+care,G2,household,Both work,38,33.0,19.8,19.2
+care,G2,household,No partner,73,48.7,11.2,7.7
+care,G2,household,One earner,25,18.3,23.9,25.0
+care,G1,pay,"$1,500+",72,59.4,24.3,29.0
+care,G1,pay,Not reported,16,12.2,47.5,45.9
+care,G1,pay,"Under $1,500",42,28.4,26.5,46.5
+care,G2,pay,"$1,500+",35,20.5,16.7,16.7
+care,G2,pay,Not reported,18,12.5,13.0,6.1
+care,G2,pay,"Under $1,500",83,66.9,16.9,15.6
+commute,G1,sex,Female,76,59.4,22.5,12.4
+commute,G1,sex,Male,54,40.6,17.7,8.7
+commute,G2,sex,Female,68,45.2,96.6,60.0
+commute,G2,sex,Male,68,54.8,93.4,79.7
+commute,G1,wfh_type,fully at home,110,79.8,4.9,3.1
+commute,G1,wfh_type,partly at home,20,20.2,82.2,41.9
+commute,G1,age_grp,15-29,20,23.9,29.3,18.9
+commute,G1,age_grp,30-44,61,43.7,5.2,2.0
+commute,G1,age_grp,45-64,33,24.2,35.4,9.0
+commute,G1,age_grp,65+,16,8.3,32.8,40.8
+commute,G2,age_grp,15-29,25,31.3,94.8,72.9
+commute,G2,age_grp,30-44,30,20.8,92.5,65.0
+commute,G2,age_grp,45-64,62,41.1,95.5,61.9
+commute,G2,age_grp,65+,19,6.8,98.1,132.3
+commute,G1,education,Bachelor's,56,48.6,22.4,11.9
+commute,G1,education,Graduate,60,41.0,14.1,3.8
+commute,G1,education,No degree,14,10.4,37.4,34.3
+commute,G2,education,Bachelor's,37,26.3,94.4,68.7
+commute,G2,education,Graduate,30,16.5,89.1,50.5
+commute,G2,education,No degree,69,57.2,96.6,77.5
+commute,G1,household,Both work,41,34.5,20.7,6.0
+commute,G1,household,No partner,75,52.6,23.0,16.2
+commute,G1,household,One earner,14,12.9,10.2,2.5
+commute,G2,household,Both work,38,33.0,94.2,82.6
+commute,G2,household,No partner,73,48.7,96.6,65.1
+commute,G2,household,One earner,25,18.3,91.3,64.4
+commute,G1,pay,"$1,500+",72,59.4,8.4,2.7
+commute,G1,pay,Not reported,16,12.2,29.2,2.4
+commute,G1,pay,"Under $1,500",42,28.4,42.3,31.8
+commute,G2,pay,"$1,500+",35,20.5,87.2,71.6
+commute,G2,pay,Not reported,18,12.5,87.9,72.2
+commute,G2,pay,"Under $1,500",83,66.9,98.5,70.2
+leisure,G1,sex,Female,76,59.4,83.7,122.6
+leisure,G1,sex,Male,54,40.6,95.1,220.9
+leisure,G2,sex,Female,68,45.2,84.8,122.9
+leisure,G2,sex,Male,68,54.8,85.1,157.1
+leisure,G1,wfh_type,fully at home,110,79.8,89.3,166.7
+leisure,G1,wfh_type,partly at home,20,20.2,84.4,145.9
+leisure,G1,age_grp,15-29,20,23.9,91.6,164.0
+leisure,G1,age_grp,30-44,61,43.7,88.6,140.0
+leisure,G1,age_grp,45-64,33,24.2,84.0,158.9
+leisure,G1,age_grp,65+,16,8.3,89.6,287.4
+leisure,G2,age_grp,15-29,25,31.3,70.5,73.8
+leisure,G2,age_grp,30-44,30,20.8,96.5,157.3
+leisure,G2,age_grp,45-64,62,41.1,88.5,183.1
+leisure,G2,age_grp,65+,19,6.8,95.1,155.3
+leisure,G1,education,Bachelor's,56,48.6,88.2,154.5
+leisure,G1,education,Graduate,60,41.0,87.3,146.5
+leisure,G1,education,No degree,14,10.4,92.4,262.7
+leisure,G2,education,Bachelor's,37,26.3,78.0,103.6
+leisure,G2,education,Graduate,30,16.5,89.5,163.8
+leisure,G2,education,No degree,69,57.2,86.9,152.7
+leisure,G1,household,Both work,41,34.5,92.1,114.5
+leisure,G1,household,No partner,75,52.6,82.9,165.8
+leisure,G1,household,One earner,14,12.9,100.0,277.1
+leisure,G2,household,Both work,38,33.0,95.2,117.0
+leisure,G2,household,No partner,73,48.7,73.0,131.4
+leisure,G2,household,One earner,25,18.3,98.6,213.6
+leisure,G1,pay,"$1,500+",72,59.4,85.1,136.3
+leisure,G1,pay,Not reported,16,12.2,92.3,203.4
+leisure,G1,pay,"Under $1,500",42,28.4,93.2,199.9
+leisure,G2,pay,"$1,500+",35,20.5,92.8,120.4
+leisure,G2,pay,Not reported,18,12.5,81.0,171.9
+leisure,G2,pay,"Under $1,500",83,66.9,83.3,142.5
+housework_care,G1,sex,Female,76,59.4,89.1,142.4
+housework_care,G1,sex,Male,54,40.6,66.8,70.5
+housework_care,G2,sex,Female,68,45.2,86.4,84.7
+housework_care,G2,sex,Male,68,54.8,57.7,42.1
+housework_care,G1,wfh_type,fully at home,110,79.8,79.3,118.2
+housework_care,G1,wfh_type,partly at home,20,20.2,83.3,93.5
+housework_care,G1,age_grp,15-29,20,23.9,71.1,50.1
+housework_care,G1,age_grp,30-44,61,43.7,83.1,134.0
+housework_care,G1,age_grp,45-64,33,24.2,81.5,134.0
+housework_care,G1,age_grp,65+,16,8.3,85.9,125.3
+housework_care,G2,age_grp,15-29,25,31.3,73.2,51.1
+housework_care,G2,age_grp,30-44,30,20.8,71.5,68.9
+housework_care,G2,age_grp,45-64,62,41.1,69.7,61.1
+housework_care,G2,age_grp,65+,19,6.8,62.3,87.1
+housework_care,G1,education,Bachelor's,56,48.6,79.4,119.4
+housework_care,G1,education,Graduate,60,41.0,81.7,115.4
+housework_care,G1,education,No degree,14,10.4,76.6,75.9
+housework_care,G2,education,Bachelor's,37,26.3,85.7,79.4
+housework_care,G2,education,Graduate,30,16.5,77.5,72.4
+housework_care,G2,education,No degree,69,57.2,61.8,49.9
+housework_care,G1,household,Both work,41,34.5,90.5,164.7
+housework_care,G1,household,No partner,75,52.6,71.7,83.5
+housework_care,G1,household,One earner,14,12.9,86.1,97.0
+housework_care,G2,household,Both work,38,33.0,80.6,71.1
+housework_care,G2,household,No partner,73,48.7,67.5,58.0
+housework_care,G2,household,One earner,25,18.3,61.2,52.8
+housework_care,G1,pay,"$1,500+",72,59.4,76.1,100.9
+housework_care,G1,pay,Not reported,16,12.2,84.4,129.3
+housework_care,G1,pay,"Under $1,500",42,28.4,86.6,132.1
+housework_care,G2,pay,"$1,500+",35,20.5,84.6,66.2
+housework_care,G2,pay,Not reported,18,12.5,27.2,25.7
+housework_care,G2,pay,"Under $1,500",83,66.9,74.5,66.5

@@ -64,8 +64,8 @@ has gone.
 | Scene | Question | Shown over |
 |---|---|---|
 | 2a | What happened to working from home? | the isotype (2019), box inside the empty middle of the figure grid; the % / month label waits for 2a-i |
-| 2b | Who gets to work remotely? | the line-up, figures only (no labels yet); box at 14% of the height, in the empty wall above the figures; the top narration now starts with "These occupations rank highest…" |
-| 3 | How does remote work change our day? (shortened from "…the way we spend our time?" so the narrow box is 3 lines, not 5) | the full-bleed day grid, which sweeps in during the second half (beat 3a); the old title over 3b is gone |
+| 2b | Who gets to work remotely? | revised Nov 29 (Emily): the question alone in the middle of the pale pink page; in the second half the line-up (rule lines + figures, on an opaque pink panel) **slides in from the left** and covers it; the top narration starts with "These occupations rank highest…" |
+| 3 | How does remote work change our day? (shortened from "…the way we spend our time?" so the narrow box is 3 lines, not 5) | the full-bleed day grid, which sweeps in during the second half (beat 3a); revised Nov 29 (Emily): the question sits **beneath** the grid, so the sweep covers it; the old title over 3b is gone |
 | 5 | Did New Yorkers leave the city? | the county map (2020, all neutral); box in the empty space left of the map (centred on phones) |
 
 Each question beat is one empty scroll step (150vh: half question alone, half with the visualization), except scene 3,
@@ -238,9 +238,11 @@ records where people worked on one day.
 | 3f | **Sleep** in white. | About 25 minutes less sleep on WFH days (8 h 7 min vs 8 h 33 min), but the gap disappears after controls. | Highlight moves. |
 | 3g | **Caring for others** in white. | 36 min vs 15 min, mostly children at home; too few people to be sure. | Highlight moves. |
 | 3h | Full colors again; **hover is live**. | Hover over the grid to compare any activity. | Colors return; hover on. |
-| 3i | **Vertical stacked bars** (`TimeUseBars.svelte`), one per group, each 24 hours (1,440 min) tall, hour grid 0–24 h. Segments bottom → top: Sleep, Work, Commute, Housework and cooking, Caring for others, Sports and exercise, Relaxing and leisure, Everything else (= 1,440 − the rest: eating, shopping, personal care, other travel …). Same activities joined between the bars by faint bands. Minutes printed inside segments that fit; names (and "X vs Y min" for thin segments) to the right. Hover: exact values for both groups, the activity highlighted in both bars. Colors: neutrals for sleep / work / everything else; pink commute, yellow housework, violet care, green sports, blue leisure (light blue `#2ab0e8` since Nov 28, to match 3b; validated with the dataviz palette script: CVD and normal-vision separation pass; pink/yellow below 3:1 on the page, relieved by labels). | On work-from-home days, New York workers commuted about an hour less and exercised about 16 minutes more. | Bars grow in from the baseline; names and values fade in. |
+| 3i | **People view** (Emily, Nov 29): the same columns fly (1 s) out of the full grid into small multiples about people. Layout per Emily's screenshot: two stacked rows of mini grids at the top, just under the narration (about 7% of the screen tall each; the canvas reaches 70px above the grid's box for this), WFH days on the upper row (row icon: figure + pink laptop), non-WFH days on the lower row (figure); the block's large cutout figure below the bars, left-aligned with them, its label under it. One block, "All workers". Every person keeps the same column width, so bar width = head count. Full colors, **no numbers**. No hover. | From here on, the scene is about people, not time. | The grid breaks into two rows of people. |
+| 3j–3n | **Who gets a WFH day, and who took advantage?** People view, one **block (column) per trait level**, ordered **most to least** (Emily, Nov 29): Graduate, Bachelor's, No degree; $1,500+, Under $1,500, Not reported; Women, then Men. WFH bar over non-WFH bar, so a level's two groups compare straight down; the value (bold) right of each bar (under it on phones); the level's icon + name under the bars (icons: see the graphic standard row). Same column width for every person in a beat; doers of the highlighted activity first. Colors and bar styles: see the graphic standard row below. No hover. Cut Nov 29 (Emily): care by age, couples (housework + care), commute split, leisure by sex, leisure by age. | See narration below. | Highlight moves and the people regroup. |
+| 3j–3n graphic standard | Emily, Nov 29 (revised the same day). **Row marks:** the pink laptop on the WFH row only; nothing on the non-WFH row. **3j–3k (education, pay):** solid mini grids, no outline: work in its own category color (Night `#c6bcc2`), everything else in the mute color. **3l–3n (exercise, care, housework):** hollow bars (2px ink outline, empty inside); the people who did the activity filled in the dark Night color `#2f2a4a`, the activity in its own category color (exercise green 3.9:1, care purple 3.3:1, housework orange 6.6:1 on that dark). **Block icons** (Emily, Nov 29): her isotypes in `static/images/`: women (hair), bachelor's (books), graduate (more books), under $1,500 ("mid income"), $1,500+ ("high income"); the default cutout figure for men, no degree and pay not reported (`LEVEL_ICON` in `NewYorkerStory.svelte`). The drawn pink props tried earlier are archived (`archive/FigureProps.svelte`). | | |
 
-**Draft narration, 3i (bars).** Status: **DRAFT — awaiting review**
+**Archived 3i (stacked bars), narration for reference.** Status: **ARCHIVED Nov 29** (`archive/scene-3i-time-use-bars.md`)
 
 > On days they worked from home, New York workers commuted <u>about an hour less</u> and exercised <u>about 16 minutes more</u>.
 
@@ -287,6 +289,28 @@ activity changes 15.0 vs 13.6 per day (mean); weekend workdays: 75% of WFH ones 
 1 h 56 min) vs 10% of non-WFH ones (median 8 h 2 min). "30 minutes less" = weighted means over all 266 days
 (434.7 vs 465.2 min); on weekdays alone WFH days have about as much work or more.
 > 3h: Hover over the grid to compare any activity.
+
+**Narration, 3i (people view).** Status: **DRAFT (Nov 29) — awaiting review.** No numbers; says the next beats are about people, not time:
+> 3i: Now, who **benefits** the most from WFH? (Emily, Nov 29; was "So far, this was about time…")
+
+**Narration, 3j–3n ("who gets a WFH day / who took advantage").** Status: **DRAFT (Nov 29) — awaiting review.** Weighted, from
+`06_who_by_trait.csv` (WFH vs non-WFH days, women / men; n = 76 / 54 WFH, 68 / 68 non-WFH):
+> 3j: <u>9 in 10</u> WFH workers have a college **degree**, vs about 4 in 10 of those who don't work from home. (Bachelor's or more: 89.6% vs 42.8% of each group, weighted. Emily wrote "of those who don't"; "work from home" added so it can't read as "don't have a degree".)
+> 3k: And they're **paid** more: <u>6 in 10</u> earn $1,500 or more a week, vs 2 in 10 of those who worked away. Typical weekly pay: $1,923 vs $808. (59.4% vs 20.5%; medians from 02_group_summary.csv, reported earnings only, capped at $2,884.61; 12% of each group not reported, incl. all self-employed.)
+> 3l: Who took advantage? On WFH days, <u>far more men</u> **exercised**, twice the share of women. For commuters, fewer than 1 in 10 men and women did. (45.6% vs 22.7%; non-WFH days 7.3% / 8.6%. "Commuters" = those who worked away from home that day; 95% of them traveled to work.)
+> 3m: Women spent more time **caring**, most of it for children: on WFH days, <u>more than triple</u> their time on commute days. Men's barely changes. (Women 53.7 vs 15.9 min; men 10.2 vs 13.7. Checked Nov 29, `atus_00009.csv`, weighted: of women's 53.6 care minutes on WFH days, 43.4 are caring for household children (codes 0301–0303), 3.7 household adults, 6.5 people outside the household.)
+> 3n: However, men <u>doubled</u> their time on **housework and cooking** on WFH days. Women still do more. (Men 60.3 vs 28.5 min; women 88.8 vs 68.8.)
+
+**Cut beats (Emily, Nov 29), narration kept for reference** (old letters):
+> (cut) 3n: It peaks in midlife, the sandwich years: on WFH days, <u>half of 45-to-64-year-olds</u> **cared** for someone, vs 8% on days away. (50.3% vs 8.2%; n = 33 vs 62. Care participation × age 45+ interaction p = 0.002.)
+> (cut) 3p: In couples where both work, WFH days hold <u>2 h 45 min</u> of **housework and care**, more than double the 1 h 11 min on days away. (164.7 vs 71.1 min; n = 41 vs 38. Housework × partnered interaction +33 min, p = 0.052, borderline.)
+> (cut) 3q: The **commute** left on WFH days belongs to split days: <u>82%</u> of those who worked partly at home still traveled to work, vs 5% of those fully at home. (82.2 vs 4.9%; n = 20 partly, 110 fully: small.)
+> (cut) 3r: And the extra **free time** went mostly to men: <u>3 h 41 min</u> of leisure on WFH days, an hour more than men on days away. Women's stays at about 2 hours either way. (220.9 vs 157.1 min; women 122.6 vs 122.9. No significance test yet.)
+> (cut) 3s: The most **free time** of all: workers 65 and over relax <u>4 h 47 min</u> on WFH days, vs 2 h 35 min on days away. Only 16 of them were surveyed, so take it as a hint. (287.4 vs 155.3 min; n = 16 vs 19.)
+
+Traits (atus_timeline_slots.R, same definitions as atus_demographics_g1_g2.R): education from EDUC (40 bachelor's,
+41–43 graduate, else no degree); household from SPOUSEPRES / SPEMPNOT (no partner / partner employed = both work /
+partner not employed = one earner); pay from EARNWEEK (under $1,500 / $1,500+ / not reported); age from AGE.
 
 Hover comparisons are raw differences only (Emily: concise). Work's description depends on the group: WFH days
 "Paid work, main or second job, mostly at home." (85% of WFH-day work minutes were at home, weighted; the other 15% is

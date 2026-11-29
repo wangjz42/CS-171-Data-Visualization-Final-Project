@@ -14,9 +14,8 @@
 	import type { Feature, Geometry } from 'geojson';
 	import { type Row } from '#lib/components/LineChart.svelte';
 	import OccLineup, { type OccFigure } from '#lib/components/OccLineup.svelte';
-	import TimeUseBars, { type TimeGroup, type Activity } from '#lib/components/TimeUseBars.svelte';
 	import SceneQuestion from '#lib/components/SceneQuestion.svelte';
-	import TimeGrid, { type GridPerson, type GridCategory, type GridInfo } from '#lib/components/TimeGrid.svelte';
+	import TimeGrid, { type GridPerson, type GridCategory, type GridInfo, type GridBlock, type GridBars } from '#lib/components/TimeGrid.svelte';
 	import CsaMap from '#lib/components/CsaMap.svelte';
 	import RegionShapes from '#lib/components/RegionShapes.svelte';
 	import YearRange from '#lib/components/YearRange.svelte';
@@ -79,23 +78,32 @@
 	//   step 0 = 2a question beat ("What happened to working from home?")
 	//   steps 1–7 = 2a-i … 2a-vii: isotype, 100 figures = 100 NYC job ads; marked = ads offering remote or hybrid
 	//               work. Each step scrolls through its own months (ISO_BEATS below).
-	//   step 8 = 2b question beat ("Who gets to work remotely?")
+	//   step 8 = 2b question beat ("Who gets to work remotely?"): the question in the middle of the pink page; in the
+	//               second half the line-up (rule lines + figures) slides in from the left and covers it
 	//   step 9 = 2b-i: occupations line-up, ranks 6–10 (figure height = remote/hybrid share, US); builds up as it
 	//               scrolls: figures only → rank + title (flashcards) → laptops swipe in + share + 2019 line
 	//   step 10 = 2b-ii (long, progress-driven): the scale shrinks to 0–30 %, then ranks 5, 4, 3, 2, 1 swipe in from
 	//                the left one at a time, each pushing the figures already standing to the right
 	//   (2c–2d, the NYC line chart + city ranking, are archived: archive/scene-2c-2d-city-rank.md)
-	//   step 11 = 3a: day grid, full bleed, with the scene 3 question over it
+	//   step 11 = 3a: the scene 3 question; in the second half the full-bleed day grid sweeps in over it
 	//   step 12 = 3b: the grid shrinks to the centre (~80% of the screen); survey note, icons, hour labels
 	//   steps 13–17 = 3c–3g: one activity at a time in white, everything else in one muted color (GRID_BEATS):
 	//                work, then the biggest to the smallest changes: commute, housework, sleep, care
 	//   step 18 = 3h: back to full color; hover is live
-	//   step 19 = 3i: time use on a workday, stacked bars (WFH days vs non-WFH days)
-	//   step 20 = 5 question beat ("Did New Yorkers leave the city?")
-	//   step 21 = 5a: NY region county map; scrolling moves the year 2020 → 2025
-	//   step 22 = 5b: adds the benchmark regions on the left (the regions of 10 major US cities); year range resets to 2020–2025
-	//   step 23 = 5c: same graphic; text invites the reader to drag the year range
-	//   step 24 = 5d: adds $ signs for the change in asking rent (CoStar) on the map and in the city list, which
+	//   step 19 = 3i: people view: the columns fly into two stacked bars of mini grids, WFH days over non-WFH days,
+	//                with a large figure under them; no numbers. From here the story is about people, not time
+	//   steps 20–24 = 3j–3n: who gets a WFH day, and who took advantage? one block per trait level, ordered most to
+	//                least (most degrees, most pay; women, then men): WFH bar over non-WFH bar (bar width = head
+	//                count), a value right of each bar, the level's icon + label under the bars. Beats: education, pay
+	//                (access), exercise (sex), care (sex), housework (sex). Minutes beats show the activity in its own
+	//                color on the mute color; share beats in white. (Care by age, couples, commute split and the two
+	//                leisure beats were cut on Nov 29; narration kept in STORYBOARD.md.)
+	//   (the 3i stacked bars are archived: archive/scene-3i-time-use-bars.md)
+	//   step 25 = 5 question beat ("Did New Yorkers leave the city?")
+	//   step 26 = 5a: NY region county map; scrolling moves the year 2020 → 2025
+	//   step 27 = 5b: adds the benchmark regions on the left (the regions of 10 major US cities); year range resets to 2020–2025
+	//   step 28 = 5c: same graphic; text invites the reader to drag the year range
+	//   step 29 = 5d: adds $ signs for the change in asking rent (CoStar) on the map and in the city list, which
 	//                is re-ranked by rent change; year range resets to 2020–2025
 	// Every scene opens with a question beat (SCENE_Q): the question the scene answers, large in the middle of the
 	// screen over the visualization. Scene 3's question sits on its first beat (the full-bleed grid).
@@ -103,13 +111,12 @@
 	const ISO_STEPS = [1, 2, 3, 4, 5, 6, 7];
 	const OCC_Q = 8;
 	const OCC_STEPS = [9, 10];
-	const GRID_STEPS = [11, 12, 13, 14, 15, 16, 17, 18];
-	const TIME_STEP = 19;
-	const MAP_Q = 20;
-	const MAP_STEP = 21;
-	const BENCH_STEP = 22;
-	const EXPLORE_MAP_STEP = 23;
-	const RENT_STEP = 24;
+	const GRID_STEPS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
+	const MAP_Q = 25;
+	const MAP_STEP = 26;
+	const BENCH_STEP = 27;
+	const EXPLORE_MAP_STEP = 28;
+	const RENT_STEP = 29;
 	// A question beat has two halves (progress through its step): first the question alone on the empty background,
 	// then the visualization appears underneath it. The next step removes the question and the explanation begins.
 	// Scene 3's question beat is GRID_STEPS[0] (the grid comes in full bleed under it).
@@ -207,17 +214,7 @@
 	// G1 = worked at home on the diary day (any work episode at home); G2 = worked that day, none of it at home.
 	// One diary day per person, so this compares different people, not the same person on two days.
 	// Activities are mutually exclusive ATUS codes; "Everything else" = 1,440 minus the rest.
-	const TIME_ACTS: (Activity & { item: string | null })[] = [
-		{ key: 'sleep', label: 'Sleep', item: 'sleep_min', color: '#d9c5ce', ink: 'dark' },
-		{ key: 'work', label: 'Work', item: 'work_min', color: '#b3a3ab', ink: 'dark' },
-		{ key: 'commute', label: 'Commute', item: 'commute_min', color: '#e46a9e', ink: 'dark' },
-		{ key: 'housework', label: 'Housework and cooking', item: 'housework_min', color: '#f2a600', ink: 'dark' },
-		{ key: 'care', label: 'Caring for others', item: 'care_min', color: '#6a4ce2', ink: 'light' },
-		{ key: 'sports', label: 'Sports and exercise', item: 'sports_min', color: '#0f7a43', ink: 'light' },
-		{ key: 'leisure', label: 'Relaxing and leisure', item: 'leisure_min', color: '#2ab0e8', ink: 'dark' },
-		{ key: 'other', label: 'Everything else', item: null, color: '#ece1e6', ink: 'dark' }
-	];
-	let timeGroups: TimeGroup[] = $state([]);
+	// (The 3i stacked bars that used these means are archived: archive/scene-3i-time-use-bars.md.)
 	// Scene 3a–b day grid: static/atus_demographics_outputs/05_timeline_slots.csv (R script atus_timeline_slots.R): one
 	// row per person, 288 letters = what they were doing in each 5 minutes from 4 am. Columns already in page order
 	// (Group 1, then Group 2, each by work start time).
@@ -259,6 +256,7 @@
 		O: { label: 'Everything else', item: null, desc: 'Personal care, shopping, errands, other travel, school, volunteering, phone calls.' }
 	};
 	let timeMeans: Record<string, { G1: number; G2: number }> = $state({});
+	let timePct: Record<string, { G1: number; G2: number }> = $state({}); // % doing any, by group
 	const gridInfo: Record<string, GridInfo> = $derived.by(() => {
 		if (!timeMeans.work_min) return {};
 		const named = Object.values(GRID_TEXT).filter((t) => t.item);
@@ -277,14 +275,36 @@
 	// Beats of the grid scene, one per step from GRID_STEPS[1] on. focus = codes shown in white (everything else in
 	// the mute color); null = full colors. Numbers: weighted means in 02_group_summary.csv; work start/end = medians of
 	// weekday diaries in 05_timeline_slots.csv (unweighted). Evidence in STORYBOARD.md, scene 3.
-	const GRID_BEATS: { focus: string[] | null; html: string }[] = [
+	type Trait = 'sex' | 'wfh_type' | 'age_grp' | 'education' | 'household' | 'pay';
+	type Who = { act: string; split: Record<string, Trait | null>; metric: 'pct' | 'min' | 'share' | 'none' };
+	// people beats, graphic standard (Emily, Nov 29): education and pay = solid mini grids, work in its own color;
+	// exercise, care, housework = hollow bars, the people who did the activity filled in the dark Night color, the
+	// activity in its own color
+	const NIGHT_DARK = '#2f2a4a';
+	// bars (people beats): see GridBars in TimeGrid; fill = behind the people who did the activity ('hollow' only)
+	const GRID_BEATS: { focus: string[] | null; html: string; who?: Who; bars?: GridBars; fill?: string }[] = [
 		{ focus: null, html: 'The American Time Use Survey asks participants to recount how they spent one day, minute by minute. Each column is one New Yorker\'s workday, recorded between 2020 and 2025.' },
 		{ focus: ['W'], html: 'New Yorkers love to <b>work</b>: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. When they work on weekends, WFH is mostly a short session. TL;DR: <span class="hl">30 minutes less work</span> on WFH days (7 h 15 min vs 7 h 45 min).' },
 		{ focus: ['C'], html: 'The biggest change: the <b>commute</b>. Days away from home cost <span class="hl">1 h 11 min</span> of travel; on WFH days, just 11 minutes. That\'s about an hour back, every day.' },
 		{ focus: ['H'], html: 'WFH days also allow <span class="hl">half an hour more</span> <b>housework and cooking</b>: 1 h 17 min vs 47 min.' },
 		{ focus: ['S'], html: '<b>Sleep</b> barely differs (8 h 7 min vs 8 h 33 min), and WFH workers don\'t sleep in: on weekdays both wake around 7 am. They <span class="hl">go to bed later</span>, though: about 11:10 pm vs 10:30 pm.' },
 		{ focus: ['K'], html: 'Time <b>caring for others</b>, mostly children at home, more than doubles: <span class="hl">36 minutes vs 15</span>.' },
-		{ focus: null, html: 'Hover over the grid to compare any activity.' }
+		{ focus: null, html: 'Hover over the grid to compare any activity.' },
+		// 3i: the people view, no numbers. 3j–3s: who gets a WFH day, and who took advantage? (06_who_by_trait.csv,
+		// weighted; one block per trait level, doers first; 'share' = the level's weighted share of its group)
+		// narration: Emily's script (Nov 29); evidence in STORYBOARD.md, scene 3
+		{ focus: null, who: { act: 'sports', split: { G1: null, G2: null }, metric: 'none' },
+			html: 'Now, who <b>benefits</b> the most from WFH?' },
+		{ focus: ['W'], who: { act: 'sports', split: { G1: 'education', G2: 'education' }, metric: 'share' },
+			html: '<span class="hl">9 in 10</span> WFH workers have a college <b>degree</b>, vs about 4 in 10 of those who don\'t work from home.' },
+		{ focus: ['W'], who: { act: 'sports', split: { G1: 'pay', G2: 'pay' }, metric: 'share' },
+			html: 'And they\'re <b>paid</b> more: <span class="hl">6 in 10</span> earn $1,500 or more a week, vs 2 in 10 of those who worked away. Typical weekly pay: $1,923 vs $808.' },
+		{ focus: ['X'], who: { act: 'sports', split: { G1: 'sex', G2: 'sex' }, metric: 'pct' }, bars: 'hollow', fill: NIGHT_DARK,
+			html: 'Who took advantage? On WFH days, <span class="hl">far more men</span> <b>exercised</b>, twice the share of women. For commuters, fewer than 1 in 10 men and women did.' },
+		{ focus: ['K'], who: { act: 'care', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: NIGHT_DARK,
+			html: 'Women spent more time <b>caring</b>, most of it for children: on WFH days, <span class="hl">more than triple</span> their time on commute days. Men\'s barely changes.' },
+		{ focus: ['H'], who: { act: 'housework', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: NIGHT_DARK,
+			html: 'However, men <span class="hl">doubled</span> their time on <b>housework and cooking</b> on WFH days. Women still do more.' }
 	];
 	// the one color for everything that is not in focus; options to compare with ?mute=a|b|c (COLOR.md, "Day grid")
 	const MUTE_OPTIONS: Record<string, string> = { a: '#2f2a4a', b: '#4a2840', c: '#34313a' };
@@ -293,7 +313,74 @@
 	// 3a: full bleed; 3b and after: inset with labels. Hover only in the last beat.
 	const gridInset = $derived(step >= GRID_STEPS[1]);
 	const gridFocus = $derived(step >= GRID_STEPS[1] && step <= GRID_STEPS[GRID_STEPS.length - 1] ? GRID_BEATS[gridBeat].focus : null);
-	const gridLive = $derived(step >= GRID_STEPS[GRID_STEPS.length - 1]);
+	// people beats: the activity in its own category color (graphic standard above); story beats before: white
+	const gridFocusColor = $derived(
+		gridFocus && GRID_BEATS[gridBeat]?.who ? (gridCats.find((c) => c.code === gridFocus![0])?.color ?? '#ffffff') : '#ffffff'
+	);
+	const HOVER_BEAT = GRID_BEATS.findIndex((b) => b.html.startsWith('Hover'));
+	const gridLive = $derived(step >= GRID_STEPS[1] && gridBeat === HOVER_BEAT);
+	// "who" beats: re-sort the columns. Each group (G1, then G2) is split by the beat's trait (or not), and inside each
+	// part the people who did the highlighted activity come first (most 5-minute slots first). Labels under each part
+	// give the weighted share doing it or the weighted mean minutes (06_who_by_trait.csv; unsplit groups use
+	// 02_group_summary.csv).
+	const TRAIT_LEVELS: Record<Trait, [string, string][]> = {
+		sex: [['Female', 'Women'], ['Male', 'Men']],
+		wfh_type: [['fully at home', 'Fully at home'], ['partly at home', 'Partly at home']],
+		age_grp: [['15-29', '15–29'], ['30-44', '30–44'], ['45-64', '45–64'], ['65+', '65+']],
+		// most to least (Emily, Nov 29): most degrees, most pay first; women, then men
+		education: [['Graduate', 'Graduate'], ["Bachelor's", "Bachelor's"], ['No degree', 'No degree']],
+		household: [['No partner', 'No partner'], ['Both work', 'Both work'], ['One earner', 'One earner']],
+		pay: [['$1,500+', '$1,500+'], ['Under $1,500', 'Under $1,500'], ['Not reported', 'Not reported']]
+	};
+	let whoRows: { activity: string; group: string; trait: string; level: string; n: number; share: number; pct: number; min: number }[] = $state([]);
+	const ACT_ITEM: Record<string, string> = { sports: 'sports_min', care: 'care_min', housework: 'housework_min', commute: 'commute_min', leisure: 'leisure_min' };
+	const fmtMin = (m: number) => {
+		const r = Math.round(m);
+		return r >= 60 ? `${Math.floor(r / 60)} h${r % 60 ? ` ${r % 60} min` : ''}` : `${r} min`;
+	};
+	// The icon under each block: Emily's isotypes in static/images (Nov 29); the default cutout figure for men, pay
+	// not reported and no degree
+	const LEVEL_ICON: Record<string, string> = {
+		Female: 'images/women isotype.png',
+		"Bachelor's": 'images/bachelor isotype.png',
+		Graduate: 'images/graduate isotype.png',
+		'Under $1,500': 'images/mid income isotype.png',
+		'$1,500+': 'images/high income isotype.png'
+	};
+	const iconFor = (lvl: string) => asset((LEVEL_ICON[lvl] ?? 'iso_figure.png') as 'iso_figure.png');
+	const gridWho = $derived.by((): { blocks: GridBlock[] | null } => {
+		const b = step >= GRID_STEPS[1] && step <= GRID_STEPS[GRID_STEPS.length - 1] ? GRID_BEATS[gridBeat] : null;
+		if (!b?.who || !gridPeople.length) return { blocks: null };
+		const w = b.who;
+		const codes = b.focus ?? [];
+		const amount = gridPeople.map((p) => [...p.slots].filter((c) => codes.includes(c)).length);
+		const val = (pct: number, min: number, share: number) =>
+			w.metric === 'none' ? '' : w.metric === 'pct' ? `${Math.round(pct)}%` : w.metric === 'share' ? `${Math.round(share)}%` : fmtMin(min);
+		const blocks: GridBlock[] = [];
+		const blockOf = (key: string, label: string) => {
+			let bl = blocks.find((x) => x.key === key);
+			if (!bl) blocks.push((bl = { key, label, icon: iconFor(key), rows: [] }));
+			return bl;
+		};
+		for (const g of ['G1', 'G2']) {
+			const members = gridPeople.map((p, i) => ({ p, i })).filter((x) => x.p.group === g);
+			const trait = w.split[g];
+			// a group not split by this beat's trait gets a block of its own (the commute beat: days away from home);
+			// when neither group is split, both share one block (3i)
+			const solo = w.split.G1 || w.split.G2 ? (g === 'G1' ? 'All WFH days' : 'Days away from home') : 'All workers';
+			const parts = trait
+				? TRAIT_LEVELS[trait].map(([lvl, label]) => ({ key: lvl, label, lvl, list: members.filter((x) => x.p[trait] === lvl) }))
+				: [{ key: solo, label: solo, lvl: '', list: members }];
+			for (const part of parts) {
+				const sorted = [...part.list].sort((a, c) => amount[c.i] - amount[a.i] || a.i - c.i);
+				const row = trait ? whoRows.find((r) => r.activity === w.act && r.group === g && r.trait === trait && r.level === part.lvl) : null;
+				const pct = row ? row.pct : (timePct[ACT_ITEM[w.act]]?.[g as 'G1' | 'G2'] ?? 0);
+				const min = row ? row.min : (timeMeans[ACT_ITEM[w.act]]?.[g as 'G1' | 'G2'] ?? 0);
+				blockOf(part.key, part.label).rows.push({ group: g, members: sorted.map((x) => x.i), value: val(pct, min, row?.share ?? 100) });
+			}
+		}
+		return { blocks };
+	});
 	// 3b: the question shows first; the survey note replaces it as the pink laptop lands on the WFH figure (the laptop
 	// starts 2.1 s after the inset begins and takes 1.2 s; see TimeGrid). Resets when the grid goes full bleed again.
 	let gridIntroDone = $state(false);
@@ -437,32 +524,16 @@
 			try {
 				const rows = await csv(asset('atus_demographics_outputs/02_group_summary.csv'));
 				if (cancelled) return;
-				const n = rows.find((r) => r.item === 'people')!;
 				timeMeans = Object.fromEntries(
 					rows
 						.filter((r) => r.section?.startsWith('minutes per day'))
 						.map((r) => [r.item!, { G1: +r['G1 worked at home_mean']!, G2: +r['G2 worked away only_mean']! }])
 				);
-				const mins = (col: string) => {
-					const get = (item: string) => +rows.find((r) => r.item === item)![col]!;
-					const shown = TIME_ACTS.filter((a) => a.item).map((a) => ({ key: a.key, label: a.label, minutes: get(a.item!) }));
-					const rest = 1440 - shown.reduce((t, s) => t + s.minutes, 0);
-					const eat = get('eating_min');
-					const shop = get('shopping_min');
-					return [
-						...shown,
-						{
-							key: 'other',
-							label: 'Everything else',
-							minutes: rest,
-							note: `Eating ${Math.round(eat)}, shopping ${Math.round(shop)}, all other ${Math.round(rest - eat - shop)} min`
-						}
-					];
-				};
-				timeGroups = [
-					{ key: 'g1', label: 'Worked from home', short: 'From home', sub: `that day · ${n['n_G1 worked at home']} people`, segments: mins('G1 worked at home_mean') },
-					{ key: 'g2', label: 'Worked away', short: 'Away', sub: `none at home · ${n['n_G2 worked away only']} people`, segments: mins('G2 worked away only_mean') }
-				];
+				timePct = Object.fromEntries(
+					rows
+						.filter((r) => r.section?.startsWith('minutes per day'))
+						.map((r) => [r.item!, { G1: 100 * +r['G1 worked at home_pct_any']!, G2: 100 * +r['G2 worked away only_pct_any']! }])
+				);
 			} catch (e) {
 				timeError = 'Could not load atus_demographics_outputs/02_group_summary.csv from static/.';
 				console.error(e);
@@ -471,7 +542,10 @@
 			try {
 				const g = await csv(asset('atus_demographics_outputs/05_timeline_slots.csv'));
 				if (cancelled) return;
-				gridPeople = g.map((r) => ({ group: r.group!, day_type: r.day_type!, wfh_type: r.wfh_type!, slots: r.slots! }));
+				gridPeople = g.map((r) => ({ ...r, group: r.group!, day_type: r.day_type!, wfh_type: r.wfh_type!, slots: r.slots! }) as GridPerson);
+				const who = await csv(asset('atus_demographics_outputs/06_who_by_trait.csv'));
+				if (cancelled) return;
+				whoRows = who.map((r) => ({ activity: r.activity!, group: r.group!, trait: r.trait!, level: r.level!, n: +r.n!, share: +r.share_of_group!, pct: +r.pct_doing!, min: +r.mean_min! }));
 			} catch (e) {
 				timeError = 'Could not load atus_demographics_outputs/05_timeline_slots.csv from static/.';
 				console.error(e);
@@ -617,7 +691,11 @@
      narration at the top. Figure height = share of US job ads offering remote or hybrid work. -->
 <section class="scrolly occ-scene" aria-label="Occupations with the largest share of US job ads offering remote or hybrid work, 2019 to 2026">
 	<div class="graphic">
-		<div class="occ-bg vis" class:vis-hidden={!visShown(OCC_Q)}>
+		<!-- the question first, in the middle of the page; the line-up slides in from the left over it -->
+		{#if occFigures.length}
+			<SceneQuestion text={SCENE_Q.occ} show={step === OCC_Q} bg="var(--pink-bg)" z={0} />
+		{/if}
+		<div class="occ-bg slide" class:slid-out={!visShown(OCC_Q)}>
 			{#if occFigures.length}
 				<OccLineup
 					figures={occFigures}
@@ -633,8 +711,6 @@
 			{/if}
 		</div>
 		{#if occFigures.length}
-			<!-- above the figures, in the empty top of the wall -->
-			<SceneQuestion text={SCENE_Q.occ} show={step === OCC_Q} bg="var(--pink-bg)" at="14%" />
 			<div class="occ-narr">
 				<!-- arrives with the laptops (stage 2), as they land -->
 				<p class="occ-lead occ-later" class:show={occStage >= 2}>These occupations <span class="hl">rank highest</span> for the share of remote and hybrid jobs.</p>
@@ -655,7 +731,8 @@
 <!-- Scene 3a–3b: the day grid. 3a: full bleed, no text. 3b: shrinks to the centre; question + labels appear. -->
 <section class="scrolly grid-scene" aria-label="The workday of 266 New York workers, one column per person, 4 am to 4 am">
 	<div class="graphic">
-		<SceneQuestion text={SCENE_Q.grid} show={step === GRID_STEPS[0]} />
+		<!-- beneath the grid: the full-bleed sweep covers it in the second half of the beat -->
+		<SceneQuestion text={SCENE_Q.grid} show={step === GRID_STEPS[0]} z={0} />
 		<div class="time-narr grid-narr">
 			<!-- the narration; the survey note arrives as the laptop lands -->
 			<div class="grid-beats" aria-live="polite">
@@ -678,6 +755,11 @@
 					interactive={gridLive}
 					info={gridInfo}
 					focus={gridFocus}
+					focusColor={gridFocusColor}
+					blocks={gridWho.blocks}
+					bars={gridWho.blocks ? (GRID_BEATS[gridBeat].bars ?? 'grid') : 'grid'}
+					doerFill={gridWho.blocks ? (GRID_BEATS[gridBeat].fill ?? null) : null}
+					lift={70}
 					mute={MUTE_OPTIONS[gridMute]}
 					label="Grid of 266 columns, one per New York worker, showing what each was doing in every 5 minutes of one workday (4 am at the bottom), 2020 to 2025; work-from-home days on the left, other workdays on the right, each sorted by work start time"
 				/>
@@ -691,38 +773,6 @@
 		{#each GRID_STEPS as k (k)}
 			<div class="step time-step" class:short={k > GRID_STEPS[1]} class:qbeat={k === GRID_STEPS[0]}></div>
 		{/each}
-	</div>
-</section>
-
-<!-- Scene 3c: time use on a workday. Layers: stacked bars (background), narration at the top, key at the bottom. -->
-<section class="scrolly time-scene" aria-label="How New York workers spend a workday, working from home versus away, 2020 to 2025">
-	<div class="graphic">
-		<div class="time-narr">
-			<p class="occ-lead">
-				On days they worked from home, New York workers commuted <span class="hl">about an hour less</span> and
-				exercised <span class="hl">about 16 minutes more</span>.
-			</p>
-		</div>
-		<div class="time-chart">
-			{#if timeGroups.length}
-				<TimeUseBars
-					groups={timeGroups}
-					activities={TIME_ACTS}
-					show={step >= TIME_STEP}
-					label="Average minutes per day by activity, New York City workers 2020 to 2025: worked from home that day versus worked only away from home"
-				/>
-			{:else if timeError}
-				<p class="status">{timeError}</p>
-			{/if}
-		</div>
-		<p class="dl-key occ-key">
-			Average minutes per day on a workday (bar = 24 hours), five boroughs, 2020–2025, weighted. One diary day per person:
-			these are different people, not the same person on two days. Source: American Time Use Survey via IPUMS.
-		</p>
-	</div>
-	<div class="steps">
-		<!-- 3: the bars grow in; hover for exact values -->
-		<div class="step time-step"></div>
 	</div>
 </section>
 
@@ -1194,6 +1244,14 @@
 	.occ-bg {
 		position: absolute;
 		inset: 0;
+		z-index: 1;
+		background: var(--pink-bg); /* opaque: covers the question as it slides in */
+	}
+	.occ-bg.slide {
+		transition: transform 1100ms cubic-bezier(0.45, 0, 0.2, 1);
+	}
+	.occ-bg.slid-out {
+		transform: translateX(-100%);
 	}
 	/* 2b-i starts a little after the wall pins, so the figures stand alone first */
 	.occ-scene .steps {
@@ -1210,6 +1268,7 @@
 	}
 	.occ-narr {
 		position: absolute;
+		z-index: 2;
 		top: 4vh;
 		left: 50%;
 		transform: translateX(-50%);
@@ -1235,6 +1294,7 @@
 		color: var(--ink);
 	}
 	.occ-key {
+		z-index: 2;
 		bottom: 10px;
 		white-space: normal;
 		text-align: center;
@@ -1244,9 +1304,6 @@
 	}
 
 	/* ---- Scene 3: time use ------------------------------------------------------ */
-	.time-scene .steps {
-		padding: 60vh 0 50vh;
-	}
 	.step.time-step {
 		min-height: 0;
 		height: 120vh;
@@ -1267,6 +1324,7 @@
 	   the question above and the hour labels on the left */
 	.grid-chart {
 		position: absolute;
+		z-index: 1; /* over the scene question (3a) */
 		top: 0;
 		right: 0;
 		bottom: 0;
@@ -1280,7 +1338,7 @@
 	.grid-chart.inset {
 		top: calc(4vh + 190px);
 		right: 10vw;
-		bottom: 6vh;
+		bottom: 9vh; /* room for the two-line labels under the re-sorted columns */
 		left: 10vw;
 	}
 	/* beat narration: all beats in one grid cell, the active one shown */
@@ -1346,14 +1404,6 @@
 		line-height: 1.4;
 		color: var(--ink);
 	}
-	.time-chart {
-		position: absolute;
-		top: calc(4vh + 110px);
-		bottom: 64px;
-		left: 50%;
-		transform: translateX(-50%);
-		width: min(980px, calc(100% - 32px));
-	}
 
 	@media (max-width: 760px) {
 		.iso-bg {
@@ -1362,11 +1412,7 @@
 		.occ-lead {
 			font-size: 1.05rem;
 		}
-		.time-chart {
-			top: calc(4vh + 96px);
-			bottom: 110px;
-		}
-		.grid-sub {
+			.grid-sub {
 			font-size: 1rem;
 		}
 		.grid-chart.inset {

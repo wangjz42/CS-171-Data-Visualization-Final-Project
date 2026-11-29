@@ -71,7 +71,9 @@
   `atus_demographics_g1_g2.R` (Final Project). Only this summary is committed; person-level outputs and the ATUS
   extract stay local (`.gitignore`). Notes: `atus_remote_work_time_use_notes.md`.
 - `atus_demographics_outputs/05_timeline_slots.csv` (scene 3b): one row per person (266), in page column order, with
-  `slots` = 288 letters (5-minute activity codes from 4 am). Written by `atus_timeline_slots.R` (Final Project).
+  `slots` = 288 letters (5-minute activity codes from 4 am), plus `sex`, `wfh_type`, `age_grp`, `education`, `household`, `pay` for the "who" beats.
+  Written by `atus_timeline_slots.R` (Final Project), which also writes `06_who_by_trait.csv` (weighted share of group,
+  share doing and mean minutes of sports, housework, care, commute, leisure, housework + care, by group × each trait).
 
 ## Data story
 Use a Freytag storytelling framework:
