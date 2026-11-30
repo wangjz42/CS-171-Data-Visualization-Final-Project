@@ -74,18 +74,12 @@
 	<div class="text" style="opacity:{textK}; transform:translateY({(1 - textK) * 24}px)">
 		<h2>Wages haven't kept pace with rent</h2>
 		<p>
-			Between 2019 and 2025, the typical asking rent in New York City rose 35%, while the median
-			household's income grew 21%, neither adjusted for inflation. Even as offices are turned into
-			apartments, rent is climbing faster than paychecks, so a typical household's income buys less
-			housing than it did before the pandemic.
+			From 2019 to 2025, the typical asking rent in New York City rose 35%, while the median household's
+			income grew only 21%. Even as offices turn into apartments, rent is outpacing paychecks.
 		</p>
 		<p>
-			The city has set big targets: a 2022 "moonshot" goal of 500,000 new homes by 2032, and Mayor
-			Zohran Mamdani's 2026 plan to build 200,000 affordable homes and preserve 200,000 more over the next
-			decade. But a December 2025 review by the Real Estate Board of New York counted about 66,000 homes
-			completed since the start of 2024, roughly 13% of the 500,000 goal, and estimated that construction
-			would need to speed up by about 40% just to reach it by 2034. Office conversions help, but New York still has a long
-			way to go to make housing affordable.
+			The city wants 500,000 new homes by 2032, and Mayor Mamdani's plan calls for 200,000 affordable
+			ones. Only about 66,000 were finished in 2024–25, 13% of the goal. New York has a long way to go.
 		</p>
 		<p class="source">
 			Sources: Zillow Observed Rent Index; U.S. Census Bureau, American Community Survey 1-year
@@ -197,11 +191,13 @@
 	.text {
 		max-width: 620px;
 	}
+	/* the story's main takeaway: large */
 	h2 {
-		margin: 0 0 12px;
-		font-size: 1.35rem;
-		line-height: 1.3;
-		font-weight: 650;
+		margin: 0 0 16px;
+		font-size: clamp(1.8rem, 3vw, 2.5rem);
+		line-height: 1.15;
+		font-weight: 700;
+		text-wrap: balance;
 	}
 	p {
 		margin: 0 0 12px;
@@ -217,8 +213,8 @@
 	}
 	@media (max-width: 760px) {
 		h2 {
-			font-size: 1.1rem;
-			margin-bottom: 6px;
+			font-size: 1.5rem;
+			margin-bottom: 8px;
 		}
 		p {
 			font-size: 0.85rem;
