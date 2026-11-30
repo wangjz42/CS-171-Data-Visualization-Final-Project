@@ -1,5 +1,7 @@
 # Archive D: population map + asking rents (was scene 4, earlier scene 5)
 
+> **Step 4d (asking rents) cannot be restored** (Nov 29): it read `static/rent_change_web.csv`, made from licensed CoStar data, which was removed from the repository with `scripts/prepare_rent_web.py`. The rent code below is kept only as a record; steps 4a–4c (population, Census Bureau data) still work without it.
+
 Removed from `src/lib/stories/NewYorkerStory.svelte` on Nov 29, 2026 (Emily: "archive the current scene 4"). The
 story now ends with scene 3. Narration, evidence and design notes are in STORYBOARD.md, "Archive" → D.
 

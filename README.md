@@ -35,12 +35,10 @@ npm run dev        # http://localhost:5173
 
 ## Data not in the repository
 
-- `data_raw/CSA multifamily data/` (CoStar exports) and `static/costar_rent_*` (full dollar tables): licensed,
-  never commit. The R scripts that read them (`costar_rent_counties.R`, `costar_rent_regions.R`) live in the
-  Final Project folder and write `static/rent_change_*.csv` on your own computer (not committed).
-- What IS committed for the rent step (Archive D, 4d): `static/rent_change_web.csv`, only the % change in asking rent per
-  county and per city, 2020–2025, rounded to 0.1 (no dollars, no unit counts). Remake it after re-running the
-  R scripts: `python3 scripts/prepare_rent_web.py <counties.csv> <regions.csv>`. Keep this repository private.
+- CoStar multifamily rent data (licensed to Harvard users): none of it is in this repository. The rent step that
+  used it (Archive D, 4d) was deleted on Nov 29, 2026, with `static/rent_change_web.csv` and
+  `scripts/prepare_rent_web.py`. Never commit CoStar exports or tables made from them. (The Urban Planner story's
+  office charts, `src/lib/data/office_*.json`, are also CoStar data: check them before the repository goes public.)
 - `data_raw/atus_*.csv` (IPUMS ATUS extract): too large for GitHub; download your own extract.
 
 ---

@@ -406,7 +406,7 @@ findings"). Note: the leisure figure in the CSV (163 vs 142) is newer than the 1
 Code: `archive/archive-C-FigureProps.svelte`. Pink wig, books, calculator and question mark drawn over the cutout
 figure in scene 3's people view; replaced the same day by Emily's isotypes in `static/images/`.
 
-### D. Population map + asking rents (was scene 4, earlier scene 5; archived Nov 29)
+### D. Population map (was scene 4, earlier scene 5; archived Nov 29; its rent step 4d deleted)
 
 Code: `archive/archive-D-population-map-rents.md`. Question beat: "Did New Yorkers leave the city?" Beat labels below
 (4a–4d) are the ones it had as scene 4.
@@ -428,7 +428,6 @@ neutral at 0, green = increase.
 | 4a | Choropleth of the 30 counties in the New York-Newark CSA, centered, with legend and a **vertical** 2020–2025 year range at the top right of the map (2020 at the top; selected years in bold; placed there so it is easy to reach and touch); "New York City (5 boroughs)" callout: the five boroughs merged into one **grey** contour (`--ink-muted`), and the grey leader line starts on that contour; county name + value on hover. Starts all neutral (2020). | Between July 2020 and July 2025, four of NYC's five boroughs lost residents, while every other county in the region grew. | Scrolling moves the year 2020 → 2025 (progress-driven); counties recolor each year. |
 | 4b | Same map at 2025, plus small CSA maps on the left for the **same 10 cities as the archived city ranking (Archive A)** (Boston, Washington, San Francisco, New York, Atlanta, Chicago, Denver, Phoenix, Austin, Seattle), each region filled with its July 2020–2025 % change on the same continuous pink–green scale, sorted by change, values labeled, New York highlighted, "not to scale". Austin is listed as "no data" (its metro is not part of any CSA, so the CSA file has no row). Starts when its text reaches the top. Entering 4b resets the year range to 2020–2025 (the text describes that range). | From 2020 to 2025 the NY region ranks 7th of 9; only Chicago and San Francisco did worse, and both lost residents. | Adds the benchmark maps. (The top-10-by-growth ranking tried on Nov 7 was reverted.) |
 | 4c | Same graphic as 4b. The 4b text stays; the 4c text appears below it (shared sticky text column). Year range is draggable (mouse, touch, arrow keys). Long step (110vh). | Invitation to explore: drag the years; 2022–2025 puts the NY region 5th, ahead of Washington, Boston, Chicago and San Francisco. | Adds only the text. Split from 4b on Nov 8. |
-| 4d | Same map (population fill, year range, city list) plus **dollar signs** for the change in CoStar multifamily asking rent between the selected years (Q2 of each year), on the map (county centroids) and in the city list (own left-aligned column, re-ranked by rent change). **Count = 10-point band** ($ under 10%, $$ 10–20%, $$$ 20%+; pink "−$" = fall). **Width = size of the change** (Roboto Flex variable font, wdth axis): the total width grows with the value across all bands (band totals 0.34–0.70 / 0.70–1.20 / 1.20–2.21 em), so $$ at 19% is narrower than $$$ at 21%. Shared code: `src/lib/dollars.ts`; `DOLLAR_WIDTH` in `+page.svelte` switches width off. Exact % only on hover (map) / printed (list). Entering 4d resets the years to 2020–2025. | Apartment asking rents rose in all 30 counties; 2020–2025 about 10% in the five boroughs and 19% in the rest of the region. | Adds the dollar signs. |
 
 **Narration, step 4a.** Status: **REVISED (Nov 7, "better insights") — awaiting review**
 
@@ -452,32 +451,7 @@ The 4c text invites the reader to use the year-range slider; both texts are stat
 slider). Map title: "since July 2020" during 4a, "July {start}–July {end}" during 4b–4c; the
 "(30 counties in NY, NJ, CT and PA)" note was removed.
 
-**Narration, step 4d.** Status: **NEW (Nov 9) — awaiting review**
-
-> Apartment asking rents rose in all 30 counties. From 2020 to 2025 they rose about 10% in the five boroughs
-> and <u>19%</u> in the rest of the region.
-
-**Evidence, step 4d city list** (CoStar multifamily asking rent per unit, Q2 → Q2; checked from the xlsx files, final values come from `costar_rent_regions.R`):
-
-| Range | Ranking by asking-rent change |
-|---|---|
-| 2020–2025 | Chicago +21.0 · Boston +19.5 · Atlanta +18.6 · Washington +17.5 · Phoenix +17.4 · Seattle +16.4 · Denver +15.1 · **New York (5 boroughs) +10.4 (8th)** · San Francisco +9.2 |
-| 2022–2025 | Chicago +10.3 · Boston +7.9 · Washington +6.8 · **New York +5.7 (4th)** · San Francisco +5.5 · Seattle +4.4 · Denver +0.4 · Atlanta −1.8 · Phoenix −3.1 (the two fastest-growing regions saw rents fall) |
-
-**Evidence, step 4d** (CoStar multifamily, `rent_change_ny_counties_2020_2025.csv` and
-`costar_rent_ny_counties_2019_2026.csv`, both written by `Final Project/costar_rent_counties.R`; Q2 2020 → Q2 2025):
-
-| Claim | Value |
-|---|---|
-| "rose in all 30 counties" | County rises 2020–2025 range from +4.5% (Bronx) to +29.2% (Middlesex, NJ); no county falls for any pair of years 2020–2025 (largest rise for any pair: 29.2%) |
-| "about 10% in the five boroughs" | Average asking rent weighted by tracked apartments: +10.4% (Q2 2020 → Q2 2025) |
-| "19% in the rest of the region" | Same weighting, other 25 counties (Fairfield counted once): +19.4% |
-| Small tracked samples | Pike, Putnam, Hunterdon, Sussex (few tracked apartments; no longer marked on the map) |
-| Connecticut | CoStar reports Fairfield County; its values are shown for both Census planning regions (09120, 09190) |
-
-Caveat: CoStar tracks apartment buildings (multifamily), not single-family rentals; asking rent is the listed
-rent, before concessions. Wording says "apartment asking rents" for that reason. No causal claim (people moving
-out did not necessarily raise rents).
+**Step 4d (asking rents) deleted, Nov 29.** It used CoStar multifamily rent data, which are licensed to Harvard users and were removed from the repository (with `static/rent_change_web.csv` and `scripts/prepare_rent_web.py`) before the code went public. Its narration and evidence are gone with it.
 
 **Evidence** (`csa-est2025-alldata.csv`, July 2020 → July 2025):
 
