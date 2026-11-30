@@ -51,11 +51,11 @@
 		loading = false;
 	}
 
-	// From the end of the NYC Resident story ("Go to the urban planner's story"): back to step 1 with "Urban Planner"
-	// chosen, its story loading below
-	function switchToPlanner() {
+	// From the end of either story ("Go to the urban planner's story" / "Go to the NYC resident's story"): back to
+	// step 1 with the other role chosen, its story loading below
+	function switchStory() {
 		window.scrollTo({ top: 0, behavior: 'auto' });
-		choose('urban-planner');
+		choose(role === 'urban-planner' ? 'nyc-resident' : 'urban-planner');
 	}
 
 	async function scrollToStory() {
@@ -138,7 +138,7 @@
 <div bind:this={storyEl} class="story-slot">
 	{#key Story}
 		{#if Story}
-			<Story onswitch={switchToPlanner} />
+			<Story onswitch={switchStory} />
 		{/if}
 	{/key}
 </div>

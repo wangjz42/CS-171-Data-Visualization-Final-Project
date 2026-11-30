@@ -13,6 +13,10 @@
 	import ConversionMap from './ConversionMap.svelte';
 	import TimeLineChart from './TimeLineChart.svelte';
 	import RentIncomeClosing from './RentIncomeClosing.svelte';
+
+	// onswitch: passed on to the closing screen's "Go to the NYC resident's story" button
+	/** @type {{ onswitch?: () => void }} */
+	let { onswitch } = $props();
 	import rentIncome from '#lib/data/rent_income.json';
 	import vacancyData from '#lib/data/office_vacancy_rate.json';
 	import rentData from '#lib/data/office_rent_per_sf.json';
@@ -303,7 +307,7 @@
 		{#if showRent}
 			<!-- closing screen sits behind the line charts until the percentages fly over to it -->
 			<div class="closing-layer" style="opacity:{flyRaw > 0 ? 1 : 0}" inert={flyRaw === 0}>
-				<RentIncomeClosing items={lolliItems} {form} textK={closingTextK} showValues={flyRaw >= 1} />
+				<RentIncomeClosing items={lolliItems} {form} textK={closingTextK} showValues={flyRaw >= 1} {onswitch} />
 			</div>
 		{/if}
 

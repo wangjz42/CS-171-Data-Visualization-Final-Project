@@ -3,6 +3,9 @@
   reader picks "City Planner". Moved here unchanged from his src/routes/+page.svelte, minus the page title.
 -->
 <script>
+	// onswitch: the landing page's hand-off to the other story (the closing screen's "NYC resident's story" button)
+	/** @type {{ onswitch?: () => void }} */
+	let { onswitch } = $props();
 	import ScrollStory from '#lib/components/ScrollStory.svelte';
 	import subway from '#lib/data/subway_monthly_ridership.json';
 	import vacancy from '#lib/data/office_vacancy_rate.json';
@@ -82,7 +85,7 @@
 		</ul>
 	</div>
 
-	<ScrollStory />
+	<ScrollStory {onswitch} />
 </main>
 
 <style>

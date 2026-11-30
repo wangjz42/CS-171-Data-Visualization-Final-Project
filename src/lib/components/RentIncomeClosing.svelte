@@ -8,8 +8,14 @@
     textK (0 -> 1)  closing text slides in on the right
 -->
 <script>
-	/** @type {{ items: { key: string, label: string, sub: string, pct: number }[], form?: number, textK?: number, showValues?: boolean }} */
-	let { items, form = 1, textK = 1, showValues = true } = $props();
+	/** @type {{ items: { key: string, label: string, sub: string, pct: number }[], form?: number, textK?: number, showValues?: boolean, onswitch?: () => void }} */
+	let { items, form = 1, textK = 1, showValues = true, onswitch } = $props();
+
+	// End of the story: hand the reader over to the NYC Resident story (the landing page switches stories)
+	function toResident() {
+		if (onswitch) onswitch();
+		else location.href = `${location.pathname}#nyc-resident`; // opened on its own: the landing page reads the hash
+	}
 
 	const uid = $props.id();
 
@@ -87,6 +93,11 @@
 			Estate Board of New York housing production report (December 2025), as reported by the New York
 			Post.
 		</p>
+		<nav class="next" aria-label="What next">
+			<button type="button" onclick={toResident} tabindex={textK > 0 ? 0 : -1}>
+				<span aria-hidden="true">←</span> Go to the NYC resident's story
+			</button>
+		</nav>
 	</div>
 </div>
 
@@ -224,6 +235,45 @@
 		.source {
 			margin-top: 6px;
 			font-size: 0.7rem;
+		}
+	}
+
+	/* same button as the end of the NYC Resident story */
+	.next {
+		margin-top: 24px;
+	}
+	.next button {
+		font: inherit;
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--text-primary);
+		background: transparent;
+		border: 1.5px solid var(--text-primary);
+		border-radius: 999px;
+		padding: 10px 20px;
+		cursor: pointer;
+		transition:
+			background 200ms ease,
+			color 200ms ease;
+	}
+	.next button:hover,
+	.next button:focus-visible {
+		background: var(--text-primary);
+		color: var(--surface-1);
+		outline: none;
+	}
+	@media (max-width: 760px) {
+		.next {
+			margin-top: 10px;
+		}
+		.next button {
+			font-size: 14px;
+			padding: 8px 16px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.next button {
+			transition: none;
 		}
 	}
 
