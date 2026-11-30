@@ -323,7 +323,7 @@ export function buildReport(p: Profile, T: ReportTables): Report {
 			id: 'commute',
 			num: `${fmt(cm.est)} minutes`,
 			tag: 'Commute',
-			text: `each way is the average trip for ${answered ? 'people like you' : 'New Yorkers'} who go in, leaving home around ${clock(dp.est)}.${answered ? ` The city's average trip is about ${fmt(cmCity.est)} minutes.` : ''} Over a year, that adds up to about ${days} full days in transit.${p.remote === 'yes' ? ' You get those days back at home.' : ''}${trait}`
+			text: `each way is the average trip for ${answered ? 'people like you' : 'New Yorkers'} who go in, leaving home around ${clock(dp.est)}.${answered ? ` The city's average trip is about ${fmt(cmCity.est)} minutes.` : ''} If made five days a week, that adds up to about ${days} full days a year in transit.${p.remote === 'yes' ? " That's time remote workers use elsewhere." : ''}${trait}`
 		});
 	}
 
@@ -381,11 +381,9 @@ export function buildReport(p: Profile, T: ReportTables): Report {
 		const sense =
 			!answered || small || within(nc, ncCity)
 				? ''
-				: r >= 1.5
-					? ' People like you are often new in town.'
-					: r <= 0.67
-						? ' The vast majority of people like you have called New York home for longer.'
-						: '';
+				: r <= 0.67 // ("often new in town" for the high side removed: 1 in 13 is not often; critique.md)
+					? ' The vast majority of people like you have called New York home for longer.'
+					: '';
 		const trait = s
 			? ' ' +
 				standoutLine(
@@ -463,7 +461,7 @@ export function buildReport(p: Profile, T: ReportTables): Report {
 			? cmWho
 			: within(wr, wc)
 				? `${cmWho} That's close enough to call it even.`
-				: `${cmWho} Remote workers come out about ${Math.abs(gap)}% ${gap > 0 ? 'ahead' : 'behind'}.`;
+				: `${cmWho} Remote workers like you earn about ${Math.abs(gap)}% ${gap > 0 ? 'more' : 'less'}.`;
 		const room =
 			small || within(rr, rc)
 				? small

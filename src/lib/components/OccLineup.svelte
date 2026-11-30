@@ -7,7 +7,7 @@
   each pushing the figures already standing to the right; the row grows wider than the screen, so the last
   figures are cut off at the edge (like a photo).
   The % reading sits above each head; under the feet (fixed-width slot): rank + occupation title, then the 2019
-  share, and on a new line the change in rank since 2019 (↑ up / ↓ down, among all ranked occupations). Each figure holds a pink laptop: a flat lid drawn in a
+  share, and on a new line the change in rank from 2019 to 2026 (Jan–Aug) (↑ up / ↓ down, among all ranked occupations). Each figure holds a pink laptop: a flat lid drawn in a
   57 × 37 box and mapped onto the figure by an affine transform (centre + two edge vectors), so it can be
   rotated and skewed into perspective per figure.
   `stage` builds 2a up in steps: 0 = figures only; 1 = rank + title flash up like flashcards, one after the
@@ -26,6 +26,7 @@
 		aspect: number; // image width / height
 		share2019: number; // remote or hybrid share in 2019, %
 		rank2019: number; // rank by 2019 share among all ranked occupations
+		rank2026: number; // rank by Jan–Aug 2026 share among the same occupations (critique.md, Nov 29)
 		of2019: number; // how many occupations were ranked
 		// laptop: centre as a share of the figure's width/height; u = lid width edge, v = lid height edge, both in
 		// units of the figure's height
@@ -204,7 +205,7 @@
 
 	{#each figures as f (f.rank)}
 		{@const q = layout.pos.get(f.rank)!}
-		{@const moved = f.rank2019 - f.rank}
+		{@const moved = f.rank2019 - f.rank2026}
 		<img
 			class="fig"
 			class:off={!q.on}
@@ -245,7 +246,7 @@
 			<span class="flipcard" class:show={stage >= 1}><span class="rank">{f.rank}</span><span class="title">{f.title}</span></span>
 			<span class="then flash" class:show={stage >= 2}>
 				<span class="line"><b>{fmt(f.share2019)}%</b> in <b>2019</b></span>
-				<span class="line" title={`Ranked ${ordinal(f.rank2019)} of ${f.of2019} in 2019`}>
+				<span class="line" title={`Ranked ${ordinal(f.rank2019)} of ${f.of2019} in 2019, ${ordinal(f.rank2026)} in 2026 (Jan–Aug)`}>
 					{#if moved > 0}<b>↑ {moved}</b> since <b>2019</b>
 					{:else if moved < 0}<b>↓ {-moved}</b> since <b>2019</b>
 					{:else}<b>–</b> same rank as <b>2019</b>{/if}

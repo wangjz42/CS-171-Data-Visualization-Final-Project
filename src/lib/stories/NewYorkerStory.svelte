@@ -109,14 +109,14 @@
 
 	// Isotype (scene 1): narration and the months each step scrolls through ('YYYY-MM', inclusive; null = latest month).
 	// Every number is checked in STORYBOARD.md (scene 1, evidence).
-	const ISO_BEATS: { from: string; to: string | null; html: string }[] = [
+	const ISO_BEATS: { from: string; to: string | null; html: string; wide?: boolean }[] = [
 		{ from: '2019-01', to: '2019-12', html: 'Prior to COVID, fewer than <span class="hl">5 in 100</span> jobs offered remote or hybrid work.' },
 		{ from: '2020-01', to: '2020-06', html: 'In spring 2020, that number <span class="hl">more than doubled</span> in two months.' },
 		{ from: '2020-07', to: '2022-03', html: 'For two years, it remained at about <span class="hl">15</span>.' },
-		{ from: '2022-04', to: '2023-04', html: 'Nearing April 2022, as offices reopened on hybrid schedules, it jumped to nearly <span class="hl">20</span>.' },
-		{ from: '2023-05', to: '2024-04', html: 'Eventually, big employers began ordering staff <b>back to the office</b>. By April 2024 this percentage slipped down to <span class="hl">15</span>.' },
-		{ from: '2024-05', to: '2024-07', html: 'But within three months, remote work options were back in <span class="hl">20%</span> of the job pool.' },
-		{ from: '2024-08', to: null, html: 'Not far from its all-time high — today, the job market offers <span class="hl">20</span> hybrid or remote jobs out of every <b>100</b>.' }
+		{ from: '2022-04', to: '2023-04', html: 'Two years after COVID, the share of remote jobs offered climbed to <span class="hl">20</span>.' },
+		{ from: '2023-05', to: '2024-04', html: 'As back-to-office popularized, the share eased slightly, to about <span class="hl">16</span> by spring 2024.' },
+		{ from: '2024-05', to: '2024-07', html: 'Not long after, the share was back at <span class="hl">20%</span>, mostly because there were less job openings; the number of remote ads barely changed.', wide: true },
+		{ from: '2024-08', to: null, html: 'Close to its highest since 2019: in August 2026, about <span class="hl">20</span> in every <b>100</b> New York job ads offered hybrid or remote work.' }
 	];
 	const monthIndex = (ym: string) => data.findIndex((d) => (d.date as Date).toISOString().slice(0, 7) === ym);
 	const isoRanges = $derived(
@@ -160,7 +160,7 @@
 		'41-4000': { src: asset('images/sales representative_pink.png'), w: 149, h: 480, laptop: { cx: 0.509, cy: 0.282, u: [0.037, -0.116], v: [0.077, 0.028] } },
 		'23-2000': { src: asset('images/legal support worker_pink.png'), w: 864, h: 1651, laptop: { cx: 0.837, cy: 0.249, u: [0.121, 0.05], v: [-0.029, 0.068] } }
 	};
-	let occRows: { rank: number; soc: string; title: string; pct: number; share2019: number; rank2019: number; of2019: number }[] =
+	let occRows: { rank: number; soc: string; title: string; pct: number; share2019: number; rank2019: number; rank2026: number; of2019: number }[] =
 		$state([]);
 	let occError = $state('');
 	const occFigures: OccFigure[] = $derived(
@@ -321,17 +321,17 @@
 	// notes = secondary insights, shown under each block's icon (Emily, Nov 29), keyed by trait level
 	const GRID_BEATS: { focus: string[] | null; html: string; who?: Who; bars?: GridBars; fill?: string; notes?: Record<string, string> }[] = [
 		{ focus: null, html: 'The American Time Use Survey records how participants spent one day, minute by minute. Every column is one New Yorker\'s workday, recorded between 2020 and 2025.' },
-		{ focus: ['W'], html: 'New Yorkers love to <b>work</b>: WFH days end later (about 6 pm vs 5 pm on weekdays) and are more broken up, with other things mixed in. Overall, <span class="hl">30 minutes less work</span> on WFH days (7 h 15 min vs 7 h 45 min).' },
-		{ focus: ['C'], html: 'The biggest change: the <b>commute</b>. Days away from home cost <span class="hl">1 h 11 min</span> of travel; on WFH days, just 11 minutes. That\'s about an hour back, every day.' },
-		{ focus: ['H'], html: 'WFH days also allow <span class="hl">half an hour more</span> <b>housework and cooking</b>: 1 h 17 min vs 47 min.' },
+		{ focus: ['W'], html: 'On WFH days, <b>work</b> ends later (about 6 pm vs 5 pm on weekdays) and is more broken up, with other things mixed in. Overall, <span class="hl">30 minutes less work</span> on WFH days (7 h 15 min vs 7 h 45 min).' },
+		{ focus: ['C'], html: 'The biggest change: the <b>commute</b>. Days away from home cost <span class="hl">1 h 11 min</span> of travel; on WFH days, just 11 minutes. About an hour less travel on an average WFH day.' },
+		{ focus: ['H'], html: 'On WFH days, people spent <span class="hl">half an hour more</span> on <b>housework and cooking</b>: 1 h 17 min vs 47 min.' },
 		{ focus: ['S'], html: '<b>Sleep</b> barely differs (8 h 7 min vs 8 h 33 min), and WFH workers don\'t sleep in: on weekdays both wake around 7 am. They <span class="hl">go to bed later</span>, though: about 11:10 pm vs 10:30 pm.' },
-		{ focus: ['K'], html: 'Time <b>caring for others</b>, mostly children at home, more than doubles: <span class="hl">36 minutes vs 15</span>.' },
+		{ focus: ['K'], html: 'Time <b>caring for others</b>, mostly children at home, is more than twice as high on WFH days: <span class="hl">36 minutes vs 15</span>.' },
 		{ focus: null, html: 'Hover over the grid to compare any activity.' },
 		// 3i: the people view, no numbers. 3j–3n: who gets a WFH day, and who took advantage? (06_who_by_trait.csv,
 		// weighted; one block per trait level, doers first; 'share' = the level's weighted share of its group)
 		// narration: Emily's script (Nov 29); evidence in STORYBOARD.md, scene 3
 		{ focus: null, who: { act: 'sports', split: { G1: null, G2: null }, metric: 'none' },
-			html: 'Now, who <b>benefits</b> the most from WFH?' },
+			html: 'Now, who has WFH days, and how do they spend them?' },
 		{ focus: ['W'], who: { act: 'sports', split: { G1: 'education', G2: 'education' }, metric: 'share' },
 			html: '<span class="hl">9 in 10</span> WFH workers have a college <b>degree</b>, vs about 4 in 10 of those who don\'t work from home.',
 			// weighted mean work minutes by education, WFH vs commute days (atus_00009.csv; STORYBOARD.md, 3j)
@@ -345,13 +345,12 @@
 			// medians of reported weekly earnings (02_group_summary.csv): each falls in the band it sits under
 			notes: { '$1,500+': 'Typical pay of a WFH worker: $1,923 a week.', 'Under $1,500': 'Typical pay of those who worked away: $808 a week.' } },
 		{ focus: ['X'], who: { act: 'sports', split: { G1: 'sex', G2: 'sex' }, metric: 'pct' }, bars: 'hollow', fill: 'sleep',
-			html: 'Who took advantage? On WFH days, <span class="hl">far more men</span> <b>exercised</b>, twice the share of women.',
+			html: 'On WFH days, men were <span class="hl">twice as likely</span> as women to <b>exercise</b>.',
 			notes: { Female: '23% exercised on WFH days; on commute days, fewer than 1&nbsp;in&nbsp;10 (9%).', Male: '46% exercised on WFH days; on commute days, fewer than 1&nbsp;in&nbsp;10 (7%).' } },
 		{ focus: ['K'], who: { act: 'care', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: 'sleep',
-			html: 'Women spent <span class="hl">more time</span> <b>caring</b>, most of it for children.',
-			notes: { Female: 'On WFH days, more than triple their time on commute days: 54&nbsp;min vs 16.', Male: 'Barely changes: 10&nbsp;min on WFH days, 14 on commute days.' } },
+			html: 'Women spent <span class="hl">more time</span> <b>caring</b>, most of it for children.' }, // notes removed (critique.md, Nov 29)
 		{ focus: ['H'], who: { act: 'housework', split: { G1: 'sex', G2: 'sex' }, metric: 'min' }, bars: 'hollow', fill: 'sleep',
-			html: 'However, men <span class="hl">doubled</span> their time on <b>housework and cooking</b> on WFH days.',
+			html: 'However, men on WFH days spent <span class="hl">twice as long</span> on <b>housework and cooking</b> as men on commute days.',
 			notes: { Female: 'Still do more: 1&nbsp;h&nbsp;29&nbsp;min on WFH days, 1&nbsp;h&nbsp;9&nbsp;min on commute days.', Male: '1&nbsp;h on WFH days, 29&nbsp;min on commute days.' } }
 	];
 	// the one color for everything that is not in focus; options to compare with ?mute=a|b|c (COLOR.md, "Day grid")
@@ -508,6 +507,7 @@
 					pct: +d.Remote_Share_Pct!,
 					share2019: +d.Share_2019_Pct!,
 					rank2019: +d.Rank_2019!,
+					rank2026: +d.Rank_2026_Jan_Aug!,
 					of2019: +d.Occupations_Ranked!
 				}));
 				if (cancelled) return;
@@ -620,10 +620,10 @@
 		<!-- intro (Nov 29): background (the job-ad numbers, scene 1) and the questions scenes 2–3 answer -->
 		<p class="subtitle">
 			Before COVID, fewer than <span class="num">1 in 20</span> New York job ads offered remote or hybrid work.
-			Today, about <span class="num">1 in 5</span> do. For many New Yorkers, the workday has quietly moved to the
-			kitchen table and the couch. But who actually gets that option, and what do they do with the hour the commute
-			used to take? From job ads to a single day, minute by minute, here is who works from home, and who comes out
-			ahead.
+			Today, about <span class="num">1 in 5</span> do. In 2024, about <span class="num">1 in 8</span> New York workers
+			worked mainly from home. But who actually gets that option, and what do they do with the hour the commute
+			used to take? From job ads to a single day, minute by minute, here is who works from home, and how their days
+			look.
 		</p>
 	</div>
 	<!-- Title animation: scroll to activate and scroll past. TBD (design later). -->
@@ -663,7 +663,7 @@
 		<div class="step q-step"></div>
 		{#each ISO_BEATS as beat, k (beat.from)}
 			<div class="step overlay" class:active={step === ISO_STEPS[k]} style:min-height={`${beatHeight(beat)}vh`}>
-				<p class="narrative">{@html beat.html}</p>
+				<p class="narrative" class:wide={beat.wide}>{@html beat.html}</p>
 			</div>
 		{/each}
 	</div>
@@ -686,7 +686,7 @@
 					stage={occStage}
 					label={`Cutout figures whose heights show the share of US job ads offering remote or hybrid work, by occupation: ${occFigures
 						.filter((f) => f.rank > 5 - occAdded)
-						.map((f) => `${f.rank}. ${f.title} ${fmtPct1(f.pct)}% (2019: ${fmtPct1(f.share2019)}%, ranked ${f.rank2019} of ${f.of2019})`)
+						.map((f) => `${f.rank}. ${f.title} ${fmtPct1(f.pct)}% (2019: ${fmtPct1(f.share2019)}%; ranked ${f.rank2019} of ${f.of2019} in 2019, ${f.rank2026} in 2026)`)
 						.join('; ')}`}
 				/>
 			{:else if occError}
@@ -786,10 +786,15 @@
 </section>
 
 <footer class="sources">
+	<!-- every scene's source (critique.md, F1) -->
 	<p>
-		Data: share of new job ads explicitly offering hybrid or fully remote work, from Hansen, Lambert, Bloom,
-		Davis, Sadun &amp; Taska, “Remote Work across Jobs, Companies, and Space” (2023), data compiled 28 Sep
-		2026. File: <code>top10_remote_cities_2019_2026.csv</code>.
+		Job ads (scenes 0–2): share of new job ads explicitly offering hybrid or fully remote work, New York City
+		(scenes 0–1) and US occupations (scene 2), Jan 2019–Aug 2026, from Hansen, Lambert, Bloom, Davis, Sadun &amp;
+		Taska, “Remote Work across Jobs, Companies, and Space” (2023), data compiled 28 Sep 2026.
+	</p>
+	<p>
+		The workday (scene 3): American Time Use Survey 2020–2025, New York City residents, weighted (IPUMS ATUS).
+		Your report (scene 4): American Community Survey 2024 1-year, New York City residents (IPUMS USA).
 	</p>
 </footer>
 </div>
@@ -975,6 +980,10 @@
 	}
 	.step.active .narrative {
 		opacity: 1;
+	}
+	/* a long beat (1f): a wider box, so it sets in four lines (Emily, Nov 29) */
+	.narrative.wide {
+		max-width: 30ch; /* four lines at every width checked (390–1440 px), still close to the empty middle */
 	}
 	/* key phrase: a green underline (not coloured text) */
 	.narrative :global(.hl) {

@@ -50,6 +50,8 @@
 	<header class="top">
 		<span class="photo"><img src={photo} alt="" />{#if overlay}<img class="over" src={overlay} alt="" />{/if}</span>
 		<h2 class="title"><span>Your remote</span><br /><span>work report</span></h2>
+		<!-- the framing (critique.md, Nov 29): a provocation, not social profiling -->
+		<p class="frame">Not a prediction about you: what the 2024 census records for New Yorkers who gave the same answers.</p>
 		<dl class="facts">
 			{#each ROWS as r (r.id)}
 				<div class="fact">
@@ -129,13 +131,13 @@
 	.top {
 		display: grid;
 		grid-template-columns: 34% 1fr;
-		grid-template-rows: auto 1fr;
+		grid-template-rows: auto auto 1fr; /* title, the framing line, the answers */
 		column-gap: 3.5cqw;
 		align-items: start;
 		margin-bottom: 4cqw;
 	}
 	.photo {
-		grid-row: 1 / 3;
+		grid-row: 1 / 4;
 		position: relative;
 		display: block;
 		width: 100%;
@@ -155,6 +157,12 @@
 		font-weight: 700;
 		line-height: 1.04;
 		letter-spacing: -0.015em;
+	}
+	.frame {
+		margin: -1.2cqw 0 2.4cqw;
+		font-size: max(10px, 1.7cqw);
+		line-height: 1.3;
+		color: #4a4247;
 	}
 	.facts {
 		margin: 0;
@@ -246,6 +254,11 @@
 		}
 		.title {
 			font-size: 8cqw;
+		}
+		.frame {
+			grid-column: 1 / -1;
+			margin: 3cqw 0 0;
+			font-size: max(11px, 2.6cqw);
 		}
 		.facts {
 			grid-column: 1 / -1;

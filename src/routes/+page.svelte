@@ -20,7 +20,7 @@
 		{
 			id: 'nyc-resident',
 			label: 'NYC Resident',
-			focus: 'Your story will focus on jobs, neighbors and rent across the New York region.'
+			focus: 'Your story will focus on jobs, time and lifestyle.'
 		},
 		{ id: 'urban-planner', label: 'Urban Planner', focus: 'Your story will focus on macro urban economics.' }
 	];
