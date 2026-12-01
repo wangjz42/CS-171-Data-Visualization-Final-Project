@@ -1082,10 +1082,13 @@
 	/* the sheet: A4, as wide as fits (at most 760px), slides up over the form */
 	.sheet-slot {
 		position: absolute;
-		left: 50%;
+		/* centred with auto margins, not `left: 50%; translate: -50% 0`: the production CSS minifier drops `translate`
+		   in a rule that also sets `transform`, which pushed the sheet to the right on GitHub Pages */
+		left: 0;
+		right: 0;
+		margin-inline: auto;
 		top: 32px;
 		width: min(760px, calc(100vw - 32px));
-		translate: -50% 0;
 		transform: translateY(110vh);
 		transition: transform 900ms cubic-bezier(0.3, 0, 0.2, 1);
 		pointer-events: none;
