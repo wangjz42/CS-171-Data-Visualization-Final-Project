@@ -1,6 +1,6 @@
 # What Happened To Us After Remote Work
 
-**A data story about New York City. See it live: https://wangjz42.github.io/CS-171-Data-Visualization-Final-Project/**
+### A data story about New York City. [Read it here →](https://wangjz42.github.io/CS-171-Data-Visualization-Final-Project/)
 
 ## What this story is about
 
