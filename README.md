@@ -1,117 +1,36 @@
-# Remote work and New York City: a two-path scroll story
+# What Happened To Us After Remote Work
 
-SvelteKit + D3 + Scrollama. Rules for the build: `CLAUDE.md`. Scene plan, narration and evidence:
-`STORYBOARD.md`. Colors: `COLOR.md`.
+**A data story about New York City. See it live: https://wangjz42.github.io/CS-171-Data-Visualization-Final-Project/**
 
-## How the page is built
+## What this story is about
 
-- `src/routes/+page.svelte`: the landing page (step 1). Title and "Who are you?" with arrows pointing to the
-  two boxes on either side, which are the choices: pink **NYC Resident** (Emily's story) and blue **Urban
-  Planner** (JZ's story). The scroll arrow appears only after a choice. The choice is kept in the address
-  (`#nyc-resident`, `#urban-planner`; old `#new-yorker` / `#city-planner` links still work).
-  The box illustrations are SVG components in `src/lib/components/landing/`: `ResidentArt.svelte` (a
-  brownstone; on hover, work-from-home windows light up) and `PlannerArt.svelte` (an office tower over a
-  subway tunnel; on hover, two more office floors turn into homes and the train runs).
-- `src/lib/stories/NewYorkerStory.svelte`: Emily's story (job ads, population map, rent). Its styles are in
-  `src/app.css`, scoped to `.ny-story`.
-- `src/lib/stories/PlannerStory.svelte`: JZ's story (subway ridership, office market, conversions,
-  rent vs income). Its parts are the `ScrollStory`, chart and map components in `src/lib/components/`.
-- Static build for GitHub Pages (`adapter-static`, `.github/workflows/deploy.yml`). Files in `static/` are
-  loaded with `asset('file.csv')` so they work under the Pages base path.
+Since the pandemic, remote and hybrid work have become part of everyday life in New York. New Yorkers feel the
+change in their own week: fewer commutes, quieter offices, a different rhythm at home. What is harder to see is
+what it adds up to across the whole city. This story uses public data to show that bigger picture.
 
-## Run it
+It opens with one question, **"Who are you?"**, and tells the story from two points of view:
 
-```sh
-npm install
-npm run dev        # http://localhost:5173
-```
+- **NYC Resident**: what remote work has meant for everyday life. Who is offered remote work, which jobs it reaches,
+  how a workday at home differs from a day at the office, and a personal report for workers like you.
+- **Urban Planner**: what remote work has meant for the city's economy. Fewer people ride the subway, office
+  vacancy has risen and office rents have fallen, owners are converting offices into homes, and yet rent has
+  outpaced household income. New York still has a long way to go to make housing affordable.
 
-## Working together (both of us push to `main`)
+At the end of either path, you can jump to the other.
 
-1. Before you start: `git pull --rebase`
-2. Commit small, working steps: `git add -A && git commit -m "what changed"`
-3. Before you push: `git pull --rebase`, fix any conflicts, check `npm run dev`, then `git push`
-4. `src/routes/+page.svelte` holds every scene: say in chat which scene you are editing to avoid conflicts.
+## Data
 
-## Data not in the repository
+- Job ads offering remote or hybrid work: WFH Map (Hansen, Lambert, Bloom, Davis, Sadun & Taska)
+- How New Yorkers spend their workdays: American Time Use Survey, via IPUMS
+- Who works from home: American Community Survey, via IPUMS
+- Subway ridership: Federal Transit Administration, National Transit Database
+- Office vacancy and rent: CoStar
+- Office-to-residential conversions: NYC Department of Buildings, NYC Open Data
+- Rent: Zillow Observed Rent Index
+- Household income: U.S. Census Bureau, American Community Survey
 
-- CoStar multifamily rent data (licensed to Harvard users): none of it is in this repository. The rent step that
-  used it (Archive D, 4d) was deleted on Nov 29, 2026, with `static/rent_change_web.csv` and
-  `scripts/prepare_rent_web.py`. Never commit CoStar exports or tables made from them. (The Urban Planner story's
-  office charts, `src/lib/data/office_*.json`, are also CoStar data: check them before the repository goes public.)
-- `data_raw/atus_*.csv` (IPUMS ATUS extract): too large for GitHub; download your own extract.
+All comparisons are descriptive: they show what changed and for whom, not what caused it.
 
----
+## Team
 
-# sv
-
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.3.0 create --template minimal --types ts --install npm prototype_1
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-
----
-
-## Remote work & New York (prototype)
-
-The page in `src/routes/+page.svelte` answers *"How does remote work change the opportunities of New Yorkers?"*
-
-- `scripts/prepare_data.py` turns `static/top10_remote_cities_2019_2026.xlsx` and
-  `static/top25_remote_occupations_2019_2026.xlsx` (outputs of the R scripts) into
-  `src/lib/data/*.json`. Re-run it (`python3 scripts/prepare_data.py`) after regenerating the xlsx files.
-- `src/lib/story.ts` – data loading + helpers (yearly shares, estimated remote postings, formatters).
-- `src/lib/components/LineChart.svelte` – NYC vs other cities over time, with compare picker and hover.
-- `src/lib/components/Dumbbell.svelte` – 2019 vs 2026 comparison rows (cities and occupations).
-- `src/lib/components/BarList.svelte` – 2025 remote/hybrid job-ad volume by city.
-
-Run: `npm install` then `npm run dev -- --open`.
+Emily (NYC Resident story) and JZ (Urban Planner story), Data Visualization, Harvard, Fall 2026.
